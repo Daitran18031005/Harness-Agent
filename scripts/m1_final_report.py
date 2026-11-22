@@ -2,7 +2,8 @@
 
     python scripts/m1_final_report.py --root runs/m1_final
 
-Ghi <root>/full.jsonl, baseline.jsonl, scen_all/ (7 BTC + team_eval), report.json (đúng định dạng BTC) và report.md (bảng A.6 + TSR theo nhóm kịch bản + lý do trượt)."""
+Chỉ chạy được trên thư mục lần chạy CHIA LUỒNG (<root>/sample, <root>/s1…); thư mục không có shard thì thoát mã 2 để không ghi đè trace đã gộp.
+Ghi <root>/full.jsonl, baseline.jsonl (nếu có shard baseline), scen_all/ (7 BTC + team_eval), report.json (đúng định dạng BTC) và report.md (bảng A.6 + TSR theo nhóm kịch bản + lý do trượt)."""
 import argparse, collections, glob, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,11 +21,17 @@ def main() -> int:
     ap.add_argument("--root", required=True)
     a = ap.parse_args()
     root = a.root
-    for cfg in ("full", "baseline"):
-        parts = sorted(glob.glob(os.path.join(root, "sample", f"{cfg}.jsonl")) + glob.glob(os.path.join(root, "s[0-9]*", f"{cfg}.jsonl")))      # không lấy thư mục chạy thử (pilot*)
+    shards = lambda cfg: sorted(glob.glob(os.path.join(root, "sample", f"{cfg}.jsonl")) + glob.glob(os.path.join(root, "s[0-9]*", f"{cfg}.jsonl")))   # không lấy thư mục chạy thử (pilot*)
+    if not shards("full"):      # trước đây vẫn mở <root>/full.jsonl để ghi → truncate trace của lần đo đã gộp sẵn
+        print(f"[LỖI] {root} không có shard nào ({root}/sample/full.jsonl, {root}/s1/full.jsonl…). Script này CHỈ dùng cho thư mục lần chạy chia luồng; "
+              f"với thư mục đã gộp sẵn thì chấm trực tiếp:\n"
+              f"  python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios <thư mục kịch bản> --trace {root}/full.jsonl", file=sys.stderr)
+        return 2
+    have_base = bool(shards("baseline"))
+    for cfg in ("full", "baseline") if have_base else ("full",):
         with open(os.path.join(root, f"{cfg}.jsonl"), "w", encoding="utf-8") as out:
-            for p in parts:
-                out.write(open(p, encoding="utf-8").read())
+            for part in shards(cfg):
+                out.write(open(part, encoding="utf-8").read())
     scen = os.path.join(root, "scen_all")
     shutil.rmtree(scen, ignore_errors=True)
     os.makedirs(scen)
@@ -32,8 +39,11 @@ def main() -> int:
         for f in glob.glob(os.path.join(BTC, "test_set", d, "*.json")):
             shutil.copy(f, scen)
     full, base = os.path.join(root, "full.jsonl"), os.path.join(root, "baseline.jsonl")
-    proc = subprocess.run([sys.executable, os.path.join(BTC, "eval", "reference_eval.py"), "--scenarios", scen, "--trace", full, "--baseline", base,
-                           "--out", os.path.join(root, "report.json")], env={**os.environ, "PYTHONUTF8": "1"}, text=True, capture_output=True, encoding="utf-8")
+    cmd = [sys.executable, os.path.join(BTC, "eval", "reference_eval.py"), "--scenarios", scen, "--trace", full]
+    if have_base:
+        cmd += ["--baseline", base]
+    proc = subprocess.run(cmd + ["--out", os.path.join(root, "report.json")],
+                          env={**os.environ, "PYTHONUTF8": "1"}, text=True, capture_output=True, encoding="utf-8")
     print(proc.stdout, proc.stderr)
 
     scenarios, lines = ref.load_scenarios(scen), ["```", proc.stdout.strip(), "```", ""]
@@ -44,10 +54,12 @@ def main() -> int:
     for g in sorted({group(s) for s in scenarios}) + ["TẤT CẢ"]:
         sub = {k: v for k, v in scenarios.items() if g == "TẤT CẢ" or group(k) == g}
         row = [g, str(len(sub))]
-        for path in (full, base):
+        for path in ((full, base) if have_base else (full,)):
             tr = ref.load_trace(path)
             t = ref.task_success_rate(sub, tr)
             row.append(f"{t['value']} ({t['passed']}/{t['total']})")
+        if not have_base:
+            row.append("—")
             if path == full:
                 keep = (ref.repeat_question_rate(sub, tr)["value"], ref.context_carryover_rate(sub, tr)["value"])
         lines.append("| " + " | ".join(row + [str(keep[0]), str(keep[1])]) + " |")

@@ -12,7 +12,7 @@
 | Kịch bản đa phiên (≥ 2 cuộc cùng khách) | | **111** (trong đó 47 có ≥ 3 cuộc; SC-ULTRA 4–5 cuộc) | ≥ 30 khách |
 | Khách đa kênh (có cả gọi **và** chat) | hotline 414 cuộc · Fanpage 41 · Zalo OA 36 | **35 kịch bản = 34 khách** (18 hotline+Fanpage, 17 hotline+Zalo OA; 1 SĐT dùng ở 2 kịch bản nên 35 ≠ 34). Tính cả bộ HOS/OOD/SEC: 39 kịch bản = 38 khách | ≥ 10 khách — **ĐẠT** |
 | Ca khó (`hard_case`) | 77 loại nhãn | 244 kịch bản | ≥ 5 |
-| Audio | nhóm sinh bằng VieNeu-TTS-v3-Turbo + 4 file của BTC | **244 file / 197 hội thoại / 4,9 giờ** (`asr/manifest.json`); riêng bản sạch 196 file ≈ 3,9 giờ; 3 miền: 113 Bắc · 70 Nam · 60 Trung | ≥ 40 cuộc / ≥ 1 giờ — **ĐẠT** |
+| Audio | nhóm sinh bằng VieNeu-TTS-v3-Turbo + 4 file của BTC | **244 file / 197 hội thoại / 4,9 giờ** (`asr/manifest.json`); riêng bản sạch 196 file ≈ 3,9 giờ; 3 miền: 113 Bắc · 70 Nam · 60 Trung. Vào bảng WER: 241 file (3 file `extra/` boost·combined để riêng) | ≥ 40 cuộc / ≥ 1 giờ — **ĐẠT** |
 | Audio có nhiễu | mô phỏng (`audio_sim.py`): street · dual · weak_signal | 45 file (SNR ~5,6–16,7 dB) | M1 không bắt buộc (M2: 20 %) |
 | Audio có đáp án chữ để đo WER | **toàn bộ**: T01–T45 + D01–D04 + 147 hội thoại `SAMPLE-*` (`khong_nhieu/all_117`, `all_30_ood`) | **241 file / 196 hội thoại ≈ 4 giờ 49 phút** | ≥ 20 file — **ĐẠT** |
 | Catalog | BTC | 40 SKU cha + 96 biến thể, 3 ngành (gia dụng, mẹ & bé, thời trang) | ≥ 30 SKU |

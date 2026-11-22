@@ -2,7 +2,7 @@
 
 `../BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json`: **45 hội thoại. 244 lượt. 10.662 từ** (≈ 71 phút nếu đọc 150 từ/phút). Audio tương ứng: `asr/clean/<id>.wav` (+ bản nhiễu ở `asr/noisy/`).
 
-- Tạo bằng `python scripts/build_dialogs.py` (không gọi LLM, chạy lại cho cùng kết quả).
+- Tạo bằng `python scripts/build_dialogs.py --n 45 --trace runs/m1_final2/full.jsonl --out BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json` (không gọi LLM, chạy lại cho cùng kết quả).
 - Lời khách: `customer_turns` của kịch bản `test_set/team_eval`. Lời agent: câu trả lời thật của hệ thống trong `runs/m1_final2/full.jsonl`.
 - Định dạng theo `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`; `text` là dạng đọc thành lời (số viết bằng chữ), `text_written` là câu gốc.
 - Cuộc hotline có thêm câu chào mở đầu của agent (như mẫu BTC). Lượt chốt không có lời khách của bộ chấm bị bỏ.

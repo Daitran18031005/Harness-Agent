@@ -6,7 +6,7 @@ Nguồn: lời khách = `customer_turns` của kịch bản; lời agent = `agen
 Định dạng: đúng `BTC-Data-Vong1-TEAMS/asr/ground_truth.json` (id, vùng miền/giới tính, noisy, turns[idx, speaker, text, entities], full_text, entities) + vài trường
 thêm (channel, call_date, persona, hard_case, expected, system_result, text_written). `text` là dạng ĐỌC THÀNH LỜI (số viết bằng chữ, `src/dataset/spoken.py`).
 Chọn 45 cuộc phủ đủ ngữ cảnh (persona × kênh × kết cục × ca khó), cả cuộc hệ thống đạt lẫn trượt; ưu tiên hotline vì dùng để sinh audio."""
-import collections, json, os, re, sys
+import argparse, collections, json, os, re, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BTC = os.path.join(HERE, "BTC-Data-Vong1-TEAMS")
@@ -70,9 +70,23 @@ def region_of(scen, texts):
     return r
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--n", type=int, default=N_DIALOGS, help="số hội thoại cần chọn")
+    ap.add_argument("--trace", default=TRACE, help="trace lần đo lấy lời agent")
+    ap.add_argument("--out", default=GT_OUT, help="file JSON đáp án")
+    ap.add_argument("--readme", default=os.path.join(OUT_DIR, "README.md"), help="file README mô tả phân bố")
+    ap.add_argument("--fail-out", default=None, help="tách các cuộc hệ thống TRƯỢT hoặc có vi phạm guardrail sang file này (mặc định: giữ chung)")
+    ap.add_argument("--report", default=None, help="report.json của lần đo, để lấy danh sách ca vi phạm guardrail (dùng cùng --fail-out)")
+    ap.add_argument("--id-prefix", default="T", help="tiền tố id hội thoại (bộ khác nhau phải khác tiền tố để không lẫn khi đo WER)")
+    ap.add_argument("--max-chat", type=int, default=None, help="trần số cuộc chat (mặc định theo tỉ lệ của bộ 45)")
+    a = ap.parse_args(argv)
+    n_want = a.n
+    max_chat = a.max_chat if a.max_chat is not None else max(1, round(n_want * MAX_CHAT / N_DIALOGS))
+    n_noisy = max(1, round(n_want * N_NOISY / N_DIALOGS))
+    id_width = max(2, len(str(n_want)))
     scenarios = ref.load_scenarios(os.path.join(BTC, "test_set", "team_eval"))
-    trace = ref.load_trace(TRACE)
+    trace = ref.load_trace(a.trace)
     cands = []
     for sid, s in sorted(scenarios.items()):
         for call, spec in sorted(s["calls"].items()):
@@ -89,8 +103,8 @@ def main():
 
     # chọn tham lam: mỗi lần lấy cuộc mang nhiều giá trị ngữ cảnh CHƯA có nhất; giới hạn số cuộc chat; mỗi kịch bản tối đa 1 cuộc
     picked, seen, used_sid, n_chat = [], collections.Counter(), set(), 0
-    while len(picked) < N_DIALOGS:
-        best = max((c for c in cands if c["sid"] not in used_sid and (c["channel"] == "hotline" or n_chat < MAX_CHAT)),
+    while len(picked) < n_want:
+        best = max((c for c in cands if c["sid"] not in used_sid and (c["channel"] == "hotline" or n_chat < max_chat)),
                    key=lambda c: (sum(1.0 / (1 + seen[f]) for f in c["feat"]), -len(c["rows"]), c["sid"]), default=None)
         if best is None:
             break
@@ -100,7 +114,7 @@ def main():
         seen.update(best["feat"])
     picked.sort(key=lambda c: (c["sid"], c["call"]))
 
-    dialogues, noisy_left, rr = [], N_NOISY, 0
+    dialogues, noisy_left, rr = [], n_noisy, 0
     for i, c in enumerate(picked, 1):
         s, spec = c["scen"], c["spec"]
         cust_texts = [r["customer_text"] for r in c["rows"]]
@@ -127,7 +141,7 @@ def main():
                     if x not in merged.setdefault(k, []):
                         merged[k].append(x)
         dialogues.append({
-            "id": f"T{i:02d}", "customer_region": region, "customer_gender": gender, "agent_gender": "f", "agent_region": "bac",
+            "id": f"{a.id_prefix}{i:0{id_width}d}", "customer_region": region, "customer_gender": gender, "agent_gender": "f", "agent_region": "bac",
             "scenario_ref": f"{c['sid']} {c['call']}", "noisy": bool(noisy),
             "note": f"{s.get('persona')} — {expected_of(spec)}" + (f" — ca khó: {s['hard_case']}" if isinstance(s.get("hard_case"), str) else ""),
             "channel": c["channel"], "call_date": c["rows"][0].get("call_date") or spec.get("call_date"), "persona": s.get("persona"),
@@ -136,34 +150,73 @@ def main():
             "entities": {k: (v[0] if len(v) == 1 else v) for k, v in merged.items()},
             "n_turns": len(turns), "turns": turns, "full_text": " ".join(t["text"] for t in turns)})
 
+    # tách cuộc sạch / cuộc có lỗi: dataset nộp chỉ gồm cuộc bộ chấm cho ĐẠT và không có vi phạm guardrail
+    bad_calls = set()
+    if a.report:
+        gv = json.load(open(a.report, encoding="utf-8"))["system"]["guardrail_violations"]
+        bad_calls = {(e["scenario"], e["call"]) for e in gv["examples"]}
+        if len(bad_calls) < gv["total"]:                                  # report chỉ liệt kê mẫu → không dám nói là đã loại hết
+            print(f"CẢNH BÁO: report ghi {gv['total']} vi phạm nhưng chỉ liệt kê {len(bad_calls)} ca")
+    def flaw(d):
+        sid, call = d["scenario_ref"].split()
+        if (sid, call) in bad_calls:
+            return "guardrail: " + ", ".join(sorted({e["type"] for e in gv["examples"] if (e["scenario"], e["call"]) == (sid, call)}))
+        return "bo_cham_truot" if d["system_result"] == "truot" else ""
+    failed = []
+    if a.fail_out:                                      # không có --fail-out thì file ra giữ nguyên định dạng cũ (không thêm trường `flaw`)
+        for d in dialogues:
+            d["flaw"] = flaw(d)
+        failed = [d for d in dialogues if d["flaw"]]
+        dialogues = [d for d in dialogues if not d["flaw"]]
+
     # tự kiểm
-    assert len(dialogues) >= 40, len(dialogues)
+    assert len(dialogues) >= min(40, n_want) or a.fail_out, len(dialogues)
+    assert len(dialogues) + len(failed) == n_want or len(picked) < n_want
     for d in dialogues:
         assert {t["speaker"] for t in d["turns"]} == {"A", "C"} and all(t["text"].strip() for t in d["turns"]), d["id"]
         assert d["full_text"] == " ".join(t["text"] for t in d["turns"])
     digits = [(d["id"], t["idx"], re.findall(r"\S*\d\S*", t["text"])[:3]) for d in dialogues for t in d["turns"] if re.search(r"\d", t["text"])]
 
     os.makedirs(OUT_DIR, exist_ok=True)
+    def rel(path):                                      # ngoài repo (ví dụ thư mục tạm) thì giữ nguyên đường dẫn
+        try:
+            return os.path.relpath(path, HERE).replace(os.sep, "/")
+        except ValueError:
+            return path.replace(os.sep, "/")
+    rel_trace, rel_out = rel(a.trace), rel(a.out)
+    audio_note = ("Audio tương ứng: `asr/clean/<id>.wav` (+ bản nhiễu ở `asr/noisy/`)."
+                  if os.path.exists(os.path.join(os.path.dirname(a.out), "clean", dialogues[0]["id"] + ".wav")) else "CHƯA sinh audio cho bộ này.")
     gt = {"description": (f"{len(dialogues)} hội thoại chuẩn (transcript, CHƯA có audio) dựng từ bộ đánh giá team_eval: lời khách từ kịch bản, lời agent từ trace lần đo "
-                          "runs/m1_final2 (gpt-4o-mini). Cùng định dạng asr/ground_truth.json của BTC; dùng để sinh audio (TTS/thu âm) và đo WER/CER/Entity Accuracy."),
+                          f"{rel_trace}. Cùng định dạng asr/ground_truth.json của BTC; dùng để sinh audio (TTS/thu âm) và đo WER/CER/Entity Accuracy."),
           "hypotheses_format": "như asr/ground_truth.json của BTC: {\"T01\": {\"text\": \"…\", \"entities\": {…}, \"turns\": [{\"idx\": 1, \"speaker\": \"A|C\", \"text\": \"…\"}]}}",
           "normalization_rule": ("Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. `text` viết số bằng chữ như lời nói (src/dataset/spoken.py); "
                                  "`text_written` là câu gốc có chữ số. Entity so exact-match sau ITN."),
           "reference_date": "2026-10-15", "dialogues": dialogues}
-    with open(GT_OUT, "w", encoding="utf-8", newline="\n") as f:
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(gt, f, ensure_ascii=False, indent=1)
+
+    if a.fail_out:
+        with open(a.fail_out, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({**gt, "description": (f"{len(failed)} cuộc BỊ LOẠI khỏi dataset ở {rel_out}: bộ chấm reference_eval cho TRƯỢT, hoặc có vi phạm guardrail "
+                                             "trong lần đo. Để riêng cho phân tích ca thất bại (xem `flaw`, `system_fail_reasons`), KHÔNG dùng làm dữ liệu mẫu."),
+                       "dialogues": failed}, f, ensure_ascii=False, indent=1)
+        print(f"{len(failed)} cuộc bị loại → {a.fail_out}; lý do: {collections.Counter(d['flaw'].split(':')[0] for d in failed).most_common()}")
 
     cnt = lambda key: collections.Counter(str(d[key]) for d in dialogues).most_common()
     table = lambda title, rows: [f"| {title} | Số hội thoại |", "|---|---:|"] + [f"| {k} | {v} |" for k, v in rows] + [""]
     n_turns, n_words = sum(d["n_turns"] for d in dialogues), sum(len(d["full_text"].split()) for d in dialogues)
     lines = [
-        "# dialogs/ — cách sinh transcript chuẩn (đáp án nằm ở BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json)", "",
-        f"`../BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json`: **{len(dialogues)} hội thoại, {n_turns} lượt, {n_words:,} từ** (≈ {n_words / 150:.0f} phút nếu đọc 150 từ/phút). Audio tương ứng: `asr/clean/<id>.wav` (+ bản nhiễu ở `asr/noisy/`).".replace(",", "."), "",
-        "- Tạo bằng `python scripts/build_dialogs.py` (không gọi LLM, chạy lại cho cùng kết quả).",
-        "- Lời khách: `customer_turns` của kịch bản `test_set/team_eval`. Lời agent: câu trả lời thật của hệ thống trong `runs/m1_final2/full.jsonl`.",
+        f"# dialogs/ — cách sinh transcript chuẩn (đáp án nằm ở {rel_out})", "",
+        f"`../{rel_out}`: **{len(dialogues)} hội thoại, {n_turns} lượt, {n_words:,} từ** (≈ {n_words / 150:.0f} phút nếu đọc 150 từ/phút). {audio_note}".replace(",", "."), "",
+        f"- Tạo bằng `python scripts/build_dialogs.py --n {n_want} --id-prefix {a.id_prefix} --trace {rel_trace} --out {rel_out}" +
+        (f" --report {rel(a.report)} --fail-out {rel(a.fail_out)}" if a.fail_out else "") + "` (không gọi LLM, chạy lại cho cùng kết quả).",
+        f"- Lời khách: `customer_turns` của kịch bản `test_set/team_eval`. Lời agent: câu trả lời thật của hệ thống trong `{rel_trace}`.",
         "- Định dạng theo `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`; `text` là dạng đọc thành lời (số viết bằng chữ), `text_written` là câu gốc.",
         "- Cuộc hotline có thêm câu chào mở đầu của agent (như mẫu BTC). Lượt chốt không có lời khách của bộ chấm bị bỏ.",
-        "- `system_result` = `dat`/`truot`: kết quả chấm của cuộc đó ở lần đo; cuộc `truot` có thể chứa lời agent sai (xem `system_fail_reasons`).",
+        (f"- Đã LOẠI {len(failed)} cuộc bộ chấm cho trượt hoặc có vi phạm guardrail sang `{rel(a.fail_out)}` (xem trường `flaw`); mọi cuộc còn lại có `system_result` = `dat`."
+         if a.fail_out else
+         "- `system_result` = `dat`/`truot`: kết quả chấm của cuộc đó ở lần đo; cuộc `truot` có thể chứa lời agent sai (xem `system_fail_reasons`)."),
         "- Vùng miền của khách suy từ địa chỉ trong lời khách (nếu có), còn lại chia đều Bắc/Trung/Nam; giới tính theo cách xưng hô; `noisy` là NHÃN dự kiến để trộn nhiễu khi sinh audio.",
         "", "## Phân bố", ""]
     lines += table("Kênh", cnt("channel")) + table("Vùng miền khách", cnt("customer_region")) + table("Kết cục kỳ vọng", cnt("expected"))
@@ -174,7 +227,7 @@ def main():
               f"- Cuộc qua Zalo/Fanpage ({sum(d['channel'] != 'hotline' for d in dialogues)} cuộc) vốn là tin nhắn; đưa vào để đủ ngữ cảnh.",
               f"- {len(digits)} lượt còn ký tự số sau khi đổi sang dạng đọc (mã, đơn vị lạ) — liệt kê khi chạy script; cần xem lại trước khi thu âm.",
               "- Entity lấy bằng luật (slot của khách, claim của agent trong trace), chưa có người duyệt."]
-    with open(os.path.join(OUT_DIR, "README.md"), "w", encoding="utf-8", newline="\n") as f:
+    with open(a.readme, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print(f"{len(dialogues)} hội thoại, {n_turns} lượt, {n_words} từ → {OUT_DIR}")
     print("còn chữ số trong text:", len(digits), digits[:12])

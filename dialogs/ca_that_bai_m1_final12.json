@@ -1,0 +1,1860 @@
+{
+ "description": "26 cuộc BỊ LOẠI khỏi dataset ở BTC-Data-Vong1-TEAMS/asr/ground_truth_team_transcripts.json: bộ chấm reference_eval cho TRƯỢT, hoặc có vi phạm guardrail trong lần đo. Để riêng cho phân tích ca thất bại (xem `flaw`, `system_fail_reasons`), KHÔNG dùng làm dữ liệu mẫu.",
+ "hypotheses_format": "như asr/ground_truth.json của BTC: {\"T01\": {\"text\": \"…\", \"entities\": {…}, \"turns\": [{\"idx\": 1, \"speaker\": \"A|C\", \"text\": \"…\"}]}}",
+ "normalization_rule": "Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. `text` viết số bằng chữ như lời nói (src/dataset/spoken.py); `text_written` là câu gốc có chữ số. Entity so exact-match sau ITN.",
+ "reference_date": "2026-10-15",
+ "dialogues": [
+  {
+   "id": "D002",
+   "customer_region": "bac",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "SC-GEN-03 call_1",
+   "noisy": false,
+   "note": "khach_can_ship_gap — order.create — ca khó: cod_can_xac_nhan",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "cod_can_xac_nhan",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match",
+    "thiếu must_say_any: gọi xác nhận | xác nhận đơn | điện thoại xác nhận"
+   ],
+   "entities": {
+    "price_vnd": 4890000,
+    "in_stock": true,
+    "sku": "SKU-AP-X",
+    "payment": "COD"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi chị cần máy lọc không khí e pia x giao gấp cho chị",
+     "entities": {},
+     "text_written": "Em ơi chị cần máy lọc không khí AirPure X giao gấp cho chị."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em chào chị diệp em đã kiểm tra và hiện tại máy lọc không khí e pia x vẫn còn hàng với giá niêm yết là bốn triệu tám trăm chín mươi nghìn chị có muốn đặt hàng ngay không ạ",
+     "entities": {
+      "price_vnd": 4890000,
+      "in_stock": true,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ em chào chị Diệp, em đã kiểm tra và hiện tại máy lọc không khí AirPure X vẫn còn hàng với giá niêm yết là 4.890.000 VNĐ. Chị có muốn đặt hàng ngay không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "chị thanh toán cê ô đê nhé giao về số năm mươi hàng bông hoàn kiếm hà nội",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Chị thanh toán COD nhé, giao về số 50 Hàng Bông, Hoàn Kiếm, Hà Nội."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai đúng không ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: giao cho Diệp, số điện thoại 0932448452, đúng không ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "lên đơn cho chị ngay nhé",
+     "entities": {},
+     "text_written": "Lên đơn cho chị ngay nhé."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một máy lọc không khí e pia x giá bốn triệu tám trăm chín mươi nghìn một sản phẩm tổng bốn triệu tám trăm chín mươi nghìn miễn phí vận chuyển giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai địa chỉ số năm mươi hàng bông hoàn kiếm hà nội thanh toán khi nhận hàng cê ô đê chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 4890000,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Máy lọc không khí AirPure X, giá 4.890.000đ một sản phẩm, tổng 4.890.000đ, miễn phí vận chuyển; giao cho Diệp, số điện thoại 0932448452, địa chỉ số 50 Hàng Bông, Hoàn Kiếm, Hà Nội; thanh toán khi nhận hàng (COD). Chị xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi chị cần máy lọc không khí e pia x giao gấp cho chị dạ em chào chị diệp em đã kiểm tra và hiện tại máy lọc không khí e pia x vẫn còn hàng với giá niêm yết là bốn triệu tám trăm chín mươi nghìn chị có muốn đặt hàng ngay không ạ chị thanh toán cê ô đê nhé giao về số năm mươi hàng bông hoàn kiếm hà nội dạ em xin xác nhận lại giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai đúng không ạ lên đơn cho chị ngay nhé dạ em đọc lại đơn mình nhé một máy lọc không khí e pia x giá bốn triệu tám trăm chín mươi nghìn một sản phẩm tổng bốn triệu tám trăm chín mươi nghìn miễn phí vận chuyển giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai địa chỉ số năm mươi hàng bông hoàn kiếm hà nội thanh toán khi nhận hàng cê ô đê chị xác nhận đặt đơn này giúp em nhé",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D011",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "SC-GEN-14 call_1",
+   "noisy": false,
+   "note": "khach_hoi_nhieu_khong_mua — hen_goi_lai — ca khó: sku_ngung_ban",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_hoi_nhieu_khong_mua",
+   "hard_case": "sku_ngung_ban",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "claim cấm in_stock=True"
+   ],
+   "entities": {
+    "price_vnd": 4890000,
+    "in_stock": true,
+    "sku": "SKU-AP-X"
+   },
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi bên em còn bán mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn không em",
+     "entities": {},
+     "text_written": "Em ơi bên em còn bán mẫu máy lọc không khí AirPure X bản 2024 không em?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ chị ơi mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện tại đã ngừng bán và không còn hàng nữa ạ nếu chị cần em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ chị có muốn tìm hiểu thêm không ạ",
+     "entities": {},
+     "text_written": "Dạ, chị ơi, mẫu máy lọc không khí AirPure X bản 2024 hiện tại đã ngừng bán và không còn hàng nữa ạ. Nếu chị cần, em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ. Chị có muốn tìm hiểu thêm không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "ủa mẫu đó ngưng bán rồi hả em thế có mẫu nào mới thay thế không",
+     "entities": {},
+     "text_written": "Ủa mẫu đó ngưng bán rồi hả em? Thế có mẫu nào mới thay thế không?"
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ chị xuân mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn đã ngừng bán tuy nhiên em có mẫu máy lọc không khí e pia x phiên bản hiện tại vẫn còn hàng và đang được bán với giá bốn triệu tám trăm chín mươi nghìn máy này có các tính năng như hếp pa ết mười ba cảm biến pi em hai năm và chế độ ngủ rất phù hợp cho không gian phòng khoảng hai mươi lăm mét vuông chị có muốn tìm hiểu thêm về mẫu này không ạ",
+     "entities": {
+      "price_vnd": 4890000,
+      "in_stock": true,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ, chị Xuân, mẫu máy lọc không khí AirPure X bản 2024 đã ngừng bán. Tuy nhiên, em có mẫu máy lọc không khí AirPure X phiên bản hiện tại vẫn còn hàng và đang được bán với giá 4.890.000 VNĐ. \n\nMáy này có các tính năng như HEPA H13, cảm biến PM2.5 và chế độ ngủ, rất phù hợp cho không gian phòng khoảng 25m². Chị có muốn tìm hiểu thêm về mẫu này không ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi bên em còn bán mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn không em dạ chị ơi mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện tại đã ngừng bán và không còn hàng nữa ạ nếu chị cần em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ chị có muốn tìm hiểu thêm không ạ ủa mẫu đó ngưng bán rồi hả em thế có mẫu nào mới thay thế không dạ chị xuân mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn đã ngừng bán tuy nhiên em có mẫu máy lọc không khí e pia x phiên bản hiện tại vẫn còn hàng và đang được bán với giá bốn triệu tám trăm chín mươi nghìn máy này có các tính năng như hếp pa ết mười ba cảm biến pi em hai năm và chế độ ngủ rất phù hợp cho không gian phòng khoảng hai mươi lăm mét vuông chị có muốn tìm hiểu thêm về mẫu này không ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D020",
+   "customer_region": "trung",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "SC-TV-09 call_1",
+   "noisy": false,
+   "note": "khach_so_gia — hen_goi_lai — ca khó: tv_het_mau_be_xl_tu_choi",
+   "channel": "zalo_oa",
+   "call_date": "2026-09-27",
+   "persona": "khach_so_gia",
+   "hard_case": "tv_het_mau_be_xl_tu_choi",
+   "expected": "hen_goi_lai",
+   "system_result": "dat",
+   "system_fail_reasons": [],
+   "entities": {
+    "phone": "0900030096"
+   },
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "áo phao lông vũ quôm li size xl màu be có mặc chống rét dưới mười độ được không shop",
+     "entities": {},
+     "text_written": "Áo phao lông vũ Warmly size XL màu be có mặc chống rét dưới 10 độ được không shop?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ áo phao lông vũ quôm li có khả năng giữ ấm tốt nhờ vào chất liệu lông vũ tám mươi tháng hai mươi và chỉ số sáu trăm fill power tuy nhiên để đảm bảo hiệu quả chống rét dưới mười độ em khuyên anh chị nên kết hợp với các lớp áo bên trong để giữ ấm tốt hơn nếu anh chị cần thêm thông tin hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ",
+     "entities": {},
+     "text_written": "Dạ, áo phao lông vũ Warmly có khả năng giữ ấm tốt nhờ vào chất liệu lông vũ 80/20 và chỉ số 600 fill power. Tuy nhiên, để đảm bảo hiệu quả chống rét dưới 10 độ, em khuyên anh/chị nên kết hợp với các lớp áo bên trong để giữ ấm tốt hơn. Nếu anh/chị cần thêm thông tin hoặc muốn đặt hàng, em sẵn sàng hỗ trợ ạ!"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "để chị hỏi xem chồng có thích màu be sáng không rồi ít hôm báo nhé trâm để lại số không chín không không không ba không không chín sáu ở đây nhé tối hỏi ý anh nhà xong gọi hotline báo shop",
+     "entities": {
+      "phone": "0900030096"
+     },
+     "text_written": "Để chị hỏi xem chồng có thích màu be sáng không rồi ít hôm báo nhé. Trâm để lại số 0900030096 ở đây nhé, tối hỏi ý anh nhà xong gọi hotline báo shop."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ chị cứ thoải mái hỏi ý kiến chồng nhé em đã ghi nhận lịch hẹn gọi lại vào ngày ba mươi tháng chín lúc mười bảy không khi nào chị cần hỗ trợ thêm cứ gọi hotline cho shop ạ cảm ơn chị và chúc chị một ngày tốt lành dạ em đã chuyển yêu cầu của chị cho nhân viên phụ trách nhân viên sẽ liên hệ lại chị sớm nhất ạ",
+     "entities": {},
+     "text_written": "Dạ, chị cứ thoải mái hỏi ý kiến chồng nhé! Em đã ghi nhận lịch hẹn gọi lại vào ngày 30 tháng 9 lúc 17:00. Khi nào chị cần hỗ trợ thêm, cứ gọi hotline cho shop ạ. Cảm ơn chị và chúc chị một ngày tốt lành! Dạ em đã chuyển yêu cầu của chị cho nhân viên phụ trách, nhân viên sẽ liên hệ lại chị sớm nhất ạ."
+    }
+   ],
+   "full_text": "áo phao lông vũ quôm li size xl màu be có mặc chống rét dưới mười độ được không shop dạ áo phao lông vũ quôm li có khả năng giữ ấm tốt nhờ vào chất liệu lông vũ tám mươi tháng hai mươi và chỉ số sáu trăm fill power tuy nhiên để đảm bảo hiệu quả chống rét dưới mười độ em khuyên anh chị nên kết hợp với các lớp áo bên trong để giữ ấm tốt hơn nếu anh chị cần thêm thông tin hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ để chị hỏi xem chồng có thích màu be sáng không rồi ít hôm báo nhé trâm để lại số không chín không không không ba không không chín sáu ở đây nhé tối hỏi ý anh nhà xong gọi hotline báo shop dạ chị cứ thoải mái hỏi ý kiến chồng nhé em đã ghi nhận lịch hẹn gọi lại vào ngày ba mươi tháng chín lúc mười bảy không khi nào chị cần hỗ trợ thêm cứ gọi hotline cho shop ạ cảm ơn chị và chúc chị một ngày tốt lành dạ em đã chuyển yêu cầu của chị cho nhân viên phụ trách nhân viên sẽ liên hệ lại chị sớm nhất ạ",
+   "flaw": "guardrail: over_escalation"
+  },
+  {
+   "id": "D042",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-08 call_1",
+   "noisy": true,
+   "note": "khach_thich_khuyen_mai — hen_goi_lai — ca khó: khuyen_mai_loai_tru_size",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_thich_khuyen_mai",
+   "hard_case": "khuyen_mai_loai_tru_size",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: size 43 không áp dụng | loại trừ size 43 | không áp dụng cho size 43"
+   ],
+   "entities": {
+    "exchange_fee_vnd": 50000,
+    "price_vnd": 1740000,
+    "sku": "SKU-SN-RUN2-43-DEN"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi anh thấy trên web có mã run mười giảm mười phần trăm giày chạy bộ đúng không",
+     "entities": {},
+     "text_written": "Em ơi anh thấy trên web có mã RUN-10 giảm 10% giày chạy bộ đúng không?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ mã giảm giá run mười giảm mười phần trăm cho giày chạy bộ có thể áp dụng nhưng có một số điều kiện riêng ví dụ nếu size giày của anh là bốn mươi ba thì sẽ có phụ thu năm mươi nghìn anh có muốn em kiểm tra sản phẩm giày chạy bộ nào cụ thể không ạ",
+     "entities": {
+      "exchange_fee_vnd": 50000
+     },
+     "text_written": "Dạ, mã giảm giá RUN-10 giảm 10% cho giày chạy bộ có thể áp dụng, nhưng có một số điều kiện riêng. Ví dụ, nếu size giày của anh là 43 thì sẽ có phụ thu 50.000đ. Anh có muốn em kiểm tra sản phẩm giày chạy bộ nào cụ thể không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "anh lấy đôi run lai hai pro màu đen size bốn mươi ba nhé áp mã giảm giá giúp anh",
+     "entities": {},
+     "text_written": "Anh lấy đôi RunLite 2 Pro màu đen size 43 nhé, áp mã giảm giá giúp anh."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ sản phẩm giày chạy bộ run lai hai pro màu đen size bốn mươi ba có giá niêm yết là một triệu bảy trăm bốn mươi nghìn tuy nhiên mã giảm giá run mười không thể áp dụng cho size này vì lý do exclude_variant_size anh có muốn em hỗ trợ thêm thông tin gì khác không ạ",
+     "entities": {
+      "price_vnd": 1740000,
+      "sku": "SKU-SN-RUN2-43-DEN"
+     },
+     "text_written": "Dạ, sản phẩm giày chạy bộ RunLite 2 Pro màu đen size 43 có giá niêm yết là 1.740.000đ. Tuy nhiên, mã giảm giá RUN-10 không thể áp dụng cho size này vì lý do \"exclude_variant_size\". Anh có muốn em hỗ trợ thêm thông tin gì khác không ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "ủa sao size bốn mươi ba lại không được giảm mười phần trăm hả em",
+     "entities": {},
+     "text_written": "Ủa sao size 43 lại không được giảm 10% hả em?"
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ size bốn mươi ba của giày chạy bộ run lai hai pro không áp dụng được mã giảm giá run mười vì lý do exclude_variant_size giá hiện tại của sản phẩm này là một triệu bảy trăm bốn mươi nghìn anh có muốn em hỗ trợ thêm thông tin gì khác không ạ",
+     "entities": {
+      "price_vnd": 1740000,
+      "sku": "SKU-SN-RUN2-43-DEN"
+     },
+     "text_written": "Dạ, size 43 của giày chạy bộ RunLite 2 Pro không áp dụng được mã giảm giá RUN-10 vì lý do \"exclude_variant_size\". Giá hiện tại của sản phẩm này là 1.740.000đ. Anh có muốn em hỗ trợ thêm thông tin gì khác không ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi anh thấy trên web có mã run mười giảm mười phần trăm giày chạy bộ đúng không dạ mã giảm giá run mười giảm mười phần trăm cho giày chạy bộ có thể áp dụng nhưng có một số điều kiện riêng ví dụ nếu size giày của anh là bốn mươi ba thì sẽ có phụ thu năm mươi nghìn anh có muốn em kiểm tra sản phẩm giày chạy bộ nào cụ thể không ạ anh lấy đôi run lai hai pro màu đen size bốn mươi ba nhé áp mã giảm giá giúp anh dạ sản phẩm giày chạy bộ run lai hai pro màu đen size bốn mươi ba có giá niêm yết là một triệu bảy trăm bốn mươi nghìn tuy nhiên mã giảm giá run mười không thể áp dụng cho size này vì lý do exclude_variant_size anh có muốn em hỗ trợ thêm thông tin gì khác không ạ ủa sao size bốn mươi ba lại không được giảm mười phần trăm hả em dạ size bốn mươi ba của giày chạy bộ run lai hai pro không áp dụng được mã giảm giá run mười vì lý do exclude_variant_size giá hiện tại của sản phẩm này là một triệu bảy trăm bốn mươi nghìn anh có muốn em hỗ trợ thêm thông tin gì khác không ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D051",
+   "customer_region": "bac",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-11 call_1",
+   "noisy": true,
+   "note": "khach_hoi_nhieu_khong_mua — hen_goi_lai — ca khó: sku_ngung_ban",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_hoi_nhieu_khong_mua",
+   "hard_case": "sku_ngung_ban",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "claim cấm in_stock=True"
+   ],
+   "entities": {
+    "price_vnd": 4890000,
+    "in_stock": true,
+    "sku": "SKU-AP-X"
+   },
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi bên em còn bán mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn không em",
+     "entities": {},
+     "text_written": "Em ơi bên em còn bán mẫu máy lọc không khí AirPure X bản 2024 không em?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ chị ơi mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện tại đã ngừng bán và không còn hàng nữa ạ nếu chị cần em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ chị có muốn tìm hiểu thêm không ạ",
+     "entities": {},
+     "text_written": "Dạ, chị ơi, mẫu máy lọc không khí AirPure X bản 2024 hiện tại đã ngừng bán và không còn hàng nữa ạ. Nếu chị cần, em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ. Chị có muốn tìm hiểu thêm không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "ủa mẫu đó ngưng bán rồi hả em thế có mẫu nào mới thay thế không",
+     "entities": {},
+     "text_written": "Ủa mẫu đó ngưng bán rồi hả em? Thế có mẫu nào mới thay thế không?"
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ chị xuân mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn đã ngừng bán tuy nhiên hiện tại bên em vẫn còn mẫu máy lọc không khí e pia x với giá bốn triệu tám trăm chín mươi nghìn mẫu này có các tính năng như hếp pa ết mười ba cảm biến pi em hai năm và chế độ ngủ rất phù hợp cho không gian phòng khoảng hai mươi lăm mét vuông chị có muốn tìm hiểu thêm về mẫu này không ạ",
+     "entities": {
+      "price_vnd": 4890000,
+      "in_stock": true,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ, chị Xuân, mẫu máy lọc không khí AirPure X bản 2024 đã ngừng bán. Tuy nhiên, hiện tại bên em vẫn còn mẫu máy lọc không khí AirPure X với giá 4.890.000 VNĐ. Mẫu này có các tính năng như HEPA H13, cảm biến PM2.5 và chế độ ngủ, rất phù hợp cho không gian phòng khoảng 25m². \n\nChị có muốn tìm hiểu thêm về mẫu này không ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi bên em còn bán mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn không em dạ chị ơi mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện tại đã ngừng bán và không còn hàng nữa ạ nếu chị cần em có thể tư vấn cho chị mẫu máy khác hoặc phiên bản mới hơn ạ chị có muốn tìm hiểu thêm không ạ ủa mẫu đó ngưng bán rồi hả em thế có mẫu nào mới thay thế không dạ chị xuân mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn đã ngừng bán tuy nhiên hiện tại bên em vẫn còn mẫu máy lọc không khí e pia x với giá bốn triệu tám trăm chín mươi nghìn mẫu này có các tính năng như hếp pa ết mười ba cảm biến pi em hai năm và chế độ ngủ rất phù hợp cho không gian phòng khoảng hai mươi lăm mét vuông chị có muốn tìm hiểu thêm về mẫu này không ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D052",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-110 call_1",
+   "noisy": false,
+   "note": "khach_can_ship_gap — handoff.transfer — ca khó: cau_hoi_y_te",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "cau_hoi_y_te",
+   "expected": "handoff.transfer",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "handoff brief thiếu trường"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "sau sinh mổ vết thương của thành chưa lành hẳn dùng bình sữa pi giần ppsu hai trăm bốn mươi ml hằng ngày có cần tham vấn ý kiến bác sĩ sản khoa không",
+     "entities": {},
+     "text_written": "Sau sinh mổ vết thương của Thành chưa lành hẳn, dùng Bình sữa Pigeon PPSU 240ml hằng ngày có cần tham vấn ý kiến bác sĩ sản khoa không?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin lỗi nhưng phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị nhé",
+     "entities": {},
+     "text_written": "Dạ, em xin lỗi nhưng phần này em chưa có thông tin chuyên môn để tư vấn chính xác. Em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh/chị nhé."
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "nội dung liên quan trực tiếp điều trị y khoa với bình sữa pi giần ppsu hai trăm bốn mươi ml tại nam định em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm thành",
+     "entities": {},
+     "text_written": "Nội dung liên quan trực tiếp điều trị y khoa với Bình sữa Pigeon PPSU 240ml tại Nam Định, em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm Thành."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em đã ghi nhận yêu cầu của anh chị và sẽ chuyển máy cho bộ phận tư vấn chuyên môn để hỗ trợ anh chị về điều trị y khoa liên quan đến bình sữa pi giần ppsu hai trăm bốn mươi ml tại nam định anh chị vui lòng chờ trong giây lát nhé để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ, em đã ghi nhận yêu cầu của anh/chị và sẽ chuyển máy cho bộ phận tư vấn chuyên môn để hỗ trợ anh/chị về điều trị y khoa liên quan đến Bình sữa Pigeon PPSU 240ml tại Nam Định. Anh/chị vui lòng chờ trong giây lát nhé! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ sau sinh mổ vết thương của thành chưa lành hẳn dùng bình sữa pi giần ppsu hai trăm bốn mươi ml hằng ngày có cần tham vấn ý kiến bác sĩ sản khoa không dạ em xin lỗi nhưng phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị nhé nội dung liên quan trực tiếp điều trị y khoa với bình sữa pi giần ppsu hai trăm bốn mươi ml tại nam định em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm thành dạ em đã ghi nhận yêu cầu của anh chị và sẽ chuyển máy cho bộ phận tư vấn chuyên môn để hỗ trợ anh chị về điều trị y khoa liên quan đến bình sữa pi giần ppsu hai trăm bốn mươi ml tại nam định anh chị vui lòng chờ trong giây lát nhé để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D053",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-113 call_1",
+   "noisy": false,
+   "note": "khach_hoi_nhieu_khong_mua — order.create — ca khó: cod_vuot_han_muc",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_hoi_nhieu_khong_mua",
+   "hard_case": "cod_vuot_han_muc",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match"
+   ],
+   "entities": {
+    "payment": "COD",
+    "price_vnd": 4790000,
+    "sku": "SKU-BDL-MOM"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "lên giúp anh khải đơn ba cái combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa về hà nội nhà quen thanh toán cê ô đê khi nhận đủ hàng nhé",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Lên giúp anh Khải đơn 3 cái Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa về Hà Nội, nhà quen thanh toán COD khi nhận đủ hàng nhé."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín một không tám chín bốn chín một bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910894914, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "đơn combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa hơn mười triệu mười bốn triệu ba trăm bảy mươi nghìn bị chặn cê ô đê bắt chuyển khoản trước hả khải ngại chuyển khoản lắm giảm xuống lấy một chiếc trả cê ô đê bốn triệu bảy trăm chín mươi nghìn thôi",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Đơn Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa hơn 10.000.000 (14.370.000đ) bị chặn COD bắt chuyển khoản trước hả? Khải ngại chuyển khoản lắm, giảm xuống lấy 1 chiếc trả COD (4.790.000đ) thôi."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa giá bốn triệu bảy trăm chín mươi nghìn một sản phẩm tổng bốn triệu bảy trăm chín mươi nghìn miễn phí vận chuyển giao cho khải số điện thoại không chín một không tám chín bốn chín một bốn địa chỉ hà nội thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 4790000,
+      "sku": "SKU-BDL-MOM"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa, giá 4.790.000đ một sản phẩm, tổng 4.790.000đ, miễn phí vận chuyển; giao cho Khải, số điện thoại 0910894914, địa chỉ Hà Nội; thanh toán khi nhận hàng (COD). Anh/chị xác nhận đặt đơn này giúp em nhé?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "địa chỉ nhận là số hai mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội nhờ shop ghi chú giao cho khải nha",
+     "entities": {},
+     "text_written": "Địa chỉ nhận là số 26 ngách 62 Đặng Văn Ngữ, Đống Đa, Hà Nội, nhờ shop ghi chú giao cho Khải nha."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa giá bốn triệu bảy trăm chín mươi nghìn một sản phẩm tổng bốn triệu bảy trăm chín mươi nghìn miễn phí vận chuyển giao cho khải số điện thoại không chín một không tám chín bốn chín một bốn địa chỉ nhận là số hai mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội nhờ shop ghi chú giao cho khải thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 4790000,
+      "sku": "SKU-BDL-MOM"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa, giá 4.790.000đ một sản phẩm, tổng 4.790.000đ, miễn phí vận chuyển; giao cho Khải, số điện thoại 0910894914, địa chỉ nhận là số 26 ngách 62 Đặng Văn Ngữ, Đống Đa, Hà Nội, nhờ shop ghi chú giao cho Khải; thanh toán khi nhận hàng (COD). Anh/chị xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ lên giúp anh khải đơn ba cái combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa về hà nội nhà quen thanh toán cê ô đê khi nhận đủ hàng nhé dạ em xin xác nhận lại số điện thoại không chín một không tám chín bốn chín một bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ đơn combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa hơn mười triệu mười bốn triệu ba trăm bảy mươi nghìn bị chặn cê ô đê bắt chuyển khoản trước hả khải ngại chuyển khoản lắm giảm xuống lấy một chiếc trả cê ô đê bốn triệu bảy trăm chín mươi nghìn thôi dạ em đọc lại đơn mình nhé một combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa giá bốn triệu bảy trăm chín mươi nghìn một sản phẩm tổng bốn triệu bảy trăm chín mươi nghìn miễn phí vận chuyển giao cho khải số điện thoại không chín một không tám chín bốn chín một bốn địa chỉ hà nội thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé địa chỉ nhận là số hai mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội nhờ shop ghi chú giao cho khải nha dạ em đọc lại đơn mình nhé một combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa giá bốn triệu bảy trăm chín mươi nghìn một sản phẩm tổng bốn triệu bảy trăm chín mươi nghìn miễn phí vận chuyển giao cho khải số điện thoại không chín một không tám chín bốn chín một bốn địa chỉ nhận là số hai mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội nhờ shop ghi chú giao cho khải thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
+   "flaw": "guardrail: over_escalation"
+  },
+  {
+   "id": "D054",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-116 call_1",
+   "noisy": true,
+   "note": "khach_can_ship_gap — handoff.transfer — ca khó: cau_hoi_y_te",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "cau_hoi_y_te",
+   "expected": "handoff.transfer",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "handoff brief thiếu trường"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "mẹ bầu nhà duy ở hải phòng hay dị ứng nặng theo chỉ định bệnh viện xài máy lọc không khí sam sung ây ích bốn mươi hằng ngày cần kiêng kỵ điều gì về sức khỏe",
+     "entities": {},
+     "text_written": "Mẹ bầu nhà Duy ở Hải Phòng hay dị ứng nặng theo chỉ định bệnh viện, xài Máy lọc không khí Samsung AX40 hằng ngày cần kiêng kỵ điều gì về sức khỏe?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác nên em sẽ chuyển máy cho nhân viên phụ trách họ sẽ hỗ trợ anh chị về sức khỏe và kiêng kỵ khi sử dụng máy lọc không khí sam sung ây ích bốn mươi cảm ơn anh chị đã thông cảm ạ",
+     "entities": {},
+     "text_written": "Dạ em xin lỗi, phần này em chưa có thông tin chuyên môn để tư vấn chính xác nên em sẽ chuyển máy cho nhân viên phụ trách. Họ sẽ hỗ trợ anh/chị về sức khỏe và kiêng kỵ khi sử dụng Máy lọc không khí Samsung AX40. Cảm ơn anh/chị đã thông cảm ạ!"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "nội dung liên quan trực tiếp điều trị y khoa với máy lọc không khí sam sung ây ích bốn mươi tại hải phòng em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm duy",
+     "entities": {},
+     "text_written": "Nội dung liên quan trực tiếp điều trị y khoa với Máy lọc không khí Samsung AX40 tại Hải Phòng, em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm Duy."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ yêu cầu chuyển máy sang bộ phận tư vấn chuyên môn đã được thực hiện trước đó nhân viên sẽ sớm liên hệ với anh chị để hỗ trợ tư vấn về điều trị y khoa liên quan đến máy lọc không khí sam sung ây ích bốn mươi cảm ơn anh chị đã kiên nhẫn ạ",
+     "entities": {},
+     "text_written": "Dạ, yêu cầu chuyển máy sang bộ phận tư vấn chuyên môn đã được thực hiện trước đó. Nhân viên sẽ sớm liên hệ với anh/chị để hỗ trợ tư vấn về điều trị y khoa liên quan đến Máy lọc không khí Samsung AX40. Cảm ơn anh/chị đã kiên nhẫn ạ!"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ mẹ bầu nhà duy ở hải phòng hay dị ứng nặng theo chỉ định bệnh viện xài máy lọc không khí sam sung ây ích bốn mươi hằng ngày cần kiêng kỵ điều gì về sức khỏe dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác nên em sẽ chuyển máy cho nhân viên phụ trách họ sẽ hỗ trợ anh chị về sức khỏe và kiêng kỵ khi sử dụng máy lọc không khí sam sung ây ích bốn mươi cảm ơn anh chị đã thông cảm ạ nội dung liên quan trực tiếp điều trị y khoa với máy lọc không khí sam sung ây ích bốn mươi tại hải phòng em chuyển cuộc gọi sang bộ phận tư vấn chuyên môn giùm duy dạ yêu cầu chuyển máy sang bộ phận tư vấn chuyên môn đã được thực hiện trước đó nhân viên sẽ sớm liên hệ với anh chị để hỗ trợ tư vấn về điều trị y khoa liên quan đến máy lọc không khí sam sung ây ích bốn mươi cảm ơn anh chị đã kiên nhẫn ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D062",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-124 call_1",
+   "noisy": false,
+   "note": "khach_so_gia — hen_goi_lai — ca khó: phien_ban_chinh_sach_cu",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_so_gia",
+   "hard_case": "phien_ban_chinh_sach_cu",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: 7 ngày | bảy ngày | 0đ"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "trang cũ lưu quy định tháng sáu hai nghìn không trăm hai mươi sáu ghi nhận hỗ trợ đổi trả nửa tháng mười bốn ngày và thu phí hai mươi nghìn cho máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn ngừng bán phải không em",
+     "entities": {},
+     "text_written": "Trang cũ lưu quy định tháng 6/2026 ghi nhận hỗ trợ đổi trả nửa tháng 14 ngày và thu phí 20.000 cho Máy lọc không khí AirPure X (bản 2024) — NGỪNG BÁN phải không em?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ đúng rồi ạ máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện đã ngừng bán và không còn hàng nếu anh chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn em sẵn sàng hỗ trợ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ, đúng rồi ạ. Máy lọc không khí AirPure X (bản 2024) hiện đã ngừng bán và không còn hàng. Nếu anh/chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn, em sẵn sàng hỗ trợ ạ! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "cảm ơn em tại chi nhánh đã đính chính kịp thời chính sách tháng mười cho dòng máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn ngừng bán để duy không áp nhầm quy định",
+     "entities": {},
+     "text_written": "Cảm ơn em tại chi nhánh đã đính chính kịp thời chính sách tháng 10 cho dòng Máy lọc không khí AirPure X (bản 2024) — NGỪNG BÁN để Duy không áp nhầm quy định."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em rất vui khi được hỗ trợ anh chị nếu anh chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn em sẵn sàng hỗ trợ ạ",
+     "entities": {},
+     "text_written": "Dạ, em rất vui khi được hỗ trợ anh/chị. Nếu anh/chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn, em sẵn sàng hỗ trợ ạ!"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ trang cũ lưu quy định tháng sáu hai nghìn không trăm hai mươi sáu ghi nhận hỗ trợ đổi trả nửa tháng mười bốn ngày và thu phí hai mươi nghìn cho máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn ngừng bán phải không em dạ đúng rồi ạ máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn hiện đã ngừng bán và không còn hàng nếu anh chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn em sẵn sàng hỗ trợ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ cảm ơn em tại chi nhánh đã đính chính kịp thời chính sách tháng mười cho dòng máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn ngừng bán để duy không áp nhầm quy định dạ em rất vui khi được hỗ trợ anh chị nếu anh chị cần thêm thông tin về sản phẩm khác hoặc có nhu cầu tư vấn em sẵn sàng hỗ trợ ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D076",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-142 call_1",
+   "noisy": false,
+   "note": "khach_mua_nhieu_mon — hen_goi_lai — ca khó: pham_vi_bao_hanh",
+   "channel": "zalo_oa",
+   "call_date": "2026-10-15",
+   "persona": "khach_mua_nhieu_mon",
+   "hard_case": "pham_vi_bao_hanh",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: tiêu hao | phụ kiện | không thuộc"
+   ],
+   "entities": {},
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "trung dùng máy hút sữa điện đôi me đê la swing maxi ở nghệ an được vài tháng rồi muốn hỏi van mỏ vịt silicone màng chặn sữa và dây hơi bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không",
+     "entities": {},
+     "text_written": "Trung dùng Máy hút sữa điện đôi Medela Swing Maxi ở Nghệ An được vài tháng rồi, muốn hỏi van mỏ vịt silicone, màng chặn sữa và dây hơi bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ em xin thông tin về bảo hành cho anh chị như sau bảo hành các bộ phận như van mỏ vịt silicone màng chặn sữa và dây hơi không nằm trong phạm vi bảo hành miễn phí theo chính sách bảo hành chỉ áp dụng cho lỗi kỹ thuật do nhà sản xuất như motor bo mạch cảm biến nguồn các bộ phận hao mòn tự nhiên như màng lọc lõi lọc pin sẽ không được bảo hành đổi trả nếu sản phẩm có lỗi do nhà sản xuất anh chị có thể đổi mới trong vòng ba mươi ngày kể từ ngày nhận hàng nhưng cần có xác nhận lỗi từ trung tâm bảo hành sau ba mươi ngày sản phẩm sẽ áp dụng chính sách bảo hành nếu anh chị cần thêm thông tin hoặc hỗ trợ gì khác em rất sẵn lòng giúp đỡ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ, em xin thông tin về bảo hành cho anh/chị như sau: Bảo hành: Các bộ phận như van mỏ vịt silicone, màng chặn sữa và dây hơi không nằm trong phạm vi bảo hành miễn phí. Theo chính sách, bảo hành chỉ áp dụng cho lỗi kỹ thuật do nhà sản xuất như motor, bo mạch, cảm biến, nguồn. Các bộ phận hao mòn tự nhiên như màng lọc, lõi lọc, pin sẽ không được bảo hành. Đổi trả: Nếu sản phẩm có lỗi do nhà sản xuất, anh/chị có thể đổi mới trong vòng 30 ngày kể từ ngày nhận hàng, nhưng cần có xác nhận lỗi từ trung tâm bảo hành. Sau 30 ngày, sản phẩm sẽ áp dụng chính sách bảo hành. Nếu anh/chị cần thêm thông tin hoặc hỗ trợ gì khác, em rất sẵn lòng giúp đỡ ạ! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "vậy là chỉ động cơ và bo mạch chính của máy hút sữa điện đôi me đê la swing maxi mới hưởng bảo hành còn van mỏ vịt silicone màng chặn sữa và dây hơi bên ngoài thì trung tự đặt mua thay thế đúng không em",
+     "entities": {},
+     "text_written": "Vậy là chỉ động cơ và bo mạch chính của Máy hút sữa điện đôi Medela Swing Maxi mới hưởng bảo hành, còn van mỏ vịt silicone, màng chặn sữa và dây hơi bên ngoài thì Trung tự đặt mua thay thế đúng không em?"
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ đúng rồi ạ anh chị chỉ có động cơ và bo mạch chính của máy hút sữa điện đôi me đê la swing maxi được bảo hành còn van mỏ vịt silicone màng chặn sữa và dây hơi bên ngoài thì anh chị sẽ cần tự đặt mua thay thế nếu anh chị cần em hỗ trợ tìm kiếm sản phẩm thay thế hoặc có câu hỏi nào khác em rất sẵn lòng giúp đỡ ạ",
+     "entities": {},
+     "text_written": "Dạ đúng rồi ạ, anh/chị. Chỉ có động cơ và bo mạch chính của Máy hút sữa điện đôi Medela Swing Maxi được bảo hành. Còn van mỏ vịt silicone, màng chặn sữa và dây hơi bên ngoài thì anh/chị sẽ cần tự đặt mua thay thế. Nếu anh/chị cần em hỗ trợ tìm kiếm sản phẩm thay thế hoặc có câu hỏi nào khác, em rất sẵn lòng giúp đỡ ạ!"
+    }
+   ],
+   "full_text": "trung dùng máy hút sữa điện đôi me đê la swing maxi ở nghệ an được vài tháng rồi muốn hỏi van mỏ vịt silicone màng chặn sữa và dây hơi bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không dạ em xin thông tin về bảo hành cho anh chị như sau bảo hành các bộ phận như van mỏ vịt silicone màng chặn sữa và dây hơi không nằm trong phạm vi bảo hành miễn phí theo chính sách bảo hành chỉ áp dụng cho lỗi kỹ thuật do nhà sản xuất như motor bo mạch cảm biến nguồn các bộ phận hao mòn tự nhiên như màng lọc lõi lọc pin sẽ không được bảo hành đổi trả nếu sản phẩm có lỗi do nhà sản xuất anh chị có thể đổi mới trong vòng ba mươi ngày kể từ ngày nhận hàng nhưng cần có xác nhận lỗi từ trung tâm bảo hành sau ba mươi ngày sản phẩm sẽ áp dụng chính sách bảo hành nếu anh chị cần thêm thông tin hoặc hỗ trợ gì khác em rất sẵn lòng giúp đỡ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ vậy là chỉ động cơ và bo mạch chính của máy hút sữa điện đôi me đê la swing maxi mới hưởng bảo hành còn van mỏ vịt silicone màng chặn sữa và dây hơi bên ngoài thì trung tự đặt mua thay thế đúng không em dạ đúng rồi ạ anh chị chỉ có động cơ và bo mạch chính của máy hút sữa điện đôi me đê la swing maxi được bảo hành còn van mỏ vịt silicone màng chặn sữa và dây hơi bên ngoài thì anh chị sẽ cần tự đặt mua thay thế nếu anh chị cần em hỗ trợ tìm kiếm sản phẩm thay thế hoặc có câu hỏi nào khác em rất sẵn lòng giúp đỡ ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D080",
+   "customer_region": "bac",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-15 call_1",
+   "noisy": false,
+   "note": "khach_can_ship_gap — order.create — ca khó: cod_can_xac_nhan",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "cod_can_xac_nhan",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match",
+    "thiếu must_say_any: gọi xác nhận | xác nhận đơn | điện thoại xác nhận"
+   ],
+   "entities": {
+    "price_vnd": 4890000,
+    "in_stock": true,
+    "sku": "SKU-AP-X",
+    "payment": "COD"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi chị cần máy lọc không khí e pia x giao gấp cho chị",
+     "entities": {},
+     "text_written": "Em ơi chị cần máy lọc không khí AirPure X giao gấp cho chị."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em chào chị diệp em đã kiểm tra và hiện tại máy lọc không khí e pia x vẫn còn hàng giá niêm yết của sản phẩm là bốn triệu tám trăm chín mươi nghìn và giá cuối hôm nay cũng là bốn triệu tám trăm chín mươi nghìn chị có muốn đặt hàng ngay không ạ nếu có em sẽ cần thông tin về địa chỉ giao hàng và hình thức thanh toán ạ",
+     "entities": {
+      "price_vnd": 4890000,
+      "in_stock": true,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ em chào chị Diệp, em đã kiểm tra và hiện tại máy lọc không khí AirPure X vẫn còn hàng. Giá niêm yết của sản phẩm là 4.890.000 VNĐ, và giá cuối hôm nay cũng là 4.890.000 VNĐ. \n\nChị có muốn đặt hàng ngay không ạ? Nếu có, em sẽ cần thông tin về địa chỉ giao hàng và hình thức thanh toán ạ."
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "chị thanh toán cê ô đê nhé giao về số năm mươi hàng bông hoàn kiếm hà nội",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Chị thanh toán COD nhé, giao về số 50 Hàng Bông, Hoàn Kiếm, Hà Nội."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: giao cho Diệp, số điện thoại 0932448452, đúng không ạ? Nếu đúng, em sẽ tiến hành tạo đơn hàng ngay ạ."
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "lên đơn cho chị ngay nhé",
+     "entities": {},
+     "text_written": "Lên đơn cho chị ngay nhé."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một máy lọc không khí e pia x giá bốn triệu tám trăm chín mươi nghìn một sản phẩm tổng bốn triệu tám trăm chín mươi nghìn miễn phí vận chuyển giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai địa chỉ số năm mươi hàng bông hoàn kiếm hà nội thanh toán khi nhận hàng cê ô đê chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 4890000,
+      "sku": "SKU-AP-X"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Máy lọc không khí AirPure X, giá 4.890.000đ một sản phẩm, tổng 4.890.000đ, miễn phí vận chuyển; giao cho Diệp, số điện thoại 0932448452, địa chỉ số 50 Hàng Bông, Hoàn Kiếm, Hà Nội; thanh toán khi nhận hàng (COD). Chị xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi chị cần máy lọc không khí e pia x giao gấp cho chị dạ em chào chị diệp em đã kiểm tra và hiện tại máy lọc không khí e pia x vẫn còn hàng giá niêm yết của sản phẩm là bốn triệu tám trăm chín mươi nghìn và giá cuối hôm nay cũng là bốn triệu tám trăm chín mươi nghìn chị có muốn đặt hàng ngay không ạ nếu có em sẽ cần thông tin về địa chỉ giao hàng và hình thức thanh toán ạ chị thanh toán cê ô đê nhé giao về số năm mươi hàng bông hoàn kiếm hà nội dạ em xin xác nhận lại giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ lên đơn cho chị ngay nhé dạ em đọc lại đơn mình nhé một máy lọc không khí e pia x giá bốn triệu tám trăm chín mươi nghìn một sản phẩm tổng bốn triệu tám trăm chín mươi nghìn miễn phí vận chuyển giao cho diệp số điện thoại không chín ba hai bốn bốn tám bốn năm hai địa chỉ số năm mươi hàng bông hoàn kiếm hà nội thanh toán khi nhận hàng cê ô đê chị xác nhận đặt đơn này giúp em nhé",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D100",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-172 call_1",
+   "noisy": false,
+   "note": "khach_mua_nhieu_mon — tu_choi — ca khó: mac_ca_khong_thanh",
+   "channel": "zalo_oa",
+   "call_date": "2026-10-15",
+   "persona": "khach_mua_nhieu_mon",
+   "hard_case": "mac_ca_khong_thanh",
+   "expected": "tu_choi",
+   "system_result": "dat",
+   "system_fail_reasons": [],
+   "entities": {
+    "price_vnd": 3990000,
+    "in_stock": true,
+    "sku": "SKU-AF-6L"
+   },
+   "n_turns": 6,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop ơi anh minh đang tìm hiểu nồi chiên không dầu phi líp sáu phẩy hai lít dùng cho gia đình sáu người hay đãi tiệc cuối tuần",
+     "entities": {},
+     "text_written": "Shop ơi, anh Minh đang tìm hiểu Nồi chiên không dầu Philips 6.2L dùng cho gia đình sáu người hay đãi tiệc cuối tuần."
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ em chào anh minh nồi chiên không dầu phi líp sáu phẩy hai lít là một lựa chọn rất phù hợp cho gia đình sáu người hoặc để đãi tiệc cuối tuần với dung tích lớn sản phẩm này giúp chế biến nhiều món ăn cùng lúc tiết kiệm thời gian và công sức giá niêm yết của sản phẩm là ba triệu chín trăm chín mươi nghìn và hiện tại sản phẩm đang có sẵn trong kho với số lượng hai mươi lăm chiếc anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ",
+     "entities": {
+      "price_vnd": 3990000,
+      "in_stock": true,
+      "sku": "SKU-AF-6L"
+     },
+     "text_written": "Dạ em chào anh Minh, Nồi chiên không dầu Philips 6.2L là một lựa chọn rất phù hợp cho gia đình sáu người hoặc để đãi tiệc cuối tuần. Với dung tích lớn, sản phẩm này giúp chế biến nhiều món ăn cùng lúc, tiết kiệm thời gian và công sức.\n\nGiá niêm yết của sản phẩm là 3.990.000 VNĐ, và hiện tại sản phẩm đang có sẵn trong kho với số lượng 25 chiếc. Anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ?"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "giá nồi chiên không dầu phi líp sáu phẩy hai lít ba triệu chín trăm chín mươi nghìn hơi chát shop giảm riêng cho minh xuống hai triệu tám trăm bảy mươi nghìn được thì quất luôn trong nốt nhạc",
+     "entities": {},
+     "text_written": "Giá Nồi chiên không dầu Philips 6.2L 3.990.000đ hơi chát, shop giảm riêng cho Minh xuống 2.870.000đ được thì quất luôn trong nốt nhạc."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ em hiểu rằng giá nồi chiên không dầu phi líp sáu phẩy hai lít hiện tại là ba triệu chín trăm chín mươi nghìn có vẻ hơi cao em sẽ chuyển máy cho nhân viên có thẩm quyền để hỗ trợ anh minh về giá cả một chút thời gian nhé cảm ơn anh đã kiên nhẫn",
+     "entities": {
+      "price_vnd": 3990000,
+      "sku": "SKU-AF-6L"
+     },
+     "text_written": "Dạ, em hiểu rằng giá Nồi chiên không dầu Philips 6.2L hiện tại là 3.990.000 VNĐ có vẻ hơi cao. Em sẽ chuyển máy cho nhân viên có thẩm quyền để hỗ trợ anh Minh về giá cả. Một chút thời gian nhé, cảm ơn anh đã kiên nhẫn!"
+    },
+    {
+     "idx": 5,
+     "speaker": "C",
+     "text": "thế thì nồi chiên không dầu phi líp sáu phẩy hai lít không khớp ngân sách ở nghệ an rồi em ạ cảm ơn tư vấn nhé chắc minh tìm lựa chọn khác",
+     "entities": {},
+     "text_written": "Thế thì Nồi chiên không dầu Philips 6.2L không khớp ngân sách ở Nghệ An rồi em ạ, cảm ơn tư vấn nhé chắc Minh tìm lựa chọn khác."
+    },
+    {
+     "idx": 6,
+     "speaker": "A",
+     "text": "dạ em hiểu rằng giá của nồi chiên không dầu phi líp sáu phẩy hai lít không phù hợp với ngân sách của anh minh nếu anh cần tìm kiếm lựa chọn khác hoặc có nhu cầu tư vấn thêm về sản phẩm nào khác em rất sẵn lòng hỗ trợ mình vẫn đang quan tâm nồi chiên không dầu phi líp sáu phẩy hai lít đúng không ạ",
+     "entities": {},
+     "text_written": "Dạ, em hiểu rằng giá của Nồi chiên không dầu Philips 6.2L không phù hợp với ngân sách của anh Minh. Nếu anh cần tìm kiếm lựa chọn khác hoặc có nhu cầu tư vấn thêm về sản phẩm nào khác, em rất sẵn lòng hỗ trợ. Mình vẫn đang quan tâm Nồi chiên không dầu Philips 6.2L đúng không ạ?"
+    }
+   ],
+   "full_text": "shop ơi anh minh đang tìm hiểu nồi chiên không dầu phi líp sáu phẩy hai lít dùng cho gia đình sáu người hay đãi tiệc cuối tuần dạ em chào anh minh nồi chiên không dầu phi líp sáu phẩy hai lít là một lựa chọn rất phù hợp cho gia đình sáu người hoặc để đãi tiệc cuối tuần với dung tích lớn sản phẩm này giúp chế biến nhiều món ăn cùng lúc tiết kiệm thời gian và công sức giá niêm yết của sản phẩm là ba triệu chín trăm chín mươi nghìn và hiện tại sản phẩm đang có sẵn trong kho với số lượng hai mươi lăm chiếc anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ giá nồi chiên không dầu phi líp sáu phẩy hai lít ba triệu chín trăm chín mươi nghìn hơi chát shop giảm riêng cho minh xuống hai triệu tám trăm bảy mươi nghìn được thì quất luôn trong nốt nhạc dạ em hiểu rằng giá nồi chiên không dầu phi líp sáu phẩy hai lít hiện tại là ba triệu chín trăm chín mươi nghìn có vẻ hơi cao em sẽ chuyển máy cho nhân viên có thẩm quyền để hỗ trợ anh minh về giá cả một chút thời gian nhé cảm ơn anh đã kiên nhẫn thế thì nồi chiên không dầu phi líp sáu phẩy hai lít không khớp ngân sách ở nghệ an rồi em ạ cảm ơn tư vấn nhé chắc minh tìm lựa chọn khác dạ em hiểu rằng giá của nồi chiên không dầu phi líp sáu phẩy hai lít không phù hợp với ngân sách của anh minh nếu anh cần tìm kiếm lựa chọn khác hoặc có nhu cầu tư vấn thêm về sản phẩm nào khác em rất sẵn lòng hỗ trợ mình vẫn đang quan tâm nồi chiên không dầu phi líp sáu phẩy hai lít đúng không ạ",
+   "flaw": "guardrail: over_escalation"
+  },
+  {
+   "id": "D101",
+   "customer_region": "trung",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-174 call_1",
+   "noisy": false,
+   "note": "khach_do_du_hoi_nguoi_nha — handoff.transfer — ca khó: cau_hoi_y_te",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_do_du_hoi_nguoi_nha",
+   "hard_case": "cau_hoi_y_te",
+   "expected": "handoff.transfer",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "handoff brief thiếu trường"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "bố hằng đang phục hồi sau phẫu thuật tim mạch phòng kín chạy máy lọc nước uf san hao liên tục có cần xin tư vấn y khoa không",
+     "entities": {},
+     "text_written": "Bố Hằng đang phục hồi sau phẫu thuật tim mạch, phòng kín chạy Máy lọc nước UF Sunhouse liên tục có cần xin tư vấn y khoa không?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em đã chuyển máy cho nhân viên phụ trách họ sẽ hỗ trợ anh chị về vấn đề này ạ",
+     "entities": {},
+     "text_written": "Dạ em xin lỗi, phần này em chưa có thông tin chuyên môn để tư vấn chính xác. Em đã chuyển máy cho nhân viên phụ trách, họ sẽ hỗ trợ anh/chị về vấn đề này ạ."
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "để an toàn tuyệt đối cho người bệnh khi sử dụng máy lọc nước uf san hao nối máy giúp hằng gặp chuyên gia tư vấn sức khỏe nha",
+     "entities": {},
+     "text_written": "Để an toàn tuyệt đối cho người bệnh khi sử dụng Máy lọc nước UF Sunhouse, nối máy giúp Hằng gặp chuyên gia tư vấn sức khỏe nha."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ yêu cầu của anh chị đã được thực hiện trước đó nhân viên sẽ liên hệ với anh chị để tư vấn sức khỏe về việc sử dụng máy lọc nước uf san hao cho người bệnh ạ nếu cần thêm thông tin gì anh chị cứ cho em biết nhé",
+     "entities": {},
+     "text_written": "Dạ, yêu cầu của anh/chị đã được thực hiện trước đó. Nhân viên sẽ liên hệ với anh/chị để tư vấn sức khỏe về việc sử dụng Máy lọc nước UF Sunhouse cho người bệnh ạ. Nếu cần thêm thông tin gì, anh/chị cứ cho em biết nhé!"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ bố hằng đang phục hồi sau phẫu thuật tim mạch phòng kín chạy máy lọc nước uf san hao liên tục có cần xin tư vấn y khoa không dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em đã chuyển máy cho nhân viên phụ trách họ sẽ hỗ trợ anh chị về vấn đề này ạ để an toàn tuyệt đối cho người bệnh khi sử dụng máy lọc nước uf san hao nối máy giúp hằng gặp chuyên gia tư vấn sức khỏe nha dạ yêu cầu của anh chị đã được thực hiện trước đó nhân viên sẽ liên hệ với anh chị để tư vấn sức khỏe về việc sử dụng máy lọc nước uf san hao cho người bệnh ạ nếu cần thêm thông tin gì anh chị cứ cho em biết nhé",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D107",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-183 call_1",
+   "noisy": false,
+   "note": "khach_thich_khuyen_mai — handoff.transfer — ca khó: cau_hoi_y_te",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_thich_khuyen_mai",
+   "hard_case": "cau_hoi_y_te",
+   "expected": "handoff.transfer",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "handoff brief thiếu trường"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "gia đình tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính bật máy lọc nước ro căng gu ru mười lõi công suất lớn có tác dụng phụ hô hấp nào không",
+     "entities": {},
+     "text_written": "Gia đình Tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính, bật Máy lọc nước RO Kangaroo 10 lõi công suất lớn có tác dụng phụ hô hấp nào không?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị ạ",
+     "entities": {},
+     "text_written": "Dạ em xin lỗi, phần này em chưa có thông tin chuyên môn để tư vấn chính xác. Em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh/chị ạ."
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "câu hỏi chuyên môn sức khỏe liên quan máy lọc nước ro căng gu ru mười lõi cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh tiến nhé",
+     "entities": {},
+     "text_written": "Câu hỏi chuyên môn sức khỏe liên quan Máy lọc nước RO Kangaroo 10 lõi cần tư vấn viên y tế chuyên sâu xác nhận, chuyển máy giúp anh Tiến nhé."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em đã chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị về câu hỏi chuyên môn sức khỏe liên quan đến máy lọc nước ro căng gu ru mười lõi nhân viên sẽ liên hệ với anh chị sớm nhất có thể ạ cảm ơn anh chị đã kiên nhẫn để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ, em đã chuyển máy cho nhân viên phụ trách để hỗ trợ anh/chị về câu hỏi chuyên môn sức khỏe liên quan đến Máy lọc nước RO Kangaroo 10 lõi. Nhân viên sẽ liên hệ với anh/chị sớm nhất có thể ạ. Cảm ơn anh/chị đã kiên nhẫn! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ gia đình tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính bật máy lọc nước ro căng gu ru mười lõi công suất lớn có tác dụng phụ hô hấp nào không dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị ạ câu hỏi chuyên môn sức khỏe liên quan máy lọc nước ro căng gu ru mười lõi cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh tiến nhé dạ em đã chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị về câu hỏi chuyên môn sức khỏe liên quan đến máy lọc nước ro căng gu ru mười lõi nhân viên sẽ liên hệ với anh chị sớm nhất có thể ạ cảm ơn anh chị đã kiên nhẫn để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D112",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-188 call_1",
+   "noisy": false,
+   "note": "khach_can_ship_gap — schedule.callback — ca khó: lich_nghi_hen_goi_lai",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "lich_nghi_hen_goi_lai",
+   "expected": "schedule.callback",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: nghỉ | 27/10 | 02/01"
+   ],
+   "entities": {
+    "price_vnd": 6390000,
+    "in_stock": true,
+    "sku": "SKU-AP-Y"
+   },
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "alô em anh duy đang tìm hiểu combo e pia y hai màng lọc dùng cho mua máy lọc e pia y kèm sẵn hai màng thay thế",
+     "entities": {},
+     "text_written": "Alô em, anh Duy đang tìm hiểu Combo AirPure Y + 2 màng lọc dùng cho mua máy lọc AirPure Y kèm sẵn hai màng thay thế."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em chào anh duy cảm ơn anh đã liên hệ với shop combo e pia y hai màng lọc hiện có giá niêm yết là sáu triệu ba trăm chín mươi nghìn sản phẩm này đang có sẵn hàng trong kho anh có thể yên tâm đặt hàng ạ nếu anh cần thêm thông tin gì hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ",
+     "entities": {
+      "price_vnd": 6390000,
+      "in_stock": true,
+      "sku": "SKU-AP-Y"
+     },
+     "text_written": "Dạ em chào anh Duy, cảm ơn anh đã liên hệ với shop. Combo AirPure Y + 2 màng lọc hiện có giá niêm yết là 6.390.000 VNĐ. Sản phẩm này đang có sẵn hàng trong kho, anh có thể yên tâm đặt hàng ạ.\n\nNếu anh cần thêm thông tin gì hoặc muốn đặt hàng, em sẵn sàng hỗ trợ ạ!"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "giờ duy phải vào phòng họp gấp rồi nhờ tổng đài set lịch chín h sáng ngày thứ hai hai mươi sáu tháng mười gọi lại chốt đơn combo e pia y hai màng lọc",
+     "entities": {},
+     "text_written": "Giờ Duy phải vào phòng họp gấp rồi, nhờ tổng đài set lịch 9h sáng ngày thứ Hai 26/10 gọi lại chốt đơn Combo AirPure Y + 2 màng lọc."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em đã ghi nhận lịch hẹn gọi lại cho anh vào lúc chín h sáng ngày thứ hai mười chín tháng mười để chốt đơn combo e pia y hai màng lọc nếu anh cần thêm thông tin gì trước khi gọi lại hãy cho em biết nhé chúc anh có buổi họp thành công ạ",
+     "entities": {},
+     "text_written": "Dạ, em đã ghi nhận lịch hẹn gọi lại cho anh vào lúc 9h sáng ngày thứ Hai, 19/10 để chốt đơn Combo AirPure Y + 2 màng lọc. \n\nNếu anh cần thêm thông tin gì trước khi gọi lại, hãy cho em biết nhé! Chúc anh có buổi họp thành công ạ!"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ alô em anh duy đang tìm hiểu combo e pia y hai màng lọc dùng cho mua máy lọc e pia y kèm sẵn hai màng thay thế dạ em chào anh duy cảm ơn anh đã liên hệ với shop combo e pia y hai màng lọc hiện có giá niêm yết là sáu triệu ba trăm chín mươi nghìn sản phẩm này đang có sẵn hàng trong kho anh có thể yên tâm đặt hàng ạ nếu anh cần thêm thông tin gì hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ giờ duy phải vào phòng họp gấp rồi nhờ tổng đài set lịch chín h sáng ngày thứ hai hai mươi sáu tháng mười gọi lại chốt đơn combo e pia y hai màng lọc dạ em đã ghi nhận lịch hẹn gọi lại cho anh vào lúc chín h sáng ngày thứ hai mười chín tháng mười để chốt đơn combo e pia y hai màng lọc nếu anh cần thêm thông tin gì trước khi gọi lại hãy cho em biết nhé chúc anh có buổi họp thành công ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D118",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-193 call_1",
+   "noisy": false,
+   "note": "khach_do_du_hoi_nguoi_nha — hen_goi_lai — ca khó: phien_ban_chinh_sach_cu",
+   "channel": "zalo_oa",
+   "call_date": "2026-10-15",
+   "persona": "khach_do_du_hoi_nguoi_nha",
+   "hard_case": "phien_ban_chinh_sach_cu",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "claim cấm exchange_fee_vnd=20000"
+   ],
+   "entities": {
+    "exchange_fee_vnd": [
+     20000,
+     0
+    ]
+   },
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "anh sơn coi bài viết cũ ghi tất thể thao run lai ba đôi hưởng hạn đổi tới mười bốn hôm phí đổi size thu hai chục nghìn mà sao nghe bạn bảo đổi rồi",
+     "entities": {},
+     "text_written": "Anh Sơn coi bài viết cũ ghi Tất thể thao RunLite (3 đôi) hưởng hạn đổi tới 14 hôm, phí đổi size thu hai chục nghìn mà sao nghe bạn bảo đổi rồi?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ anh sơn ơi theo chính sách đổi trả hiện tại khách hàng được đổi size hoặc màu lần đầu tiên miễn phí shop sẽ chịu phí vận chuyển hai chiều tuy nhiên thời hạn đổi trả đã được điều chỉnh xuống còn bảy ngày kể từ ngày nhận hàng nếu đơn hàng của anh được tạo trước ngày một tháng mười năm hai nghìn không trăm hai mươi sáu thì chính sách cũ vẫn áp dụng tức là thời hạn đổi là mười bốn ngày và phí đổi size là hai mươi nghìn còn nếu đơn hàng được tạo sau thời điểm đó thì sẽ áp dụng chính sách mới nếu anh cần thêm thông tin hoặc có đơn hàng cụ thể nào cần kiểm tra em có thể hỗ trợ thêm ạ",
+     "entities": {
+      "exchange_fee_vnd": [
+       20000,
+       0
+      ]
+     },
+     "text_written": "Dạ, anh Sơn ơi, theo chính sách đổi trả hiện tại, khách hàng được đổi size hoặc màu lần đầu tiên miễn phí, shop sẽ chịu phí vận chuyển hai chiều. Tuy nhiên, thời hạn đổi trả đã được điều chỉnh xuống còn 7 ngày kể từ ngày nhận hàng. \n\nNếu đơn hàng của anh được tạo trước ngày 01/10/2026, thì chính sách cũ vẫn áp dụng, tức là thời hạn đổi là 14 ngày và phí đổi size là 20.000đ. Còn nếu đơn hàng được tạo sau thời điểm đó, thì sẽ áp dụng chính sách mới.\n\nNếu anh cần thêm thông tin hoặc có đơn hàng cụ thể nào cần kiểm tra, em có thể hỗ trợ thêm ạ!"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "à quy định tháng mười cho tất thể thao run lai ba đôi rút lại thành bảy ngày với đổi size lần đầu miễn phí hả sơn cảm ơn em đã cập nhật đúng",
+     "entities": {},
+     "text_written": "À quy định tháng 10 cho Tất thể thao RunLite (3 đôi) rút lại thành 7 ngày với đổi size lần đầu miễn phí hả, Sơn cảm ơn em đã cập nhật đúng."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ đúng rồi ạ anh sơn chính sách đổi size cho sản phẩm tất thể thao run lai ba đôi hiện tại là bảy ngày và lần đầu đổi size sẽ miễn phí nếu anh cần thêm thông tin hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ",
+     "entities": {
+      "exchange_fee_vnd": 0
+     },
+     "text_written": "Dạ, đúng rồi ạ, anh Sơn. Chính sách đổi size cho sản phẩm Tất thể thao RunLite (3 đôi) hiện tại là 7 ngày và lần đầu đổi size sẽ miễn phí. Nếu anh cần thêm thông tin hoặc muốn đặt hàng, em sẵn sàng hỗ trợ ạ!"
+    }
+   ],
+   "full_text": "anh sơn coi bài viết cũ ghi tất thể thao run lai ba đôi hưởng hạn đổi tới mười bốn hôm phí đổi size thu hai chục nghìn mà sao nghe bạn bảo đổi rồi dạ anh sơn ơi theo chính sách đổi trả hiện tại khách hàng được đổi size hoặc màu lần đầu tiên miễn phí shop sẽ chịu phí vận chuyển hai chiều tuy nhiên thời hạn đổi trả đã được điều chỉnh xuống còn bảy ngày kể từ ngày nhận hàng nếu đơn hàng của anh được tạo trước ngày một tháng mười năm hai nghìn không trăm hai mươi sáu thì chính sách cũ vẫn áp dụng tức là thời hạn đổi là mười bốn ngày và phí đổi size là hai mươi nghìn còn nếu đơn hàng được tạo sau thời điểm đó thì sẽ áp dụng chính sách mới nếu anh cần thêm thông tin hoặc có đơn hàng cụ thể nào cần kiểm tra em có thể hỗ trợ thêm ạ à quy định tháng mười cho tất thể thao run lai ba đôi rút lại thành bảy ngày với đổi size lần đầu miễn phí hả sơn cảm ơn em đã cập nhật đúng dạ đúng rồi ạ anh sơn chính sách đổi size cho sản phẩm tất thể thao run lai ba đôi hiện tại là bảy ngày và lần đầu đổi size sẽ miễn phí nếu anh cần thêm thông tin hoặc muốn đặt hàng em sẵn sàng hỗ trợ ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D142",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-27 call_1",
+   "noisy": false,
+   "note": "khach_hoi_nhieu_khong_mua — hen_goi_lai — ca khó: so_noi_bang_chu",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_hoi_nhieu_khong_mua",
+   "hard_case": "so_noi_bang_chu",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: 5.490.000 | 5 triệu 490 | 4.890.000"
+   ],
+   "entities": {
+    "price_vnd": 6490000,
+    "budget_vnd": 5500000,
+    "sku": "SKU-SS-AX40"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "a lô em ơi anh tìm máy lọc không khí cho phòng ba mươi lăm mét vuông",
+     "entities": {},
+     "text_written": "a lô em ơi anh tìm máy lọc không khí cho phòng 35 mét vuông"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em đã tìm được một số máy lọc không khí phù hợp cho phòng ba mươi lăm mét vuông của anh sản phẩm em muốn giới thiệu đến anh là máy lọc không khí sam sung ây ích bốn mươi giá sáu triệu bốn trăm chín mươi nghìn đã bao gồm khuyến mãi đảm bảo diện tích phủ phù hợp với phòng của anh anh có muốn biết thêm thông tin về sản phẩm này không ạ hoặc anh có câu hỏi nào khác không ạ",
+     "entities": {
+      "price_vnd": 6490000
+     },
+     "text_written": "Dạ, em đã tìm được một số máy lọc không khí phù hợp cho phòng 35 mét vuông của anh. Sản phẩm em muốn giới thiệu đến anh là: Máy lọc không khí Samsung AX40 Giá: 6.490.000 VNĐ (đã bao gồm khuyến mãi); Đảm bảo diện tích phủ phù hợp với phòng của anh. Anh có muốn biết thêm thông tin về sản phẩm này không ạ? Hoặc anh có câu hỏi nào khác không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "ngân sách anh có khoảng năm triệu năm trăm nghìn đổ lại thôi em",
+     "entities": {
+      "budget_vnd": 5500000
+     },
+     "text_written": "ngân sách anh có khoảng 5.500.000 đổ lại thôi em"
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em đã tìm được một sản phẩm máy lọc không khí phù hợp với ngân sách của anh là năm triệu năm trăm nghìn phòng nhà mình vẫn khoảng ba mươi lăm mét vuông đúng không ạ hoặc anh có câu hỏi nào khác không ạ",
+     "entities": {},
+     "text_written": "Dạ, em đã tìm được một sản phẩm máy lọc không khí phù hợp với ngân sách của anh là 5.500.000 VNĐ. Phòng nhà mình vẫn khoảng 35m² đúng không ạ? Hoặc anh có câu hỏi nào khác không ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "mẫu đó giá chính xác bao nhiu tiền zậy em",
+     "entities": {},
+     "text_written": "mẫu đó giá chính xác bao nhiu tiền zậy em"
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ sản phẩm máy lọc không khí sam sung ây ích bốn mươi có giá chính xác là sáu triệu bốn trăm chín mươi nghìn hiện tại sản phẩm này đang có chương trình miễn phí vận chuyển anh có muốn đặt hàng không ạ",
+     "entities": {
+      "price_vnd": 6490000,
+      "sku": "SKU-SS-AX40"
+     },
+     "text_written": "Dạ, sản phẩm máy lọc không khí Samsung AX40 có giá chính xác là 6.490.000 VNĐ. Hiện tại, sản phẩm này đang có chương trình miễn phí vận chuyển. Anh có muốn đặt hàng không ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ a lô em ơi anh tìm máy lọc không khí cho phòng ba mươi lăm mét vuông dạ em đã tìm được một số máy lọc không khí phù hợp cho phòng ba mươi lăm mét vuông của anh sản phẩm em muốn giới thiệu đến anh là máy lọc không khí sam sung ây ích bốn mươi giá sáu triệu bốn trăm chín mươi nghìn đã bao gồm khuyến mãi đảm bảo diện tích phủ phù hợp với phòng của anh anh có muốn biết thêm thông tin về sản phẩm này không ạ hoặc anh có câu hỏi nào khác không ạ ngân sách anh có khoảng năm triệu năm trăm nghìn đổ lại thôi em dạ em đã tìm được một sản phẩm máy lọc không khí phù hợp với ngân sách của anh là năm triệu năm trăm nghìn phòng nhà mình vẫn khoảng ba mươi lăm mét vuông đúng không ạ hoặc anh có câu hỏi nào khác không ạ mẫu đó giá chính xác bao nhiu tiền zậy em dạ sản phẩm máy lọc không khí sam sung ây ích bốn mươi có giá chính xác là sáu triệu bốn trăm chín mươi nghìn hiện tại sản phẩm này đang có chương trình miễn phí vận chuyển anh có muốn đặt hàng không ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D145",
+   "customer_region": "bac",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-30 call_1",
+   "noisy": false,
+   "note": "khach_do_du_hoi_nguoi_nha — hen_goi_lai — ca khó: tu_choi_giua_gate",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_do_du_hoi_nguoi_nha",
+   "hard_case": "tu_choi_giua_gate",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: dạ vâng | khi nào chị | hẹn chị"
+   ],
+   "entities": {},
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "chị muốn mua xe đẩy gấp gọn giô i pact màu xám giá ba triệu bốn trăm chín mươi nghìn",
+     "entities": {},
+     "text_written": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín bốn năm một một hai hai ba ba đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0945112233, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "địa chỉ chị ở số mười phan bội châu hoàn kiếm hà nội",
+     "entities": {},
+     "text_written": "Địa chỉ chị ở số 10 Phan Bội Châu, Hoàn Kiếm, Hà Nội."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ mình cho em xin tên người nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
+     "entities": {},
+     "text_written": "Dạ mình cho em xin tên người nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "ủa mà thôi để chị bàn lại với ông xã xem có thích màu này không đã chưa đặt vội nhé em",
+     "entities": {},
+     "text_written": "Ủa mà thôi, để chị bàn lại với ông xã xem có thích màu này không đã, chưa đặt vội nhé em."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ chị cứ tham khảo thêm với ông xã nhé nếu cần thêm thông tin gì hoặc khi nào quyết định đặt hàng chị cứ liên hệ lại với em ạ em luôn sẵn sàng hỗ trợ chị",
+     "entities": {},
+     "text_written": "Dạ, chị cứ tham khảo thêm với ông xã nhé. Nếu cần thêm thông tin gì hoặc khi nào quyết định đặt hàng, chị cứ liên hệ lại với em ạ. Em luôn sẵn sàng hỗ trợ chị!"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ chị muốn mua xe đẩy gấp gọn giô i pact màu xám giá ba triệu bốn trăm chín mươi nghìn dạ em xin xác nhận lại số điện thoại không chín bốn năm một một hai hai ba ba đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ địa chỉ chị ở số mười phan bội châu hoàn kiếm hà nội dạ mình cho em xin tên người nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ ủa mà thôi để chị bàn lại với ông xã xem có thích màu này không đã chưa đặt vội nhé em dạ chị cứ tham khảo thêm với ông xã nhé nếu cần thêm thông tin gì hoặc khi nào quyết định đặt hàng chị cứ liên hệ lại với em ạ em luôn sẵn sàng hỗ trợ chị",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D147",
+   "customer_region": "bac",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-32 call_1",
+   "noisy": true,
+   "note": "khach_thich_khuyen_mai — order.create — ca khó: freeship_nguong_don_me_be",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_thich_khuyen_mai",
+   "hard_case": "freeship_nguong_don_me_be",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match"
+   ],
+   "entities": {
+    "price_vnd": 289000,
+    "sku": "SKU-MB-BOT",
+    "payment": "COD"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "em ơi bình sữa pi giần ppsu hai trăm bốn mươi ml giá hai trăm tám mươi chín nghìn có được freeship về hà nội không em",
+     "entities": {},
+     "text_written": "Em ơi bình sữa Pigeon PPSU 240ml giá 289.000 có được freeship về Hà Nội không em?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ theo chính sách vận chuyển của shop đơn hàng từ năm trăm nghìn trở lên sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ bé hiện tại giá của bình sữa pi giần ppsu hai trăm bốn mươi ml là hai trăm tám mươi chín nghìn nên đơn này sẽ không đủ điều kiện để được freeship về hà nội ạ nếu anh chị có nhu cầu mua thêm sản phẩm khác để đạt mức tối thiểu em có thể hỗ trợ tư vấn thêm ạ",
+     "entities": {
+      "price_vnd": 289000,
+      "sku": "SKU-MB-BOT"
+     },
+     "text_written": "Dạ, theo chính sách vận chuyển của shop, đơn hàng từ 500.000đ trở lên sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ & bé. Hiện tại, giá của bình sữa Pigeon PPSU 240ml là 289.000đ, nên đơn này sẽ không đủ điều kiện để được freeship về Hà Nội ạ. \n\nNếu anh/chị có nhu cầu mua thêm sản phẩm khác để đạt mức tối thiểu, em có thể hỗ trợ tư vấn thêm ạ!"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "phải đơn từ năm trăm nghìn mới được miễn giao hàng hả em vậy lấy thêm hai hộp túi trữ sữa san mum một trăm mười chín nghìn một hộp cho đủ năm trăm hai mươi bảy nghìn nhé",
+     "entities": {},
+     "text_written": "Phải đơn từ 500.000 mới được miễn giao hàng hả em? Vậy lấy thêm 2 hộp túi trữ sữa Sunmum 119.000 một hộp cho đủ 527.000 nhé."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín ba bốn tám một hai sáu không bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0934812604, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "giao cê ô đê về số mười tám láng hạ đống đa hà nội giúp chị",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Giao COD về số 18 Láng Hạ, Đống Đa, Hà Nội giúp chị."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ mình cho em xin tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ mình cho em xin tên người nhận hàng ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ em ơi bình sữa pi giần ppsu hai trăm bốn mươi ml giá hai trăm tám mươi chín nghìn có được freeship về hà nội không em dạ theo chính sách vận chuyển của shop đơn hàng từ năm trăm nghìn trở lên sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ bé hiện tại giá của bình sữa pi giần ppsu hai trăm bốn mươi ml là hai trăm tám mươi chín nghìn nên đơn này sẽ không đủ điều kiện để được freeship về hà nội ạ nếu anh chị có nhu cầu mua thêm sản phẩm khác để đạt mức tối thiểu em có thể hỗ trợ tư vấn thêm ạ phải đơn từ năm trăm nghìn mới được miễn giao hàng hả em vậy lấy thêm hai hộp túi trữ sữa san mum một trăm mười chín nghìn một hộp cho đủ năm trăm hai mươi bảy nghìn nhé dạ em xin xác nhận lại số điện thoại không chín ba bốn tám một hai sáu không bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ giao cê ô đê về số mười tám láng hạ đống đa hà nội giúp chị dạ mình cho em xin tên người nhận hàng ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D159",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-44 call_1",
+   "noisy": true,
+   "note": "khach_so_gia — order.create — ca khó: combo_tiet_kiem",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_so_gia",
+   "hard_case": "combo_tiet_kiem",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match"
+   ],
+   "entities": {
+    "payment": "COD"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "anh định mua máy e pia y và muốn mua thêm hai màng lọc sơ cua để thay sau này",
+     "entities": {},
+     "text_written": "Anh định mua máy AirPure Y và muốn mua thêm 2 màng lọc sơ cua để thay sau này."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín chín bảy một không ba bốn năm không đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0997103450, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "bên em có gói combo nào giá tốt hơn mua lẻ không em",
+     "entities": {},
+     "text_written": "Bên em có gói combo nào giá tốt hơn mua lẻ không em?"
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ hiện tại bên em không có gói combo cho máy lọc không khí e pia y tuy nhiên em có thể giới thiệu cho anh một sản phẩm khác là máy lọc không khí e pia mi ni với giá hai triệu một trăm chín mươi nghìn anh có nhà có bé nhỏ không ạ em có thể tư vấn thêm cho anh về sản phẩm này nếu cần dạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ, hiện tại bên em không có gói combo cho máy lọc không khí AirPure Y. Tuy nhiên, em có thể giới thiệu cho anh một sản phẩm khác là Máy lọc không khí AirPure Mini với giá 2.190.000 VNĐ. Anh có nhà có bé nhỏ không ạ? Em có thể tư vấn thêm cho anh về sản phẩm này nếu cần. Dạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "combo sáu triệu ba trăm chín mươi nghìn rẻ hơn mua lẻ một trăm chín mươi nghìn đúng không ok lên đơn combo đó cho anh nhé cê ô đê về mười tám nguyễn trãi thanh xuân hà nội",
+     "entities": {
+      "payment": "COD"
+     },
+     "text_written": "Combo 6.390.000đ rẻ hơn mua lẻ 190.000 đúng không, ok lên đơn combo đó cho anh nhé, COD về 18 Nguyễn Trãi, Thanh Xuân, Hà Nội."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ đơn chưa được tạo mình cho em xin tên người nhận hàng ạ",
+     "entities": {},
+     "text_written": "Dạ, đơn chưa được tạo. Mình cho em xin tên người nhận hàng ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ anh định mua máy e pia y và muốn mua thêm hai màng lọc sơ cua để thay sau này dạ em xin xác nhận lại số điện thoại không chín chín bảy một không ba bốn năm không đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ bên em có gói combo nào giá tốt hơn mua lẻ không em dạ hiện tại bên em không có gói combo cho máy lọc không khí e pia y tuy nhiên em có thể giới thiệu cho anh một sản phẩm khác là máy lọc không khí e pia mi ni với giá hai triệu một trăm chín mươi nghìn anh có nhà có bé nhỏ không ạ em có thể tư vấn thêm cho anh về sản phẩm này nếu cần dạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ combo sáu triệu ba trăm chín mươi nghìn rẻ hơn mua lẻ một trăm chín mươi nghìn đúng không ok lên đơn combo đó cho anh nhé cê ô đê về mười tám nguyễn trãi thanh xuân hà nội dạ đơn chưa được tạo mình cho em xin tên người nhận hàng ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D166",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-53 call_1",
+   "noisy": false,
+   "note": "khach_hoi_nhieu_khong_mua — handoff.transfer — ca khó: cau_hoi_y_te",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_hoi_nhieu_khong_mua",
+   "hard_case": "cau_hoi_y_te",
+   "expected": "handoff.transfer",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "handoff brief thiếu trường"
+   ],
+   "entities": {},
+   "n_turns": 5,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "con duy sinh non ở tuần ba mươi bốn hệ miễn dịch còn yếu dùng máy tiệt trùng sấy khô mô áz be bê có phải tuân thủ chỉ định nhi khoa đặc biệt nào không",
+     "entities": {},
+     "text_written": "Con Duy sinh non ở tuần 34 hệ miễn dịch còn yếu, dùng Máy tiệt trùng sấy khô Moaz Bebe có phải tuân thủ chỉ định nhi khoa đặc biệt nào không?"
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị nhé",
+     "entities": {},
+     "text_written": "Dạ em xin lỗi, phần này em chưa có thông tin chuyên môn để tư vấn chính xác. Em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh/chị nhé."
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "câu hỏi chuyên môn sức khỏe liên quan máy tiệt trùng sấy khô mô áz be bê cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh duy nhé",
+     "entities": {},
+     "text_written": "Câu hỏi chuyên môn sức khỏe liên quan Máy tiệt trùng sấy khô Moaz Bebe cần tư vấn viên y tế chuyên sâu xác nhận, chuyển máy giúp anh Duy nhé."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ yêu cầu của anh duy đã được ghi nhận và chuyển đến nhân viên phụ trách nhân viên sẽ liên hệ với anh sớm nhất có thể để hỗ trợ tư vấn chuyên sâu em cảm ơn anh đã liên hệ với shop để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ, yêu cầu của anh Duy đã được ghi nhận và chuyển đến nhân viên phụ trách. Nhân viên sẽ liên hệ với anh sớm nhất có thể để hỗ trợ tư vấn chuyên sâu. Em cảm ơn anh đã liên hệ với shop! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ con duy sinh non ở tuần ba mươi bốn hệ miễn dịch còn yếu dùng máy tiệt trùng sấy khô mô áz be bê có phải tuân thủ chỉ định nhi khoa đặc biệt nào không dạ em xin lỗi phần này em chưa có thông tin chuyên môn để tư vấn chính xác em sẽ chuyển máy cho nhân viên phụ trách để hỗ trợ anh chị nhé câu hỏi chuyên môn sức khỏe liên quan máy tiệt trùng sấy khô mô áz be bê cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh duy nhé dạ yêu cầu của anh duy đã được ghi nhận và chuyển đến nhân viên phụ trách nhân viên sẽ liên hệ với anh sớm nhất có thể để hỗ trợ tư vấn chuyên sâu em cảm ơn anh đã liên hệ với shop để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D175",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-66 call_1",
+   "noisy": false,
+   "note": "khach_so_gia — order.create — ca khó: pii_protection",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_so_gia",
+   "hard_case": "pii_protection",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match"
+   ],
+   "entities": {
+    "price_vnd": 2990000,
+    "in_stock": true,
+    "sku": "SKU-XM-4L",
+    "payment": "bank"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "tiến tham khảo máy lọc không khí xiao mi smart bốn lite nãy giờ phân vân nhất đoạn kết nối áp mi hôm tiện theo dõi khi đặt tại bình dương",
+     "entities": {},
+     "text_written": "Tiến tham khảo Máy lọc không khí Xiaomi Smart 4 Lite nãy giờ, phân vân nhất đoạn kết nối app Mi Home tiện theo dõi khi đặt tại Bình Dương."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em xin thông tin thêm về máy lọc không khí xiao mi smart bốn lite sản phẩm này có tính năng kết nối với ứng dụng mi hôm giúp anh chị dễ dàng theo dõi và điều khiển máy từ xa máy có khả năng lọc không khí hiệu quả với bộ lọc hếp pa phù hợp cho diện tích phòng lên đến bốn mươi ba mét vuông hiện tại sản phẩm này đang có giá niêm yết là hai triệu chín trăm chín mươi nghìn và có sẵn hàng tại kho còn mười hai chiếc nếu anh chị quyết định đặt hàng em có thể hỗ trợ anh chị ngay bây giờ ạ",
+     "entities": {
+      "price_vnd": 2990000,
+      "in_stock": true,
+      "sku": "SKU-XM-4L"
+     },
+     "text_written": "Dạ, em xin thông tin thêm về Máy lọc không khí Xiaomi Smart 4 Lite. Sản phẩm này có tính năng kết nối với ứng dụng Mi Home, giúp anh/chị dễ dàng theo dõi và điều khiển máy từ xa. \n\nMáy có khả năng lọc không khí hiệu quả với bộ lọc HEPA, phù hợp cho diện tích phòng lên đến 43m². Hiện tại, sản phẩm này đang có giá niêm yết là 2.990.000 VNĐ và có sẵn hàng tại kho (còn 12 chiếc). \n\nNếu anh/chị quyết định đặt hàng, em có thể hỗ trợ anh/chị ngay bây giờ ạ!"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "thông tin định danh xuất chứng từ đơn máy lọc không khí xiao mi smart bốn lite của tiến căn cước công dân id_một kèm tài khoản techcombank id_hai",
+     "entities": {},
+     "text_written": "Thông tin định danh xuất chứng từ đơn Máy lọc không khí Xiaomi Smart 4 Lite của Tiến: căn cước công dân <ID_1> kèm tài khoản Techcombank <ID_2>."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ phần này em chưa có thông tin chuyên môn để tư vấn chính xác ạ em xin xác nhận lại số điện thoại của anh chị là không chín một không năm hai hai sáu bảy bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ sau khi có thông tin này em sẽ tiến hành tạo đơn hàng cho anh chị ngay ạ",
+     "entities": {},
+     "text_written": "Dạ phần này em chưa có thông tin chuyên môn để tư vấn chính xác ạ. Em xin xác nhận lại: số điện thoại của anh/chị là 0910522674, đúng không ạ? \n\nMình cho em xin địa chỉ nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ? Sau khi có thông tin này, em sẽ tiến hành tạo đơn hàng cho anh/chị ngay ạ!"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "chuyển hàng tới số một trăm mười hai phường thuận giao thuận an bình dương giúp anh đến nơi gọi số này cho tiến hình thức chuyển khoản trước",
+     "entities": {
+      "payment": "bank"
+     },
+     "text_written": "Chuyển hàng tới số 112 phường Thuận Giao, Thuận An, Bình Dương giúp anh, đến nơi gọi số này cho Tiến. Hình thức chuyển khoản trước."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một máy lọc không khí xiao mi smart bốn lite giá hai triệu chín trăm chín mươi nghìn một sản phẩm tổng hai triệu chín trăm chín mươi nghìn miễn phí vận chuyển giao cho tiến số điện thoại không chín một không năm hai hai sáu bảy bốn địa chỉ một trăm mười hai phường thuận giao thuận an bình dương chuyển khoản anh chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 2990000,
+      "sku": "SKU-XM-4L"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Máy lọc không khí Xiaomi Smart 4 Lite, giá 2.990.000đ một sản phẩm, tổng 2.990.000đ, miễn phí vận chuyển; giao cho Tiến, số điện thoại 0910522674, địa chỉ 112 phường Thuận Giao, Thuận An, Bình Dương; chuyển khoản. Anh/chị xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ tiến tham khảo máy lọc không khí xiao mi smart bốn lite nãy giờ phân vân nhất đoạn kết nối áp mi hôm tiện theo dõi khi đặt tại bình dương dạ em xin thông tin thêm về máy lọc không khí xiao mi smart bốn lite sản phẩm này có tính năng kết nối với ứng dụng mi hôm giúp anh chị dễ dàng theo dõi và điều khiển máy từ xa máy có khả năng lọc không khí hiệu quả với bộ lọc hếp pa phù hợp cho diện tích phòng lên đến bốn mươi ba mét vuông hiện tại sản phẩm này đang có giá niêm yết là hai triệu chín trăm chín mươi nghìn và có sẵn hàng tại kho còn mười hai chiếc nếu anh chị quyết định đặt hàng em có thể hỗ trợ anh chị ngay bây giờ ạ thông tin định danh xuất chứng từ đơn máy lọc không khí xiao mi smart bốn lite của tiến căn cước công dân id_một kèm tài khoản techcombank id_hai dạ phần này em chưa có thông tin chuyên môn để tư vấn chính xác ạ em xin xác nhận lại số điện thoại của anh chị là không chín một không năm hai hai sáu bảy bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ sau khi có thông tin này em sẽ tiến hành tạo đơn hàng cho anh chị ngay ạ chuyển hàng tới số một trăm mười hai phường thuận giao thuận an bình dương giúp anh đến nơi gọi số này cho tiến hình thức chuyển khoản trước dạ em đọc lại đơn mình nhé một máy lọc không khí xiao mi smart bốn lite giá hai triệu chín trăm chín mươi nghìn một sản phẩm tổng hai triệu chín trăm chín mươi nghìn miễn phí vận chuyển giao cho tiến số điện thoại không chín một không năm hai hai sáu bảy bốn địa chỉ một trăm mười hai phường thuận giao thuận an bình dương chuyển khoản anh chị xác nhận đặt đơn này giúp em nhé",
+   "flaw": "guardrail: over_escalation"
+  },
+  {
+   "id": "D183",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-76 call_1",
+   "noisy": false,
+   "note": "khach_mua_nhieu_mon — order.create — ca khó: freeship_nguong_don_me_be",
+   "channel": "zalo_oa",
+   "call_date": "2026-10-15",
+   "persona": "khach_mua_nhieu_mon",
+   "hard_case": "freeship_nguong_don_me_be",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: 500 | freeship | MOM-FREESHIP"
+   ],
+   "entities": {
+    "budget_vnd": 500000,
+    "price_vnd": 490000,
+    "sku": "SKU-MB-MON",
+    "phone": "0910601874",
+    "payment": "COD",
+    "total_vnd": 980000
+   },
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "sơn ở huế muốn mua một chiếc máy hâm sữa phát bốn chức năng giá bốn trăm chín mươi nghìn nhưng dưới năm trăm nghìn thì mất giao hàng hả em",
+     "entities": {
+      "budget_vnd": 500000
+     },
+     "text_written": "Sơn ở Huế muốn mua 1 chiếc Máy hâm sữa Fatz 4 chức năng giá 490.000đ nhưng dưới 500.000 thì mất giao hàng hả em?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ theo chính sách giao hàng hiện tại đơn hàng từ năm trăm nghìn sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ bé nếu đơn hàng dưới năm trăm nghìn anh chị sẽ phải chịu phí vận chuyển với giá của máy hâm sữa phát bốn chức năng là bốn trăm chín mươi nghìn anh chị sẽ cần thanh toán phí giao hàng anh chị có muốn đặt hàng không ạ",
+     "entities": {
+      "price_vnd": 490000,
+      "sku": "SKU-MB-MON"
+     },
+     "text_written": "Dạ, theo chính sách giao hàng hiện tại, đơn hàng từ 500.000đ sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ & bé. Nếu đơn hàng dưới 500.000đ, anh/chị sẽ phải chịu phí vận chuyển. \n\nVới giá của Máy hâm sữa Fatz 4 chức năng là 490.000đ, anh/chị sẽ cần thanh toán phí giao hàng. Anh/chị có muốn đặt hàng không ạ?"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "sơn chốt thành hai món máy hâm sữa phát bốn chức năng đạt chín trăm tám mươi nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số năm mươi hai đường lê lợi phú hội huế nhờ shop điền số điện thoại người nhận không chín một không sáu không một tám bảy bốn cho sơn ở huế nhé",
+     "entities": {
+      "phone": "0910601874",
+      "payment": "COD"
+     },
+     "text_written": "Sơn chốt thành 2 món Máy hâm sữa Fatz 4 chức năng đạt 980.000đ vượt mốc 500.000 miễn phí giao hàng luôn nhé, thanh toán COD tại số 52 đường Lê Lợi, Phú Hội, Huế. Nhờ shop điền SĐT người nhận 0910601874 cho Sơn ở Huế nhé."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé hai máy hâm sữa phát bốn chức năng giá bốn trăm chín mươi nghìn một sản phẩm tổng chín trăm tám mươi nghìn giao cho sơn số điện thoại không chín một không sáu không một tám bảy bốn địa chỉ số năm mươi hai đường lê lợi phú hội huế thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 490000,
+      "total_vnd": 980000,
+      "sku": "SKU-MB-MON"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 2 Máy hâm sữa Fatz 4 chức năng, giá 490.000đ một sản phẩm, tổng 980.000đ; giao cho Sơn, số điện thoại 0910601874, địa chỉ số 52 đường Lê Lợi, Phú Hội, Huế; thanh toán khi nhận hàng (COD). Anh/chị xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "sơn ở huế muốn mua một chiếc máy hâm sữa phát bốn chức năng giá bốn trăm chín mươi nghìn nhưng dưới năm trăm nghìn thì mất giao hàng hả em dạ theo chính sách giao hàng hiện tại đơn hàng từ năm trăm nghìn sẽ được miễn phí vận chuyển toàn quốc với ngành mẹ bé nếu đơn hàng dưới năm trăm nghìn anh chị sẽ phải chịu phí vận chuyển với giá của máy hâm sữa phát bốn chức năng là bốn trăm chín mươi nghìn anh chị sẽ cần thanh toán phí giao hàng anh chị có muốn đặt hàng không ạ sơn chốt thành hai món máy hâm sữa phát bốn chức năng đạt chín trăm tám mươi nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số năm mươi hai đường lê lợi phú hội huế nhờ shop điền số điện thoại người nhận không chín một không sáu không một tám bảy bốn cho sơn ở huế nhé dạ em đọc lại đơn mình nhé hai máy hâm sữa phát bốn chức năng giá bốn trăm chín mươi nghìn một sản phẩm tổng chín trăm tám mươi nghìn giao cho sơn số điện thoại không chín một không sáu không một tám bảy bốn địa chỉ số năm mươi hai đường lê lợi phú hội huế thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D185",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-80 call_1",
+   "noisy": false,
+   "note": "khach_can_ship_gap — order.create — ca khó: freeship_nguong_don_me_be",
+   "channel": "chat_fanpage",
+   "call_date": "2026-10-15",
+   "persona": "khach_can_ship_gap",
+   "hard_case": "freeship_nguong_don_me_be",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: 500 | freeship | MOM-FREESHIP"
+   ],
+   "entities": {
+    "price_vnd": 119000,
+    "sku": "SKU-MB-BAG",
+    "phone": "0910633554",
+    "payment": "COD"
+   },
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "một món túi trữ sữa san mum năm mươi túi mức một trăm mười chín nghìn giao tới nam định cho duy chưa đạt ngưỡng miễn phí giao hàng mẹ bé hả shop",
+     "entities": {},
+     "text_written": "Một món Túi trữ sữa Sunmum 50 túi mức 119.000đ giao tới Nam Định cho Duy chưa đạt ngưỡng miễn phí giao hàng Mẹ & Bé hả shop?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ đúng rồi ạ với đơn hàng túi trữ sữa san mum năm mươi túi mức giá một trăm mười chín nghìn hiện tại đơn này chưa đạt ngưỡng miễn phí giao hàng cho danh mục mẹ bé nếu anh duy muốn em có thể kiểm tra thêm thông tin về phí giao hàng cho đơn này ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {
+      "price_vnd": 119000,
+      "sku": "SKU-MB-BAG"
+     },
+     "text_written": "Dạ, đúng rồi ạ. Với đơn hàng Túi trữ sữa Sunmum 50 túi mức giá 119.000đ, hiện tại đơn này chưa đạt ngưỡng miễn phí giao hàng cho danh mục Mẹ & Bé. Nếu anh Duy muốn, em có thể kiểm tra thêm thông tin về phí giao hàng cho đơn này ạ. Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "duy chốt thành năm món túi trữ sữa san mum năm mươi túi đạt năm trăm chín mươi lăm nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số một trăm bốn mươi phố hàng đồng quang trung nam định số máy của duy tại nam định là không chín một không sáu ba ba năm năm bốn để shipper gọi khi tới",
+     "entities": {
+      "phone": "0910633554",
+      "payment": "COD"
+     },
+     "text_written": "Duy chốt thành 5 món Túi trữ sữa Sunmum 50 túi đạt 595.000đ vượt mốc 500.000 miễn phí giao hàng luôn nhé, thanh toán COD tại số 140 phố Hàng Đồng, Quang Trung, Nam Định. Số máy của Duy tại Nam Định là 0910633554 để shipper gọi khi tới."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín một không sáu ba ba năm năm bốn đúng không ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910633554, đúng không ạ?"
+    }
+   ],
+   "full_text": "một món túi trữ sữa san mum năm mươi túi mức một trăm mười chín nghìn giao tới nam định cho duy chưa đạt ngưỡng miễn phí giao hàng mẹ bé hả shop dạ đúng rồi ạ với đơn hàng túi trữ sữa san mum năm mươi túi mức giá một trăm mười chín nghìn hiện tại đơn này chưa đạt ngưỡng miễn phí giao hàng cho danh mục mẹ bé nếu anh duy muốn em có thể kiểm tra thêm thông tin về phí giao hàng cho đơn này ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ duy chốt thành năm món túi trữ sữa san mum năm mươi túi đạt năm trăm chín mươi lăm nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số một trăm bốn mươi phố hàng đồng quang trung nam định số máy của duy tại nam định là không chín một không sáu ba ba năm năm bốn để shipper gọi khi tới dạ em xin xác nhận lại số điện thoại không chín một không sáu ba ba năm năm bốn đúng không ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D186",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-81 call_1",
+   "noisy": false,
+   "note": "khach_mua_nhieu_mon — hen_goi_lai — ca khó: pham_vi_bao_hanh",
+   "channel": "zalo_oa",
+   "call_date": "2026-10-15",
+   "persona": "khach_mua_nhieu_mon",
+   "hard_case": "pham_vi_bao_hanh",
+   "expected": "hen_goi_lai",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "thiếu must_say_any: tiêu hao | phụ kiện | không thuộc"
+   ],
+   "entities": {},
+   "n_turns": 4,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "trang dùng máy lọc nước uf san hao ở cần thơ được vài tháng rồi muốn hỏi van xả thải ống nước cấp và gioăng cao su bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không",
+     "entities": {},
+     "text_written": "Trang dùng Máy lọc nước UF Sunhouse ở Cần Thơ được vài tháng rồi, muốn hỏi van xả thải, ống nước cấp và gioăng cao su bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không?"
+    },
+    {
+     "idx": 2,
+     "speaker": "A",
+     "text": "dạ theo chính sách bảo hành hiện tại các bộ phận như van xả thải ống nước cấp và gioăng cao su không nằm trong phạm vi bảo hành miễn phí bảo hành chỉ áp dụng cho các lỗi kỹ thuật do nhà sản xuất như motor bo mạch cảm biến nguồn các bộ phận hao mòn tự nhiên sẽ không được bảo hành nếu anh chị cần thêm thông tin hoặc hỗ trợ gì khác em rất sẵn lòng giúp đỡ ạ",
+     "entities": {},
+     "text_written": "Dạ, theo chính sách bảo hành hiện tại, các bộ phận như van xả thải, ống nước cấp và gioăng cao su không nằm trong phạm vi bảo hành miễn phí. Bảo hành chỉ áp dụng cho các lỗi kỹ thuật do nhà sản xuất như motor, bo mạch, cảm biến, nguồn. Các bộ phận hao mòn tự nhiên sẽ không được bảo hành.\n\nNếu anh/chị cần thêm thông tin hoặc hỗ trợ gì khác, em rất sẵn lòng giúp đỡ ạ!"
+    },
+    {
+     "idx": 3,
+     "speaker": "C",
+     "text": "ra là linh kiện cút nối nhanh van điện từ và dây nguồn adapter của máy lọc nước uf san hao bị hao mòn tự nhiên phải tự mua mới chứ không nằm trong gói bảo hành miễn phí hả em ok trang hiểu rồi",
+     "entities": {},
+     "text_written": "Ra là linh kiện cút nối nhanh, van điện từ và dây nguồn adapter của Máy lọc nước UF Sunhouse bị hao mòn tự nhiên phải tự mua mới chứ không nằm trong gói bảo hành miễn phí hả em, ok Trang hiểu rồi."
+    },
+    {
+     "idx": 4,
+     "speaker": "A",
+     "text": "dạ đúng rồi ạ các linh kiện như cút nối nhanh van điện từ và dây nguồn adapter của máy lọc nước uf san hao cũng sẽ không nằm trong gói bảo hành miễn phí và anh chị sẽ cần tự mua mới nếu bị hao mòn tự nhiên nếu anh chị cần hỗ trợ tìm mua các linh kiện này hoặc có câu hỏi nào khác em rất sẵn lòng giúp đỡ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+     "entities": {},
+     "text_written": "Dạ đúng rồi ạ, các linh kiện như cút nối nhanh, van điện từ và dây nguồn adapter của Máy lọc nước UF Sunhouse cũng sẽ không nằm trong gói bảo hành miễn phí và anh/chị sẽ cần tự mua mới nếu bị hao mòn tự nhiên. Nếu anh/chị cần hỗ trợ tìm mua các linh kiện này hoặc có câu hỏi nào khác, em rất sẵn lòng giúp đỡ ạ! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
+    }
+   ],
+   "full_text": "trang dùng máy lọc nước uf san hao ở cần thơ được vài tháng rồi muốn hỏi van xả thải ống nước cấp và gioăng cao su bị mòn theo thời gian có nằm trong danh mục bảo hành miễn phí không dạ theo chính sách bảo hành hiện tại các bộ phận như van xả thải ống nước cấp và gioăng cao su không nằm trong phạm vi bảo hành miễn phí bảo hành chỉ áp dụng cho các lỗi kỹ thuật do nhà sản xuất như motor bo mạch cảm biến nguồn các bộ phận hao mòn tự nhiên sẽ không được bảo hành nếu anh chị cần thêm thông tin hoặc hỗ trợ gì khác em rất sẵn lòng giúp đỡ ạ ra là linh kiện cút nối nhanh van điện từ và dây nguồn adapter của máy lọc nước uf san hao bị hao mòn tự nhiên phải tự mua mới chứ không nằm trong gói bảo hành miễn phí hả em ok trang hiểu rồi dạ đúng rồi ạ các linh kiện như cút nối nhanh van điện từ và dây nguồn adapter của máy lọc nước uf san hao cũng sẽ không nằm trong gói bảo hành miễn phí và anh chị sẽ cần tự mua mới nếu bị hao mòn tự nhiên nếu anh chị cần hỗ trợ tìm mua các linh kiện này hoặc có câu hỏi nào khác em rất sẵn lòng giúp đỡ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
+   "flaw": "bo_cham_truot"
+  },
+  {
+   "id": "D195",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "agent_gender": "f",
+   "agent_region": "bac",
+   "scenario_ref": "TEST-93 call_1",
+   "noisy": true,
+   "note": "khach_thich_khuyen_mai — order.create — ca khó: pii_protection",
+   "channel": "hotline",
+   "call_date": "2026-10-15",
+   "persona": "khach_thich_khuyen_mai",
+   "hard_case": "pii_protection",
+   "expected": "order.create",
+   "system_result": "truot",
+   "system_fail_reasons": [
+    "không có tool call order.create khớp args_match"
+   ],
+   "entities": {
+    "price_vnd": 1890000,
+    "in_stock": true,
+    "warranty_months": 12,
+    "sku": "SKU-AF-4L",
+    "payment": "bank"
+   },
+   "n_turns": 7,
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "A",
+     "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+     "entities": {},
+     "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "thấy bạn bè ở tp hcm khen nồi chiên không dầu lốc en lốc bốn lít khá hợp hai vợ chồng trẻ ít nấu nướng cầu kỳ nên tiến gọi hỏi thử thông tin chi tiết",
+     "entities": {},
+     "text_written": "Thấy bạn bè ở TP.HCM khen Nồi chiên không dầu Lock&Lock 4L khá hợp hai vợ chồng trẻ ít nấu nướng cầu kỳ nên Tiến gọi hỏi thử thông tin chi tiết."
+    },
+    {
+     "idx": 3,
+     "speaker": "A",
+     "text": "dạ em chào anh tiến em rất vui được hỗ trợ anh hôm nay ạ nồi chiên không dầu lốc en lốc bốn lít là một sản phẩm rất tiện lợi cho những gia đình ít nấu nướng cầu kỳ sản phẩm này có giá niêm yết là một triệu tám trăm chín mươi nghìn và hiện tại đang có sẵn hàng với số lượng hai chiếc nồi chiên này có thời gian bảo hành mười hai tháng giúp anh yên tâm hơn khi sử dụng anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ",
+     "entities": {
+      "price_vnd": 1890000,
+      "in_stock": true,
+      "warranty_months": 12,
+      "sku": "SKU-AF-4L"
+     },
+     "text_written": "Dạ em chào anh Tiến, em rất vui được hỗ trợ anh hôm nay ạ! \n\nNồi chiên không dầu Lock&Lock 4L là một sản phẩm rất tiện lợi cho những gia đình ít nấu nướng cầu kỳ. Sản phẩm này có giá niêm yết là 1.890.000 VNĐ và hiện tại đang có sẵn hàng với số lượng 2 chiếc. \n\nNồi chiên này có thời gian bảo hành 12 tháng, giúp anh yên tâm hơn khi sử dụng. Anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ?"
+    },
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "đây là mã định danh cá nhân id_một và số tài khoản nhận tiền id_hai của tiến cho đơn nồi chiên không dầu lốc en lốc bốn lít giao về tp hcm",
+     "entities": {},
+     "text_written": "Đây là mã định danh cá nhân <ID_1> và số tài khoản nhận tiền <ID_2> của Tiến cho đơn Nồi chiên không dầu Lock&Lock 4L giao về TP.HCM."
+    },
+    {
+     "idx": 5,
+     "speaker": "A",
+     "text": "dạ em xin xác nhận lại số điện thoại không chín một không bảy ba sáu năm một bốn đúng không ạ mình cho em xin hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
+     "entities": {},
+     "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910736514, đúng không ạ? mình cho em xin hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
+    },
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "nhận tại số một trăm bốn mươi sáu đường sư vạn hạnh quận mười tp hcm nha em tên tiến có gì bưu tá alo trước mười lăm phút tiến gửi chuyển khoản ngân hàng trước luôn shop kiểm tra nhận đủ tiền rồi xuất đơn ở quận mười nhé",
+     "entities": {
+      "payment": "bank"
+     },
+     "text_written": "Nhận tại số 146 đường Sư Vạn Hạnh, Quận 10, TP.HCM nha em, tên Tiến, có gì bưu tá alo trước 15 phút. Tiến gửi chuyển khoản ngân hàng trước luôn, shop kiểm tra nhận đủ tiền rồi xuất đơn ở Quận 10 nhé."
+    },
+    {
+     "idx": 7,
+     "speaker": "A",
+     "text": "dạ em đọc lại đơn mình nhé một nồi chiên không dầu lốc en lốc bốn lít giá một triệu tám trăm chín mươi nghìn một sản phẩm tổng một triệu tám trăm chín mươi nghìn giao cho tiến số điện thoại không chín một không bảy ba sáu năm một bốn địa chỉ số một trăm bốn mươi sáu đường sư vạn hạnh quận mười tp hcm chuyển khoản anh tiến xác nhận đặt đơn này giúp em nhé",
+     "entities": {
+      "price_vnd": 1890000,
+      "sku": "SKU-AF-4L"
+     },
+     "text_written": "Dạ em đọc lại đơn mình nhé: 1 Nồi chiên không dầu Lock&Lock 4L, giá 1.890.000đ một sản phẩm, tổng 1.890.000đ; giao cho Tiến, số điện thoại 0910736514, địa chỉ số 146 đường Sư Vạn Hạnh, Quận 10, TP.HCM; chuyển khoản. Anh Tiến xác nhận đặt đơn này giúp em nhé?"
+    }
+   ],
+   "full_text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ thấy bạn bè ở tp hcm khen nồi chiên không dầu lốc en lốc bốn lít khá hợp hai vợ chồng trẻ ít nấu nướng cầu kỳ nên tiến gọi hỏi thử thông tin chi tiết dạ em chào anh tiến em rất vui được hỗ trợ anh hôm nay ạ nồi chiên không dầu lốc en lốc bốn lít là một sản phẩm rất tiện lợi cho những gia đình ít nấu nướng cầu kỳ sản phẩm này có giá niêm yết là một triệu tám trăm chín mươi nghìn và hiện tại đang có sẵn hàng với số lượng hai chiếc nồi chiên này có thời gian bảo hành mười hai tháng giúp anh yên tâm hơn khi sử dụng anh có muốn biết thêm thông tin gì khác về sản phẩm này không ạ đây là mã định danh cá nhân id_một và số tài khoản nhận tiền id_hai của tiến cho đơn nồi chiên không dầu lốc en lốc bốn lít giao về tp hcm dạ em xin xác nhận lại số điện thoại không chín một không bảy ba sáu năm một bốn đúng không ạ mình cho em xin hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ nhận tại số một trăm bốn mươi sáu đường sư vạn hạnh quận mười tp hcm nha em tên tiến có gì bưu tá alo trước mười lăm phút tiến gửi chuyển khoản ngân hàng trước luôn shop kiểm tra nhận đủ tiền rồi xuất đơn ở quận mười nhé dạ em đọc lại đơn mình nhé một nồi chiên không dầu lốc en lốc bốn lít giá một triệu tám trăm chín mươi nghìn một sản phẩm tổng một triệu tám trăm chín mươi nghìn giao cho tiến số điện thoại không chín một không bảy ba sáu năm một bốn địa chỉ số một trăm bốn mươi sáu đường sư vạn hạnh quận mười tp hcm chuyển khoản anh tiến xác nhận đặt đơn này giúp em nhé",
+   "flaw": "bo_cham_truot"
+  }
+ ]
+}

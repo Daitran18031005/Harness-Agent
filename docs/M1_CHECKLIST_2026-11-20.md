@@ -8,7 +8,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | Hạng mục M1 | Trạng thái | Bằng chứng / còn thiếu |
 |---|---|---|
 | ≥ 120 hội thoại transcript | ✅ | `BTC-Data-Vong1-TEAMS/asr/ground_truth_team_transcripts.json`: **174 transcript hai phía, 991 lượt, 43.160 từ** (xuất từ trace `runs/m1_final12/cmp/r1` ngày 22/11, không tốn LLM; chỉ giữ cuộc bộ chấm cho ĐẠT và không vi phạm guardrail) + 45 transcript có audio ở `ground_truth_team.json` + 29 cuộc `dataset/asr`. 26 cuộc bị loại để riêng ở `dialogs/ca_that_bai_m1_final12.json` cho phân tích lỗi. Phân bố: `dialogs/README_transcripts.md`. |
-| ≥ 40 cuộc audio / ≥ 1 giờ | ✅ | **244 file / 197 hội thoại / 4,9 giờ** sinh bằng VieNeu-TTS-v3-Turbo (22/11), bản sạch 196 file ≈ 3,9 giờ; 45 file nhiễu mô phỏng. Danh sách: `BTC-Data-Vong1-TEAMS/asr/manifest.json`. |
+| ≥ 40 cuộc audio / ≥ 1 giờ | ✅ | **244 file / 197 hội thoại / 4,9 giờ** sinh bằng VieNeu-TTS-v3-Turbo, bản sạch 196 file ≈ 3,9 giờ, 45 file nhiễu mô phỏng (3 miền: 113 Bắc · 70 Nam · 60 Trung). 241 file vào bảng WER (23/11). Danh sách: `BTC-Data-Vong1-TEAMS/asr/manifest.json`. |
 | ≥ 30 khách đa phiên | ✅ | 211 kịch bản ≥ 2 cuộc trong `test_set/`. |
 | ≥ 10 khách gọi + chat (đa kênh) | ✅ | Đếm theo trường `channel` của từng cuộc (22/11): **35 kịch bản = 34 khách** trong bộ nộp 277 (18 hotline+Fanpage, 17 hotline+Zalo OA); cả 452 kịch bản thì 39 = 38 khách. Không có kịch bản nào chỉ toàn kênh chat. Kiểm lại: `python scripts/validate_scenarios.py --no-existing --scenarios BTC-Data-Vong1-TEAMS/test_set/team_eval --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --report` (dòng "Khách đa kênh"). Đã ghi vào `submission/DATASET.md`. |
 | 1 ngành · 2 miền giọng | ✅ | 3 ngành (gia dụng, mẹ & bé, thời trang); audio 3 miền: 113 Bắc · 70 Nam · 60 Trung. |
@@ -75,7 +75,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 |---|---|---|
 | Web: khung hội thoại + Call Brief + timeline bộ nhớ | ✅ | `ui/index.html`, `ui/openui/`, `api/`. |
 | Demo 2 cuộc (hẹn hỏi người nhà → gọi lại, chốt) | 🟡 | Kịch bản `submission/DEMO_SCRIPT.md`, `scripts/run_demo.py`; cần chạy thử lại trên commit hiện tại. |
-| Chạy script đánh giá trực tiếp trong demo | 🟡 | Chuẩn bị lệnh chấm lại không tốn LLM (`m1_final_report.py`). |
+| Chạy script đánh giá trực tiếp trong demo | 🟡 | Lệnh chấm lại không tốn LLM đã chốt trong DEMO_SCRIPT: `reference_eval.py --scenarios runs/m1_final12/scen_all --trace runs/m1_final12/cmp/r1/full.jsonl` (chỉ đọc). `m1_final_report.py` chỉ dùng cho thư mục chạy chia luồng, nay thoát mã 2 nếu không có shard. |
 
 ## F. Hồ sơ nộp
 
@@ -92,8 +92,8 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 ## Thứ tự đề xuất (8 ngày còn lại)
 
 1. Duyệt 9 mục Knowledge Gap → đo vòng 1 (tốn LLM, xin trần).
-2. Sinh audio TTS ≥ 40 cuộc / ≥ 1 giờ, 2 giọng miền → đo WER/CER/entity trên ≥ 20 file + 4 file BTC (không tốn LLM).
-3. Xuất trace thành ≥ 120 transcript; đếm đa kênh chính xác.
+2. ~~Sinh audio TTS, đo WER/CER/entity~~ — **xong 23/11**: 241 file / 196 hội thoại, gipformer `auto` WER 9,6 %. Còn: 12 hội thoại audio BTC phát ngày chấm.
+3. ~~Xuất trace thành ≥ 120 transcript; đếm đa kênh~~ — **xong 22–23/11**: 174 transcript hai phía, 35 kịch bản / 34 khách đa kênh.
 4. Đồng bộ EVALUATION_REPORT §1–8, làm lại 12 ca sai trên m1_final12; chạy `reference_eval.py` kiểm định dạng trace.
 5. Cập nhật ARCHITECTURE/DATASET/slides; gộp nhánh, track file mới, thử README trên máy sạch.
 6. Quay video 5–8 phút.

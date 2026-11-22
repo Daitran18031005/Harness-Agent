@@ -47,7 +47,7 @@ Nhấn mạnh: tại lượt 3–4 hệ thống **cố ý chưa tạo đơn** ch
 
 ## Cảnh 3 — Kết quả đo và giới hạn (6:00–7:30)
 
-Chiếu slide 9–14 hoặc `EVALUATION_REPORT.md` (277 kịch bản, 2 cấu hình, 1 seed): TSR 76,5 % so với baseline 66,8 %; CCR 57,2 % so với 10,7 %; khách gọi 4–5 lần: 67 % so với 40 %. Chạy trực tiếp một lệnh chấm để thấy bảng in ra: `python scripts/m1_final_report.py --root runs/m1_final2` (chấm lại từ trace, không tốn LLM). **Nói rõ chưa đạt**: RQR mới giảm 30 % (cần 40 %), Hallucination giá 14,6 % theo script (25/26 claim là giá đúng của sản phẩm khác đáp án), TTFT p95 7,5 s, guardrail kém baseline, audio/ASR mới 4 file.
+Chiếu slide 9–14 hoặc `EVALUATION_REPORT.md` (277 kịch bản, 3 lượt, 1 seed — `runs/m1_final12/cmp`): TSR **87,7 %** so với baseline 79,9 %; CCR **68,4 %** so với 12,8 %; RQR **0,7 %** so với 2,9 % (giảm ~76 %, vượt ngưỡng 40 %); TTFT p95 **2,74 s** (ngưỡng 3 s); khách gọi 4–5 lần (SC-ULTRA) 75,6 %. ASR: 241 file audio, gipformer local WER **9,6 %**, entity số tiền **97,4 %**. Chạy trực tiếp một lệnh chấm để thấy bảng in ra: `python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios runs/m1_final12/scen_all --trace runs/m1_final12/cmp/r1/full.jsonl` (chấm lại bằng script của BTC, không tốn LLM, không ghi đè gì). **Nói rõ chưa đạt**: Hallucination giá 13,9 % theo script (45/54 claim bị tính sai là giá đúng của sản phẩm khác đáp án), guardrail còn 10 ca chuyển máy thừa, vòng 1 của cơ chế cải tiến chưa đo, audio toàn bộ là TTS nên chưa có ghi âm thật.
 
 ## Cảnh 4 — Kết (7:30–8:00)
 
