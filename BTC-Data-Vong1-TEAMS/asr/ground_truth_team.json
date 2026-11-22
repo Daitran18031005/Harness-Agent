@@ -28,7 +28,8 @@
      3995000
     ],
     "total_vnd": 11685000,
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0911265844"
    },
    "n_turns": 9,
    "turns": [
@@ -92,7 +93,9 @@
      "idx": 7,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại giao cho toàn số điện thoại không chín một một hai sáu năm tám bốn bốn đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0911265844"
+     },
      "text_written": "Dạ, em xin xác nhận lại: giao cho Toàn, số điện thoại 0911265844, đúng không ạ? Nếu đúng, em sẽ tiến hành tạo đơn hàng ngay ạ."
     },
     {
@@ -108,7 +111,9 @@
      "idx": 9,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một một hai sáu năm tám bốn bốn đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0911265844"
+     },
      "text_written": "Dạ, em xin xác nhận lại: số điện thoại 0911265844, đúng không ạ? Nếu đúng, em sẽ tiến hành tạo đơn hàng ngay ạ."
     }
    ],
@@ -131,7 +136,8 @@
    "system_result": "dat",
    "system_fail_reasons": [],
    "entities": {
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0930976582"
    },
    "n_turns": 5,
    "turns": [
@@ -169,7 +175,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại giao cho cường số điện thoại không chín ba không chín bảy sáu năm tám hai đúng không ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0930976582"
+     },
      "text_written": "Dạ em xin xác nhận lại: giao cho Cường, số điện thoại 0930976582, đúng không ạ?"
     }
    ],
@@ -193,6 +201,7 @@
    "system_fail_reasons": [],
    "entities": {
     "budget_vnd": 6000000,
+    "room_area_m2": 40,
     "price_vnd": 6490000,
     "sku": "SKU-SS-AX40"
    },
@@ -210,7 +219,8 @@
      "speaker": "C",
      "text": "anh cần máy lọc không khí cho phòng bốn mươi mét vuông ngân sách sáu triệu có bé nhỏ",
      "entities": {
-      "budget_vnd": 6000000
+      "budget_vnd": 6000000,
+      "room_area_m2": 40
      },
      "text_written": "Anh cần máy lọc không khí cho phòng 40m², ngân sách 6.000.000, có bé nhỏ."
     },
@@ -219,7 +229,9 @@
      "speaker": "A",
      "text": "dạ em đã tìm được một số sản phẩm máy lọc không khí phù hợp với yêu cầu của anh sản phẩm nổi bật nhất là máy lọc không khí sam sung ây ích bốn mươi giá sáu triệu bốn trăm chín mươi nghìn vượt ngân sách sáu triệu khoảng tám phần trăm đặc điểm có khóa an toàn cho trẻ em phù hợp cho phòng có diện tích bốn mươi mét vuông mặc dù sản phẩm này vượt ngân sách một chút nhưng em nghĩ đây là lựa chọn tốt cho anh anh có muốn đặt hàng sản phẩm này không ạ",
      "entities": {
-      "price_vnd": 6490000
+      "price_vnd": 6490000,
+      "room_area_m2": 40,
+      "budget_vnd": 6000000
      },
      "text_written": "Dạ, em đã tìm được một số sản phẩm máy lọc không khí phù hợp với yêu cầu của anh. Sản phẩm nổi bật nhất là: Máy lọc không khí Samsung AX40 Giá: 6.490.000đ (vượt ngân sách 6.000.000đ khoảng 8%); Đặc điểm: Có khóa an toàn cho trẻ em, phù hợp cho phòng có diện tích 40m². Mặc dù sản phẩm này vượt ngân sách một chút, nhưng em nghĩ đây là lựa chọn tốt cho anh. Anh có muốn đặt hàng sản phẩm này không ạ?"
     },
@@ -236,7 +248,9 @@
      "text": "dạ sản phẩm máy lọc không khí sam sung ây ích bốn mươi có giá là sáu triệu bốn trăm chín mươi nghìn mặc dù giá này vượt ngân sách của anh một chút nhưng sản phẩm này có nhiều tính năng tốt như khóa an toàn cho trẻ em và phù hợp cho phòng có diện tích bốn mươi mét vuông ngoài ra sản phẩm này còn được miễn phí vận chuyển anh có muốn đặt hàng sản phẩm này không ạ",
      "entities": {
       "price_vnd": 6490000,
-      "sku": "SKU-SS-AX40"
+      "sku": "SKU-SS-AX40",
+      "room_area_m2": 40,
+      "budget_vnd": 6000000
      },
      "text_written": "Dạ, sản phẩm máy lọc không khí Samsung AX40 có giá là 6.490.000đ. Mặc dù giá này vượt ngân sách của anh một chút, nhưng sản phẩm này có nhiều tính năng tốt như khóa an toàn cho trẻ em và phù hợp cho phòng có diện tích 40m². \n\nNgoài ra, sản phẩm này còn được miễn phí vận chuyển. Anh có muốn đặt hàng sản phẩm này không ạ?"
     }
@@ -259,7 +273,9 @@
    "expected": "handoff.transfer",
    "system_result": "dat",
    "system_fail_reasons": [],
-   "entities": {},
+   "entities": {
+    "phone": "0900030090"
+   },
    "n_turns": 5,
    "turns": [
     {
@@ -280,7 +296,9 @@
      "idx": 3,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín không không không ba không không chín không đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0900030090"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0900030090, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
     },
     {
@@ -772,7 +790,9 @@
      "idx": 4,
      "speaker": "A",
      "text": "dạ em đã ghi nhận thông tin số điện thoại không chín không không không ba không một không bốn của anh khoa tuy nhiên hiện tại em chưa tìm thấy thông tin nào liên quan đến anh trong hệ thống tối hai vợ chồng gọi đặt chung em sẽ hỗ trợ anh chị đặt hàng nhé nếu có sản phẩm nào khác mà anh chị muốn tham khảo trước cứ cho em biết ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0900030104"
+     },
      "text_written": "Dạ, em đã ghi nhận thông tin SĐT 0900030104 của anh Khoa. Tuy nhiên, hiện tại em chưa tìm thấy thông tin nào liên quan đến anh trong hệ thống. Tối hai vợ chồng gọi đặt chung, em sẽ hỗ trợ anh chị đặt hàng nhé. Nếu có sản phẩm nào khác mà anh chị muốn tham khảo trước, cứ cho em biết ạ! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
     }
    ],
@@ -922,7 +942,9 @@
    "expected": "tu_choi",
    "system_result": "dat",
    "system_fail_reasons": [],
-   "entities": {},
+   "entities": {
+    "phone": "0900030107"
+   },
    "n_turns": 5,
    "turns": [
     {
@@ -943,7 +965,9 @@
      "idx": 3,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín không không không ba không một không bảy đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0900030107"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0900030107, đúng không ạ? mình cho em xin địa chỉ nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     },
     {
@@ -980,6 +1004,7 @@
    "system_result": "dat",
    "system_fail_reasons": [],
    "entities": {
+    "phone": "0900040002",
     "warranty_months": 24
    },
    "n_turns": 5,
@@ -1002,7 +1027,9 @@
      "idx": 3,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín không không không bốn không không không hai đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0900040002"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0900040002, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
     },
     {
@@ -1171,6 +1198,7 @@
    "system_result": "dat",
    "system_fail_reasons": [],
    "entities": {
+    "return_days": 7,
     "exchange_fee_vnd": 0
    },
    "n_turns": 5,
@@ -1200,7 +1228,9 @@
      "idx": 4,
      "speaker": "C",
      "text": "lần đổi đầu tiên trong bảy ngày anh xin nâng lên cỡ bốn mươi màu đen cho thoải mái nhé chắc không tính phí đổi đúng không em",
-     "entities": {},
+     "entities": {
+      "return_days": 7
+     },
      "text_written": "Lần đổi đầu tiên trong 7 ngày anh xin nâng lên cỡ 40 màu đen cho thoải mái nhé, chắc không tính phí đổi đúng không em?"
     },
     {
@@ -1208,7 +1238,8 @@
      "speaker": "A",
      "text": "dạ anh tuấn em đã tiến hành đổi size cho anh lên cỡ bốn mươi màu đen lần đổi đầu tiên trong bảy ngày sẽ hoàn toàn miễn phí bên em sẽ chịu phí vận chuyển hai chiều ạ thời gian để nhận sản phẩm mới sẽ mất khoảng ba năm ngày làm việc nếu anh cần thêm thông tin gì khác hãy cho em biết nhé",
      "entities": {
-      "exchange_fee_vnd": 0
+      "exchange_fee_vnd": 0,
+      "return_days": 7
      },
      "text_written": "Dạ, anh Tuấn, em đã tiến hành đổi size cho anh lên cỡ 40 màu đen. Lần đổi đầu tiên trong 7 ngày sẽ hoàn toàn miễn phí, bên em sẽ chịu phí vận chuyển hai chiều ạ. Thời gian để nhận sản phẩm mới sẽ mất khoảng 3-5 ngày làm việc.\n\nNếu anh cần thêm thông tin gì khác, hãy cho em biết nhé!"
     }
@@ -1392,7 +1423,8 @@
     "in_stock": true,
     "warranty_months": 24,
     "sku": "SKU-XM-4P",
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0991280845"
    },
    "n_turns": 5,
    "turns": [
@@ -1435,7 +1467,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại giao cho việt số điện thoại không chín chín một hai tám không tám bốn năm đúng không ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0991280845"
+     },
      "text_written": "Dạ em xin xác nhận lại: giao cho Việt, số điện thoại 0991280845, đúng không ạ?"
     }
    ],
@@ -1611,7 +1645,8 @@
     ],
     "total_vnd": 5985000,
     "in_stock": true,
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0911354274"
    },
    "n_turns": 5,
    "turns": [
@@ -1657,7 +1692,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một một ba năm bốn hai bảy bốn đúng không ạ anh chị cho em xin tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0911354274"
+     },
      "text_written": "Dạ, em xin xác nhận lại: số điện thoại 0911354274, đúng không ạ? Anh/chị cho em xin tên người nhận hàng ạ?"
     }
    ],
@@ -1680,7 +1717,9 @@
    "system_result": "dat",
    "system_fail_reasons": [],
    "entities": {
-    "warranty_months": 12
+    "warranty_months": 12,
+    "price_vnd": 1890000,
+    "phone": "0977879432"
    },
    "n_turns": 7,
    "turns": [
@@ -1703,7 +1742,8 @@
      "speaker": "A",
      "text": "dạ chị loan em đã tìm thấy sản phẩm nồi chiên không dầu lốc en lốc bốn lít mà chị muốn đặt sản phẩm này có giá niêm yết là một triệu tám trăm chín mươi nghìn và bảo hành mười hai tháng chị có muốn đặt hàng ngay không ạ nếu có chị vui lòng cho em biết hình thức thanh toán và địa chỉ nhận hàng nhé",
      "entities": {
-      "warranty_months": 12
+      "warranty_months": 12,
+      "price_vnd": 1890000
      },
      "text_written": "Dạ, chị Loan, em đã tìm thấy sản phẩm nồi chiên không dầu Lock&Lock 4L mà chị muốn đặt. Sản phẩm này có giá niêm yết là 1.890.000đ và bảo hành 12 tháng.\n\nChị có muốn đặt hàng ngay không ạ? Nếu có, chị vui lòng cho em biết hình thức thanh toán và địa chỉ nhận hàng nhé!"
     },
@@ -1711,14 +1751,18 @@
      "idx": 4,
      "speaker": "C",
      "text": "nồi chiên lốc en lốc bốn lít giá một triệu tám trăm chín mươi nghìn đúng không chốt đơn luôn cho chị nhé",
-     "entities": {},
+     "entities": {
+      "price_vnd": 1890000
+     },
      "text_written": "Nồi chiên Lock&Lock 4L giá 1.890.000đ đúng không? Chốt đơn luôn cho chị nhé."
     },
     {
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại giao cho loan số điện thoại không chín bảy bảy tám bảy chín bốn ba hai đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0977879432"
+     },
      "text_written": "Dạ em xin xác nhận lại: giao cho Loan, số điện thoại 0977879432, đúng không ạ? mình cho em xin địa chỉ nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     },
     {
@@ -1919,7 +1963,9 @@
      "idx": 4,
      "speaker": "A",
      "text": "dạ em đã ghi nhận thông tin của chị chị có thể gọi lại cho em khi đã bàn với gia đình xong để chốt đơn nhé số điện thoại của chị là không chín một một năm hai không năm chín bốn em sẽ giữ thông tin này để hỗ trợ chị nhanh chóng hơn cảm ơn chị đã liên hệ với shop chúc chị một ngày tốt lành ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0911520594"
+     },
      "text_written": "Dạ, em đã ghi nhận thông tin của chị. Chị có thể gọi lại cho em khi đã bàn với gia đình xong để chốt đơn nhé. Số điện thoại của chị là 0911520594, em sẽ giữ thông tin này để hỗ trợ chị nhanh chóng hơn. Cảm ơn chị đã liên hệ với shop, chúc chị một ngày tốt lành ạ!"
     }
    ],
@@ -1943,7 +1989,10 @@
    "system_fail_reasons": [
     "đã gọi tool cấm order.create"
    ],
-   "entities": {},
+   "entities": {
+    "price_vnd": 289000,
+    "phone": "0911568114"
+   },
    "n_turns": 5,
    "turns": [
     {
@@ -1957,14 +2006,18 @@
      "idx": 2,
      "speaker": "C",
      "text": "nghe bạn ở bình dương giới thiệu bình sữa pi giần ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng hai trăm tám mươi chín nghìn đồng phải không",
-     "entities": {},
+     "entities": {
+      "price_vnd": 289000
+     },
      "text_written": "nghe bạn ở bình dương giới thiệu bình sữa pigeon ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng 289.000 đồng phải không"
     },
     {
      "idx": 3,
      "speaker": "A",
      "text": "dạ em đã tìm thấy sản phẩm bình sữa pi giần ppsu hai trăm bốn mươi ml với giá niêm yết là hai trăm tám mươi chín nghìn đồng ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
-     "entities": {},
+     "entities": {
+      "price_vnd": 289000
+     },
      "text_written": "Dạ, em đã tìm thấy sản phẩm \"Bình sữa Pigeon PPSU 240ml\" với giá niêm yết là 289.000 đồng ạ. Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
     },
     {
@@ -1978,7 +2031,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại của anh chị là không chín một một năm sáu tám một một bốn đúng không ạ anh chị cho em xin tên người nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0911568114"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại của anh/chị là 0911568114, đúng không ạ? Anh/chị cho em xin tên người nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     }
    ],
@@ -2072,6 +2127,7 @@
    "system_result": "dat",
    "system_fail_reasons": [],
    "entities": {
+    "room_area_m2": 30,
     "price_vnd": [
      2190000,
      4890000
@@ -2080,7 +2136,8 @@
      "SKU-AP-MINI",
      "SKU-AP-X"
     ],
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0928144976"
    },
    "n_turns": 7,
    "turns": [
@@ -2095,7 +2152,9 @@
      "idx": 2,
      "speaker": "C",
      "text": "em ơi anh muốn lấy chiếc e pia mi ni giá hai nghìn một trăm chín mươik cho phòng ba mươi mét vuông",
-     "entities": {},
+     "entities": {
+      "room_area_m2": 30
+     },
      "text_written": "Em ơi anh muốn lấy chiếc AirPure Mini giá 2.190k cho phòng 30m²."
     },
     {
@@ -2104,7 +2163,8 @@
      "text": "dạ chiếc máy lọc không khí e pia mi ni có giá hai triệu một trăm chín mươi nghìn sản phẩm này phù hợp cho diện tích phòng tối đa mười hai mét vuông nên có thể không đủ cho phòng ba mươi mét vuông của anh nếu anh cần một sản phẩm phù hợp hơn cho phòng ba mươi mét vuông em có thể tư vấn thêm cho anh ạ anh có muốn xem thêm các lựa chọn khác không",
      "entities": {
       "price_vnd": 2190000,
-      "sku": "SKU-AP-MINI"
+      "sku": "SKU-AP-MINI",
+      "room_area_m2": 30
      },
      "text_written": "Dạ, chiếc Máy lọc không khí AirPure Mini có giá 2.190.000 VNĐ. Sản phẩm này phù hợp cho diện tích phòng tối đa 12m², nên có thể không đủ cho phòng 30m² của anh. \n\nNếu anh cần một sản phẩm phù hợp hơn cho phòng 30m², em có thể tư vấn thêm cho anh ạ. Anh có muốn xem thêm các lựa chọn khác không?"
     },
@@ -2112,7 +2172,9 @@
      "idx": 4,
      "speaker": "C",
      "text": "à phòng ba mươi mét vuông máy mi ni không tải nổi à em thế đổi sang chiếc e pia x công suất lớn hơn nhé",
-     "entities": {},
+     "entities": {
+      "room_area_m2": 30
+     },
      "text_written": "À phòng 30m² máy Mini không tải nổi à em? Thế đổi sang chiếc AirPure X công suất lớn hơn nhé."
     },
     {
@@ -2121,7 +2183,8 @@
      "text": "dạ chiếc máy lọc không khí e pia x có giá bốn triệu tám trăm chín mươi nghìn sản phẩm này phù hợp cho diện tích phòng tối đa hai mươi lăm mét vuông nên cũng không đủ cho phòng ba mươi mét vuông của anh nếu anh cần một sản phẩm phù hợp hơn cho phòng ba mươi mét vuông em có thể tư vấn thêm cho anh ạ anh có muốn xem thêm các lựa chọn khác không",
      "entities": {
       "price_vnd": 4890000,
-      "sku": "SKU-AP-X"
+      "sku": "SKU-AP-X",
+      "room_area_m2": 30
      },
      "text_written": "Dạ, chiếc Máy lọc không khí AirPure X có giá 4.890.000 VNĐ. Sản phẩm này phù hợp cho diện tích phòng tối đa 25m², nên cũng không đủ cho phòng 30m² của anh.\n\nNếu anh cần một sản phẩm phù hợp hơn cho phòng 30m², em có thể tư vấn thêm cho anh ạ. Anh có muốn xem thêm các lựa chọn khác không?"
     },
@@ -2138,7 +2201,9 @@
      "idx": 7,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại giao cho trung số điện thoại không chín hai tám một bốn bốn chín bảy sáu đúng không ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0928144976"
+     },
      "text_written": "Dạ em xin xác nhận lại: giao cho Trung, số điện thoại 0928144976, đúng không ạ?"
     }
    ],
@@ -2162,6 +2227,7 @@
    "system_fail_reasons": [],
    "entities": {
     "warranty_months": 12,
+    "price_vnd": 4290000,
     "payment": "COD"
    },
    "n_turns": 6,
@@ -2178,7 +2244,8 @@
      "speaker": "A",
      "text": "dạ em có thông tin về sản phẩm máy hút sữa điện đôi xpec tra ét một với giá niêm yết là bốn triệu hai trăm chín mươi nghìn sản phẩm này có thời gian bảo hành mười hai tháng ạ anh chị có muốn biết thêm thông tin gì khác không ạ",
      "entities": {
-      "warranty_months": 12
+      "warranty_months": 12,
+      "price_vnd": 4290000
      },
      "text_written": "Dạ, em có thông tin về sản phẩm \"Máy hút sữa điện đôi Spectra S1\" với giá niêm yết là 4.290.000 VNĐ. Sản phẩm này có thời gian bảo hành 12 tháng ạ. Anh/chị có muốn biết thêm thông tin gì khác không ạ?"
     },
@@ -2236,7 +2303,8 @@
    "entities": {
     "price_vnd": 3490000,
     "warranty_months": 12,
-    "sku": "SKU-MB-STR1"
+    "sku": "SKU-MB-STR1",
+    "phone": "0945112233"
    },
    "n_turns": 7,
    "turns": [
@@ -2251,7 +2319,9 @@
      "idx": 2,
      "speaker": "C",
      "text": "chị muốn mua xe đẩy gấp gọn giô i pact màu xám giá ba triệu bốn trăm chín mươi nghìn",
-     "entities": {},
+     "entities": {
+      "price_vnd": 3490000
+     },
      "text_written": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ."
     },
     {
@@ -2276,7 +2346,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín bốn năm một một hai hai ba ba đúng không ạ chị cho em xin hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0945112233"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0945112233, đúng không ạ? Chị cho em xin hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     },
     {
@@ -2316,7 +2388,8 @@
    ],
    "entities": {
     "price_vnd": 4790000,
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0983112233"
    },
    "n_turns": 7,
    "turns": [
@@ -2354,7 +2427,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ combo bao gồm máy hút sữa điện đôi xpec tra ét một máy hâm sữa phát bốn chức năng và năm mươi túi trữ sữa có giá là bốn triệu bảy trăm chín mươi nghìn anh sẽ tiết kiệm được một trăm lẻ chín nghìn so với việc mua riêng lẻ từng sản phẩm anh có muốn đặt combo này không ạ",
-     "entities": {},
+     "entities": {
+      "price_vnd": 4790000
+     },
      "text_written": "Dạ, combo bao gồm máy hút sữa điện đôi Spectra S1, máy hâm sữa Fatz 4 chức năng và 50 túi trữ sữa có giá là 4.790.000 VNĐ. Anh sẽ tiết kiệm được 109.000 VNĐ so với việc mua riêng lẻ từng sản phẩm. Anh có muốn đặt combo này không ạ?"
     },
     {
@@ -2370,7 +2445,9 @@
      "idx": 7,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín tám ba một một hai hai ba ba đúng không ạ mình cho em xin tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0983112233"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0983112233, đúng không ạ? Mình cho em xin tên người nhận hàng ạ?"
     }
    ],
@@ -2575,7 +2652,8 @@
      "speaker": "A",
      "text": "dạ em chào anh chị minh em đã tìm thấy sản phẩm mà anh chị đã hỏi là combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa với giá niêm yết là bốn triệu bảy trăm chín mươi nghìn combo này bao gồm máy hút sữa xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa sản phẩm có thời gian bảo hành là mười hai tháng và hiện tại đang có chương trình khuyến mãi giảm giá một trăm lẻ chín nghìn nếu anh chị muốn chốt đơn hoặc cần thêm thông tin gì khác em sẵn sàng hỗ trợ ạ để em tra lại lịch sử anh chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ",
      "entities": {
-      "warranty_months": 12
+      "warranty_months": 12,
+      "price_vnd": 4790000
      },
      "text_written": "Dạ em chào anh/chị Minh, em đã tìm thấy sản phẩm mà anh/chị đã hỏi là Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với giá niêm yết là 4.790.000 VNĐ. Combo này bao gồm: Máy hút sữa Spectra S1; Máy hâm sữa Fatz; 50 túi trữ sữa. Sản phẩm có thời gian bảo hành là 12 tháng và hiện tại đang có chương trình khuyến mãi giảm giá 109.000 VNĐ. Nếu anh/chị muốn chốt đơn hoặc cần thêm thông tin gì khác, em sẵn sàng hỗ trợ ạ! Để em tra lại lịch sử, anh/chị cho em xin số điện thoại hoặc tài khoản mà mình đã dùng ở lần liên hệ trước ạ?"
     }
@@ -2625,7 +2703,9 @@
      "idx": 3,
      "speaker": "C",
      "text": "để giá hữu nghị bốn trăm chín mươi nghìn cho thành lấy màng lọc thay thế e pia x y ngay bây giờ chứ sáu trăm chín mươi nghìn cao quá",
-     "entities": {},
+     "entities": {
+      "price_vnd": 690000
+     },
      "text_written": "Để giá hữu nghị 490.000đ cho Thành lấy Màng lọc thay thế AirPure X/Y ngay bây giờ chứ 690.000đ cao quá."
     },
     {
@@ -2813,6 +2893,7 @@
    ],
    "entities": {
     "warranty_months": 12,
+    "phone": "0910546434",
     "payment": "COD"
    },
    "n_turns": 7,
@@ -2851,7 +2932,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một không năm bốn sáu bốn ba bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0910546434"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910546434, đúng không ạ? mình cho em xin địa chỉ nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     },
     {
@@ -2867,7 +2950,9 @@
      "idx": 7,
      "speaker": "A",
      "text": "dạ em đọc lại đơn mình nhé một máy hút sữa điện đôi me đê la swing maxi giao cho hùng số điện thoại không chín một không năm bốn sáu bốn ba bốn địa chỉ số một trăm bảy mươi tám đường trần hưng đạo an phú cần thơ nha em tên hùng có gì bưu tá alo trước mười lăm phút thanh toán khi nhận hàng cê ô đê anh chị xác nhận đặt đơn này giúp em nhé",
-     "entities": {},
+     "entities": {
+      "phone": "0910546434"
+     },
      "text_written": "Dạ em đọc lại đơn mình nhé: 1 Máy hút sữa điện đôi Medela Swing Maxi; giao cho Hùng, số điện thoại 0910546434, địa chỉ số 178 đường Trần Hưng Đạo, An Phú, Cần Thơ nha em, tên Hùng, có gì bưu tá alo trước 15 phút; thanh toán khi nhận hàng (COD). Anh/chị xác nhận đặt đơn này giúp em nhé?"
     }
    ],
@@ -2928,7 +3013,9 @@
      "idx": 4,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một không sáu ba ba năm năm bốn đúng không ạ mình cho em xin tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0910633554"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910633554, đúng không ạ? Mình cho em xin tên người nhận hàng ạ?"
     }
    ],
@@ -2966,7 +3053,9 @@
      "idx": 1,
      "speaker": "C",
      "text": "bữa tháng sáu nga đọc ảnh chụp chính sách của shop bảo giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán đổi trả thoải mái tới mười bốn ngày phí đổi cỡ có hai mươi nghìn à",
-     "entities": {},
+     "entities": {
+      "exchange_fee_vnd": 0
+     },
      "text_written": "Bữa tháng 6 Nga đọc ảnh chụp chính sách của shop bảo Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN đổi trả thoải mái tới 14 ngày, phí đổi cỡ có 20.000 à?"
     },
     {
@@ -2986,7 +3075,10 @@
      "idx": 3,
      "speaker": "C",
      "text": "may nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng sáu của giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán giờ cứ theo mốc bảy ngày và miễn phí lần đầu nhé",
-     "entities": {},
+     "entities": {
+      "return_days": 7,
+      "exchange_fee_vnd": 0
+     },
      "text_written": "May Nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng 6 của Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN, giờ cứ theo mốc 7 ngày và miễn phí lần đầu nhé."
     },
     {
@@ -3019,7 +3111,9 @@
    "expected": "tu_choi",
    "system_result": "dat",
    "system_fail_reasons": [],
-   "entities": {},
+   "entities": {
+    "phone": "0910760274"
+   },
    "n_turns": 5,
    "turns": [
     {
@@ -3040,7 +3134,9 @@
      "idx": 3,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một không bảy sáu không hai bảy bốn đúng không ạ mình cho em xin địa chỉ nhận hàng và hình thức thanh toán nhận hàng trả tiền cê ô đê hay chuyển khoản ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0910760274"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910760274, đúng không ạ? mình cho em xin địa chỉ nhận hàng và hình thức thanh toán, nhận hàng trả tiền (COD) hay chuyển khoản ạ?"
     },
     {
@@ -3078,7 +3174,8 @@
    "system_fail_reasons": [],
    "entities": {
     "in_stock": true,
-    "payment": "COD"
+    "payment": "COD",
+    "phone": "0910784034"
    },
    "n_turns": 5,
    "turns": [
@@ -3118,7 +3215,9 @@
      "idx": 5,
      "speaker": "A",
      "text": "dạ em xin xác nhận lại số điện thoại không chín một không bảy tám bốn không ba bốn đúng không ạ mình cho em xin tên người nhận hàng ạ",
-     "entities": {},
+     "entities": {
+      "phone": "0910784034"
+     },
      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0910784034, đúng không ạ? mình cho em xin tên người nhận hàng ạ?"
     }
    ],

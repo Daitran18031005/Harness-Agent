@@ -1,0 +1,63 @@
+{
+  "id": "T03_dual_noisy",
+  "original_id": "T03",
+  "category": "dialogs",
+  "noise_type": "dual",
+  "noisy_audio_file": "T03_A-MaiAnh-BacNu_C-HaiDang-BacNam_dual_noisy.wav",
+  "original_audio_file": "T03_A-MaiAnh-BacNu_C-HaiDang-BacNam.wav",
+  "target_snr_cust_db": 12.0,
+  "measured_snr_cust_db": 13.65,
+  "measured_snr_agent_db": 26.96,
+  "customer_region": "bac",
+  "customer_voice": "Hải Đăng",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 61.082,
+  "n_turns": 5,
+  "n_words": 226,
+  "segment_mapping": "segments/T03_A-MaiAnh-BacNu_C-HaiDang-BacNam_dual_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "anh cần máy lọc không khí cho phòng bốn mươi mét vuông ngân sách sáu triệu có bé nhỏ",
+      "entities": {
+        "budget_vnd": 6000000
+      },
+      "text_written": "Anh cần máy lọc không khí cho phòng 40m², ngân sách 6.000.000, có bé nhỏ."
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ em đã tìm được một số sản phẩm máy lọc không khí phù hợp với yêu cầu của anh sản phẩm nổi bật nhất là máy lọc không khí sam sung ây ích bốn mươi giá sáu triệu bốn trăm chín mươi nghìn vượt ngân sách sáu triệu khoảng tám phần trăm đặc điểm có khóa an toàn cho trẻ em phù hợp cho phòng có diện tích bốn mươi mét vuông mặc dù sản phẩm này vượt ngân sách một chút nhưng em nghĩ đây là lựa chọn tốt cho anh anh có muốn đặt hàng sản phẩm này không ạ",
+      "entities": {
+        "price_vnd": 6490000
+      },
+      "text_written": "Dạ, em đã tìm được một số sản phẩm máy lọc không khí phù hợp với yêu cầu của anh. Sản phẩm nổi bật nhất là: Máy lọc không khí Samsung AX40 Giá: 6.490.000đ (vượt ngân sách 6.000.000đ khoảng 8%); Đặc điểm: Có khóa an toàn cho trẻ em, phù hợp cho phòng có diện tích 40m². Mặc dù sản phẩm này vượt ngân sách một chút, nhưng em nghĩ đây là lựa chọn tốt cho anh. Anh có muốn đặt hàng sản phẩm này không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "vậy mẫu nào hợp lý nhất",
+      "entities": {},
+      "text_written": "Vậy mẫu nào hợp lý nhất?"
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ sản phẩm máy lọc không khí sam sung ây ích bốn mươi có giá là sáu triệu bốn trăm chín mươi nghìn mặc dù giá này vượt ngân sách của anh một chút nhưng sản phẩm này có nhiều tính năng tốt như khóa an toàn cho trẻ em và phù hợp cho phòng có diện tích bốn mươi mét vuông ngoài ra sản phẩm này còn được miễn phí vận chuyển anh có muốn đặt hàng sản phẩm này không ạ",
+      "entities": {
+        "price_vnd": 6490000,
+        "sku": "SKU-SS-AX40"
+      },
+      "text_written": "Dạ, sản phẩm máy lọc không khí Samsung AX40 có giá là 6.490.000đ. Mặc dù giá này vượt ngân sách của anh một chút, nhưng sản phẩm này có nhiều tính năng tốt như khóa an toàn cho trẻ em và phù hợp cho phòng có diện tích 40m². \n\nNgoài ra, sản phẩm này còn được miễn phí vận chuyển. Anh có muốn đặt hàng sản phẩm này không ạ?"
+    }
+  ],
+  "scenario": {}
+}

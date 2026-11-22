@@ -83,10 +83,26 @@
    "noisy": false,
    "duration_s": 114.98,
    "sha256_16": "918a10d3a65072cd",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 16,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H02",
@@ -97,10 +113,26 @@
    "noisy": false,
    "duration_s": 94.04,
    "sha256_16": "d0d3303a0c92439f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 13,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H03",
@@ -111,10 +143,26 @@
    "noisy": false,
    "duration_s": 107.43,
    "sha256_16": "296fee3837fc35b3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 14,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-H04",
@@ -125,10 +173,26 @@
    "noisy": false,
    "duration_s": 107.12,
    "sha256_16": "dc24f67d65f5a791",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H05",
@@ -139,10 +203,26 @@
    "noisy": false,
    "duration_s": 110.62,
    "sha256_16": "820ee8e9c6fbd217",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 14,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-H06",
@@ -153,10 +233,26 @@
    "noisy": false,
    "duration_s": 111.18,
    "sha256_16": "829a201e690c3bc4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 14,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-H07",
@@ -167,10 +263,26 @@
    "noisy": false,
    "duration_s": 106.24,
    "sha256_16": "60f0a8aa6d9ce341",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H08",
@@ -181,10 +293,26 @@
    "noisy": false,
    "duration_s": 110.75,
    "sha256_16": "a991e20b5de56e8b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 14,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-H09",
@@ -195,10 +323,26 @@
    "noisy": false,
    "duration_s": 98.26,
    "sha256_16": "f03e0cd2cad52249",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H10",
@@ -209,10 +353,26 @@
    "noisy": false,
    "duration_s": 106.85,
    "sha256_16": "4f05c48508c709bd",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H11",
@@ -223,10 +383,26 @@
    "noisy": false,
    "duration_s": 92.95,
    "sha256_16": "f658618a0baa57f8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H12",
@@ -237,10 +413,26 @@
    "noisy": false,
    "duration_s": 81.83,
    "sha256_16": "2c64f464807cfdc8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 13,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-H13",
@@ -251,10 +443,26 @@
    "noisy": false,
    "duration_s": 103.21,
    "sha256_16": "ec16330571545616",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H14",
@@ -265,10 +473,26 @@
    "noisy": false,
    "duration_s": 120.76,
    "sha256_16": "2088e7a2bbed3a2e",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H15",
@@ -279,10 +503,26 @@
    "noisy": false,
    "duration_s": 116.28,
    "sha256_16": "7d92afcf125fe0fd",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 14,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-001",
@@ -293,10 +533,26 @@
    "noisy": false,
    "duration_s": 63.21,
    "sha256_16": "8bb7f18ebb25e9ed",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-002",
@@ -307,10 +563,26 @@
    "noisy": false,
    "duration_s": 62.16,
    "sha256_16": "1d735014e263cb31",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-003",
@@ -321,10 +593,26 @@
    "noisy": false,
    "duration_s": 57.97,
    "sha256_16": "4bda8e9daa7c79c9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-004",
@@ -335,10 +623,26 @@
    "noisy": false,
    "duration_s": 64.88,
    "sha256_16": "087493443decffc4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-005",
@@ -349,10 +653,26 @@
    "noisy": false,
    "duration_s": 64.79,
    "sha256_16": "450f0bcbcd64dbcc",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-006",
@@ -363,10 +683,26 @@
    "noisy": false,
    "duration_s": 57.97,
    "sha256_16": "410b16035ffeadc9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-007",
@@ -377,10 +713,26 @@
    "noisy": false,
    "duration_s": 62.7,
    "sha256_16": "6be9e461e007c7ed",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-008",
@@ -391,10 +743,26 @@
    "noisy": false,
    "duration_s": 62.38,
    "sha256_16": "5b6d16b842aa2941",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-009",
@@ -405,10 +773,26 @@
    "noisy": false,
    "duration_s": 52.02,
    "sha256_16": "5961ea32438c68b1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-010",
@@ -419,10 +803,26 @@
    "noisy": false,
    "duration_s": 55.73,
    "sha256_16": "c54df4cd93811704",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-011",
@@ -433,10 +833,26 @@
    "noisy": false,
    "duration_s": 69.6,
    "sha256_16": "c7a155223df9a405",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 9,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-012",
@@ -447,10 +863,26 @@
    "noisy": false,
    "duration_s": 52.24,
    "sha256_16": "e49455b29cb8f6fc",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-013",
@@ -461,10 +893,26 @@
    "noisy": false,
    "duration_s": 53.39,
    "sha256_16": "3ff2c49953d998da",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-014",
@@ -475,10 +923,26 @@
    "noisy": false,
    "duration_s": 52.18,
    "sha256_16": "372544fd96607bd1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-015",
@@ -489,10 +953,26 @@
    "noisy": false,
    "duration_s": 50.73,
    "sha256_16": "271ca0729a1ee534",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-016",
@@ -503,10 +983,26 @@
    "noisy": false,
    "duration_s": 53.16,
    "sha256_16": "1863b01b385e338d",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-017",
@@ -517,10 +1013,26 @@
    "noisy": false,
    "duration_s": 52.54,
    "sha256_16": "ba50046f4e58881c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-018",
@@ -531,10 +1043,26 @@
    "noisy": false,
    "duration_s": 43.23,
    "sha256_16": "d9bf74b50dd38a2a",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-019",
@@ -545,10 +1073,26 @@
    "noisy": false,
    "duration_s": 47.38,
    "sha256_16": "637dd764f493f07e",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-020",
@@ -559,10 +1103,26 @@
    "noisy": false,
    "duration_s": 60.33,
    "sha256_16": "af255fc0dd381c76",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-021",
@@ -573,10 +1133,26 @@
    "noisy": false,
    "duration_s": 50.73,
    "sha256_16": "57338984528c7e8c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-022",
@@ -587,10 +1163,26 @@
    "noisy": false,
    "duration_s": 49.45,
    "sha256_16": "50d2f99818e35ecb",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-023",
@@ -601,10 +1193,26 @@
    "noisy": false,
    "duration_s": 49.08,
    "sha256_16": "6304c068ac5cb6be",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-024",
@@ -615,10 +1223,26 @@
    "noisy": false,
    "duration_s": 47.89,
    "sha256_16": "f476c03206f13df2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-025",
@@ -629,10 +1253,26 @@
    "noisy": false,
    "duration_s": 45.04,
    "sha256_16": "7eef498ef5822f5a",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-026",
@@ -643,10 +1283,26 @@
    "noisy": false,
    "duration_s": 57.07,
    "sha256_16": "2a710bb7a5d8d2ac",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-027",
@@ -657,10 +1313,26 @@
    "noisy": false,
    "duration_s": 54.93,
    "sha256_16": "221d1306dcb3e08c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-028",
@@ -671,10 +1343,26 @@
    "noisy": false,
    "duration_s": 48.28,
    "sha256_16": "0760c257d1e2d8d1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-029",
@@ -685,10 +1373,26 @@
    "noisy": false,
    "duration_s": 47.02,
    "sha256_16": "1d81f980bf320147",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-030",
@@ -699,10 +1403,26 @@
    "noisy": false,
    "duration_s": 48.05,
    "sha256_16": "bfb5c2d8a1809555",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-031",
@@ -713,10 +1433,26 @@
    "noisy": false,
    "duration_s": 48.03,
    "sha256_16": "27ae2c381c6006b8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-032",
@@ -727,10 +1463,26 @@
    "noisy": false,
    "duration_s": 57.93,
    "sha256_16": "964338614b20d166",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-033",
@@ -741,10 +1493,26 @@
    "noisy": false,
    "duration_s": 47.43,
    "sha256_16": "2acf881fd3d317a5",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-034",
@@ -755,10 +1523,26 @@
    "noisy": false,
    "duration_s": 44.86,
    "sha256_16": "473d95eab4ec9997",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-035",
@@ -769,10 +1553,26 @@
    "noisy": false,
    "duration_s": 45.72,
    "sha256_16": "8f1a5f4184b2866e",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-036",
@@ -783,10 +1583,26 @@
    "noisy": false,
    "duration_s": 46.67,
    "sha256_16": "e0a398e1ab634bc4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-037",
@@ -797,10 +1613,26 @@
    "noisy": false,
    "duration_s": 43.25,
    "sha256_16": "6d15e6e0a29fa3ba",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-038",
@@ -811,10 +1643,26 @@
    "noisy": false,
    "duration_s": 45.59,
    "sha256_16": "944e9f828ab336d9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-039",
@@ -825,10 +1673,26 @@
    "noisy": false,
    "duration_s": 49.02,
    "sha256_16": "3ac36f930ab8af71",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-040",
@@ -839,10 +1703,26 @@
    "noisy": false,
    "duration_s": 45.18,
    "sha256_16": "06d8d0e63d92963b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-041",
@@ -853,10 +1733,26 @@
    "noisy": false,
    "duration_s": 55.4,
    "sha256_16": "43d6e597e2287b52",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-042",
@@ -867,10 +1763,26 @@
    "noisy": false,
    "duration_s": 45.24,
    "sha256_16": "44aa194da08e9158",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-043",
@@ -881,10 +1793,26 @@
    "noisy": false,
    "duration_s": 44.82,
    "sha256_16": "eae1776b0ad29426",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-044",
@@ -895,10 +1823,26 @@
    "noisy": false,
    "duration_s": 43.67,
    "sha256_16": "bd1b2b24b0d372ae",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-045",
@@ -909,10 +1853,26 @@
    "noisy": false,
    "duration_s": 46.33,
    "sha256_16": "c250d1115734517f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-046",
@@ -923,10 +1883,26 @@
    "noisy": false,
    "duration_s": 44.95,
    "sha256_16": "b9fa3f3af4f94db2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-047",
@@ -937,10 +1913,26 @@
    "noisy": false,
    "duration_s": 45.25,
    "sha256_16": "2906c80f3cb54ff9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-048",
@@ -951,10 +1943,26 @@
    "noisy": false,
    "duration_s": 51.58,
    "sha256_16": "3f3dead2a5ff45a8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-049",
@@ -965,10 +1973,26 @@
    "noisy": false,
    "duration_s": 45.84,
    "sha256_16": "0cf8729ef81e1645",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-050",
@@ -979,10 +2003,26 @@
    "noisy": false,
    "duration_s": 45.5,
    "sha256_16": "36d55390f4002818",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-051",
@@ -993,10 +2033,26 @@
    "noisy": false,
    "duration_s": 47.58,
    "sha256_16": "e83e8e73e913a51b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-052",
@@ -1007,10 +2063,26 @@
    "noisy": false,
    "duration_s": 56.58,
    "sha256_16": "53b73e6e920b5e2b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-053",
@@ -1021,10 +2093,26 @@
    "noisy": false,
    "duration_s": 52.93,
    "sha256_16": "7d92156ac6e36ba2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-054",
@@ -1035,10 +2123,26 @@
    "noisy": false,
    "duration_s": 49.01,
    "sha256_16": "ee2fd22a5cc939a0",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-055",
@@ -1049,10 +2153,26 @@
    "noisy": false,
    "duration_s": 51.61,
    "sha256_16": "ae0b6b61983f3848",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-056",
@@ -1063,10 +2183,26 @@
    "noisy": false,
    "duration_s": 42.82,
    "sha256_16": "9e9ac5704e44a3cc",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-057",
@@ -1077,10 +2213,26 @@
    "noisy": false,
    "duration_s": 45.69,
    "sha256_16": "af8cecec38032777",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-058",
@@ -1091,10 +2243,26 @@
    "noisy": false,
    "duration_s": 53.82,
    "sha256_16": "49623b7e27a9d5d3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-059",
@@ -1105,10 +2273,26 @@
    "noisy": false,
    "duration_s": 47.51,
    "sha256_16": "ad9189c30a850a0c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-060",
@@ -1119,10 +2303,26 @@
    "noisy": false,
    "duration_s": 45.73,
    "sha256_16": "ceb0e76ba3a827b0",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-061",
@@ -1133,10 +2333,26 @@
    "noisy": false,
    "duration_s": 49.8,
    "sha256_16": "bc45a9af14a106db",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-062",
@@ -1147,10 +2363,26 @@
    "noisy": false,
    "duration_s": 50.42,
    "sha256_16": "f5870328447a8885",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-063",
@@ -1161,10 +2393,26 @@
    "noisy": false,
    "duration_s": 43.15,
    "sha256_16": "2272d31b74763fb9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-064",
@@ -1175,10 +2423,26 @@
    "noisy": false,
    "duration_s": 45.13,
    "sha256_16": "50152355634db3e8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-065",
@@ -1189,10 +2453,26 @@
    "noisy": false,
    "duration_s": 47.56,
    "sha256_16": "a6f7f477dbb463cc",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-066",
@@ -1203,10 +2483,26 @@
    "noisy": false,
    "duration_s": 45.1,
    "sha256_16": "7657b01e9eaf9d52",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-067",
@@ -1217,10 +2513,26 @@
    "noisy": false,
    "duration_s": 46.13,
    "sha256_16": "74bf69c3eab054bb",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-068",
@@ -1231,10 +2543,26 @@
    "noisy": false,
    "duration_s": 37.77,
    "sha256_16": "66cc2768352dc5ce",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-069",
@@ -1245,10 +2573,26 @@
    "noisy": false,
    "duration_s": 45.56,
    "sha256_16": "f5437ccb88d455f8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-070",
@@ -1259,10 +2603,26 @@
    "noisy": false,
    "duration_s": 44.48,
    "sha256_16": "73634a371d3540c6",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-071",
@@ -1273,10 +2633,26 @@
    "noisy": false,
    "duration_s": 45.94,
    "sha256_16": "b770749b54901e46",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-072",
@@ -1287,10 +2663,26 @@
    "noisy": false,
    "duration_s": 47.37,
    "sha256_16": "6f4a883aeecd6ab5",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-073",
@@ -1301,10 +2693,26 @@
    "noisy": false,
    "duration_s": 54.3,
    "sha256_16": "da87c9ca6fff0c77",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-074",
@@ -1315,10 +2723,26 @@
    "noisy": false,
    "duration_s": 46.52,
    "sha256_16": "09cd87c5583954d4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-075",
@@ -1329,10 +2753,26 @@
    "noisy": false,
    "duration_s": 46.88,
    "sha256_16": "021f113d9066d75c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-076",
@@ -1343,10 +2783,26 @@
    "noisy": false,
    "duration_s": 84.1,
    "sha256_16": "003b55e2ddb2ab64",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-077",
@@ -1357,10 +2813,26 @@
    "noisy": false,
    "duration_s": 82.67,
    "sha256_16": "449fb033f99b96c1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-078",
@@ -1371,10 +2843,26 @@
    "noisy": false,
    "duration_s": 83.95,
    "sha256_16": "ba94cf09dc38b01f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-079",
@@ -1385,10 +2873,26 @@
    "noisy": false,
    "duration_s": 87.53,
    "sha256_16": "b20ff10b4431ff03",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-080",
@@ -1399,10 +2903,26 @@
    "noisy": false,
    "duration_s": 85.58,
    "sha256_16": "f3c3be765aa8ba41",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-081",
@@ -1413,10 +2933,26 @@
    "noisy": false,
    "duration_s": 81.12,
    "sha256_16": "6689b86c5c05ee39",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-082",
@@ -1427,10 +2963,26 @@
    "noisy": false,
    "duration_s": 92.97,
    "sha256_16": "ce0ad003c3b8db54",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-083",
@@ -1441,10 +2993,26 @@
    "noisy": false,
    "duration_s": 84.03,
    "sha256_16": "fb649d9206f9a46f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-084",
@@ -1455,10 +3023,26 @@
    "noisy": false,
    "duration_s": 84.33,
    "sha256_16": "c543dfcf5fbab2d8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-085",
@@ -1469,10 +3053,26 @@
    "noisy": false,
    "duration_s": 82.17,
    "sha256_16": "9114bfd500813aee",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-086",
@@ -1483,10 +3083,26 @@
    "noisy": false,
    "duration_s": 82.72,
    "sha256_16": "51d0fe42d19f71ad",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-087",
@@ -1497,10 +3113,26 @@
    "noisy": false,
    "duration_s": 77.16,
    "sha256_16": "e2d1e6144b68167b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-088",
@@ -1511,10 +3143,26 @@
    "noisy": false,
    "duration_s": 73.54,
    "sha256_16": "4ca2a4a52b0f6c3b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-089",
@@ -1525,10 +3173,26 @@
    "noisy": false,
    "duration_s": 86.03,
    "sha256_16": "fff7941466d421a2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-090",
@@ -1539,10 +3203,26 @@
    "noisy": false,
    "duration_s": 82.2,
    "sha256_16": "a07219b09f686765",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-091",
@@ -1553,10 +3233,26 @@
    "noisy": false,
    "duration_s": 74.36,
    "sha256_16": "43d95fdefad0145e",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-092",
@@ -1567,10 +3263,26 @@
    "noisy": false,
    "duration_s": 76.76,
    "sha256_16": "68503c9b92b1df22",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-093",
@@ -1581,10 +3293,26 @@
    "noisy": false,
    "duration_s": 82.46,
    "sha256_16": "4694a033950afb60",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-094",
@@ -1595,10 +3323,26 @@
    "noisy": false,
    "duration_s": 84.5,
    "sha256_16": "5719025021efcba3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-095",
@@ -1609,10 +3353,26 @@
    "noisy": false,
    "duration_s": 78.94,
    "sha256_16": "7aac19288cbecfb7",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-096",
@@ -1623,10 +3383,26 @@
    "noisy": false,
    "duration_s": 83.49,
    "sha256_16": "8bdf9dacb1f7b034",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-097",
@@ -1637,10 +3413,26 @@
    "noisy": false,
    "duration_s": 75.83,
    "sha256_16": "9aaca5ad818eedcc",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-098",
@@ -1651,10 +3443,26 @@
    "noisy": false,
    "duration_s": 86.72,
    "sha256_16": "2d9eb35c58c249da",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-099",
@@ -1665,10 +3473,26 @@
    "noisy": false,
    "duration_s": 88.26,
    "sha256_16": "612e24ce38baf147",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-100",
@@ -1679,10 +3503,26 @@
    "noisy": false,
    "duration_s": 84.65,
    "sha256_16": "c9cfce7378960a00",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-01",
@@ -1693,10 +3533,26 @@
    "noisy": false,
    "duration_s": 100.78,
    "sha256_16": "ee0f0bdb2c112e2c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-02",
@@ -1707,10 +3563,26 @@
    "noisy": false,
    "duration_s": 104.83,
    "sha256_16": "3d01fa393baaa568",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-03",
@@ -1721,10 +3593,26 @@
    "noisy": false,
    "duration_s": 97.4,
    "sha256_16": "767841b6e1fb16f3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-04",
@@ -1735,10 +3623,26 @@
    "noisy": false,
    "duration_s": 99.78,
    "sha256_16": "dfe5b9020fb5850f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-05",
@@ -1749,10 +3653,26 @@
    "noisy": false,
    "duration_s": 98.87,
    "sha256_16": "44a20ccf61a170dd",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-06",
@@ -1763,10 +3683,26 @@
    "noisy": false,
    "duration_s": 95.2,
    "sha256_16": "f0dd646c981c1fa9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-07",
@@ -1777,10 +3713,26 @@
    "noisy": false,
    "duration_s": 109.72,
    "sha256_16": "37e21e760e945eb1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-08",
@@ -1791,10 +3743,26 @@
    "noisy": false,
    "duration_s": 98.67,
    "sha256_16": "3dc002b8969dac18",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-09",
@@ -1805,10 +3773,26 @@
    "noisy": false,
    "duration_s": 96.32,
    "sha256_16": "e741da34cf7ebc8e",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-10",
@@ -1819,10 +3803,26 @@
    "noisy": false,
    "duration_s": 97.49,
    "sha256_16": "bcfb43ed94a10dc5",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-11",
@@ -1833,10 +3833,26 @@
    "noisy": false,
    "duration_s": 153.62,
    "sha256_16": "0627762ab1276438",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 19,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-12",
@@ -1847,10 +3863,26 @@
    "noisy": false,
    "duration_s": 146.49,
    "sha256_16": "ca199a560f7c929b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 19,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-13",
@@ -1861,10 +3893,26 @@
    "noisy": false,
    "duration_s": 144.27,
    "sha256_16": "2de0fe8acd5d7216",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 19,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-14",
@@ -1875,10 +3923,26 @@
    "noisy": false,
    "duration_s": 142.31,
    "sha256_16": "dae551958e5c72bf",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 19,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-15",
@@ -1889,10 +3953,26 @@
    "noisy": false,
    "duration_s": 149.57,
    "sha256_16": "563506c43771bca8",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 19,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-16",
@@ -1903,10 +3983,26 @@
    "noisy": false,
    "duration_s": 147.57,
    "sha256_16": "28c194dbfd3502e3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 19,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-17",
@@ -1917,10 +4013,26 @@
    "noisy": false,
    "duration_s": 146.52,
    "sha256_16": "f33b013ab18314a2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 19,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-18",
@@ -1931,10 +4043,26 @@
    "noisy": false,
    "duration_s": 160.54,
    "sha256_16": "2bf1c56e79686bc0",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 19,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-19",
@@ -1945,10 +4073,26 @@
    "noisy": false,
    "duration_s": 140.81,
    "sha256_16": "65e401b93bffcc0c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 19,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-20",
@@ -1959,10 +4103,26 @@
    "noisy": false,
    "duration_s": 149.43,
    "sha256_16": "13f266d0a4f6cf51",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 19,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-21",
@@ -1973,10 +4133,26 @@
    "noisy": false,
    "duration_s": 97.78,
    "sha256_16": "2e5da3321273902d",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-22",
@@ -1987,10 +4163,26 @@
    "noisy": false,
    "duration_s": 94.56,
    "sha256_16": "0cff7d90de45bb35",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-23",
@@ -2001,10 +4193,26 @@
    "noisy": false,
    "duration_s": 91.2,
    "sha256_16": "73ebae6a98ea7551",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-24",
@@ -2015,10 +4223,26 @@
    "noisy": false,
    "duration_s": 95.14,
    "sha256_16": "11940c7b0940b25c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-25",
@@ -2029,10 +4253,26 @@
    "noisy": false,
    "duration_s": 92.55,
    "sha256_16": "36636c182d5ce8d3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-26",
@@ -2043,10 +4283,26 @@
    "noisy": false,
    "duration_s": 86.65,
    "sha256_16": "3f0ca3e0241f0f70",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-27",
@@ -2057,10 +4313,26 @@
    "noisy": false,
    "duration_s": 85.17,
    "sha256_16": "3e8696f72708710c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-28",
@@ -2071,10 +4343,26 @@
    "noisy": false,
    "duration_s": 97.85,
    "sha256_16": "c5906d36b6f450e1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-29",
@@ -2085,10 +4373,26 @@
    "noisy": false,
    "duration_s": 85.4,
    "sha256_16": "992d2e782ad8c132",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-30",
@@ -2099,10 +4403,26 @@
    "noisy": false,
    "duration_s": 94.29,
    "sha256_16": "029bd01b130e84b7",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-R01",
@@ -2113,10 +4433,26 @@
    "noisy": false,
    "duration_s": 106.29,
    "sha256_16": "83a79d9997862f72",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-R02",
@@ -2127,10 +4463,26 @@
    "noisy": false,
    "duration_s": 107.34,
    "sha256_16": "177b896f2e63f966",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "clean",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 14,
+   "region": "trung"
   },
   {
    "id": "T01",
@@ -2907,10 +5259,26 @@
    "noisy": true,
    "duration_s": 107.43,
    "sha256_16": "9f4164b525f493c4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 14,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-H05",
@@ -2921,10 +5289,26 @@
    "noisy": true,
    "duration_s": 110.62,
    "sha256_16": "786003cdb3c187cf",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 14,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-H10",
@@ -2935,10 +5319,26 @@
    "noisy": true,
    "duration_s": 106.85,
    "sha256_16": "d76605218e72ea67",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 14,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-H12",
@@ -2949,10 +5349,26 @@
    "noisy": true,
    "duration_s": 81.83,
    "sha256_16": "f3fe99d1afb49285",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Thùy Dung",
+      "region": "nam",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 13,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-004",
@@ -2963,10 +5379,26 @@
    "noisy": true,
    "duration_s": 64.88,
    "sha256_16": "d47980e7d192c684",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 7,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-012",
@@ -2977,10 +5409,26 @@
    "noisy": true,
    "duration_s": 52.24,
    "sha256_16": "f698f459ad13e47f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-017",
@@ -2991,10 +5439,26 @@
    "noisy": true,
    "duration_s": 52.54,
    "sha256_16": "f8825284aae05d0a",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-018",
@@ -3005,10 +5469,26 @@
    "noisy": true,
    "duration_s": 43.23,
    "sha256_16": "66a44b303234f73f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 7,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-036",
@@ -3019,10 +5499,26 @@
    "noisy": true,
    "duration_s": 46.67,
    "sha256_16": "39d83a3fa1dd5da1",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-039",
@@ -3033,10 +5529,26 @@
    "noisy": true,
    "duration_s": 49.02,
    "sha256_16": "9fefde20c462d56c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-040",
@@ -3047,10 +5559,26 @@
    "noisy": true,
    "duration_s": 45.18,
    "sha256_16": "2842b212b1b584d9",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-045",
@@ -3061,10 +5589,26 @@
    "noisy": true,
    "duration_s": 46.33,
    "sha256_16": "6fa74a0b56b6da4c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-048",
@@ -3075,10 +5619,26 @@
    "noisy": true,
    "duration_s": 51.58,
    "sha256_16": "170aeb8fa81b95d6",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-054",
@@ -3089,10 +5649,26 @@
    "noisy": true,
    "duration_s": 49.01,
    "sha256_16": "0af6d84f8dba9c2f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-056",
@@ -3103,10 +5679,26 @@
    "noisy": true,
    "duration_s": 42.82,
    "sha256_16": "cacd4efdefa01271",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-058",
@@ -3117,10 +5709,26 @@
    "noisy": true,
    "duration_s": 53.82,
    "sha256_16": "4ddf601311d7548d",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-060",
@@ -3131,10 +5739,26 @@
    "noisy": true,
    "duration_s": 45.73,
    "sha256_16": "86c995daba108a28",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-064",
@@ -3145,10 +5769,26 @@
    "noisy": true,
    "duration_s": 45.13,
    "sha256_16": "00e4d47b0cc02676",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 6,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-071",
@@ -3159,10 +5799,26 @@
    "noisy": true,
    "duration_s": 45.94,
    "sha256_16": "6cca0e94866d69a3",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 6,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-072",
@@ -3173,10 +5829,26 @@
    "noisy": true,
    "duration_s": 47.37,
    "sha256_16": "9142a1d018887193",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 6,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-073",
@@ -3187,10 +5859,26 @@
    "noisy": true,
    "duration_s": 54.3,
    "sha256_16": "a63cafc82417845c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 7,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-087",
@@ -3201,10 +5889,26 @@
    "noisy": true,
    "duration_s": 77.16,
    "sha256_16": "8b29a94e7992d2d4",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-HOS-093",
@@ -3215,10 +5919,26 @@
    "noisy": true,
    "duration_s": 82.46,
    "sha256_16": "b0227ea17d59bdaf",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-HOS-095",
@@ -3229,10 +5949,26 @@
    "noisy": true,
    "duration_s": 78.94,
    "sha256_16": "cce4bd21d8a98f8f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-HOS-096",
@@ -3243,10 +5979,26 @@
    "noisy": true,
    "duration_s": 83.49,
    "sha256_16": "310c9e6c0fd88c4c",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 12,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-07",
@@ -3257,10 +6009,26 @@
    "noisy": true,
    "duration_s": 109.72,
    "sha256_16": "f8e1f741158e555b",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-14",
@@ -3271,10 +6039,26 @@
    "noisy": true,
    "duration_s": 142.31,
    "sha256_16": "ff4fdff3e4c91c8a",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Huyền",
+      "region": "bac",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 19,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-16",
@@ -3285,10 +6069,26 @@
    "noisy": true,
    "duration_s": 147.57,
    "sha256_16": "5c99bae6b8e9bef2",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 19,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-19",
@@ -3299,10 +6099,26 @@
    "noisy": true,
    "duration_s": 140.81,
    "sha256_16": "c509018b975699eb",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Minh Triết",
+      "region": "nam",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "nam",
+   "n_turns": 19,
+   "region": "nam"
   },
   {
    "id": "SAMPLE-OOD-21",
@@ -3313,10 +6129,26 @@
    "noisy": true,
    "duration_s": 97.78,
    "sha256_16": "19c216fdedd0b0e7",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Hải Đăng",
+      "region": "bac",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "bac",
+   "n_turns": 12,
+   "region": "bac"
   },
   {
    "id": "SAMPLE-OOD-22",
@@ -3327,10 +6159,26 @@
    "noisy": true,
    "duration_s": 94.56,
    "sha256_16": "45fa4d5f2794627f",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Quang Sơn",
+      "region": "trung",
+      "gender": "m"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "SAMPLE-OOD-30",
@@ -3341,10 +6189,26 @@
    "noisy": true,
    "duration_s": 94.29,
    "sha256_16": "1bb8754189636821",
-   "voices": {},
+   "voices": {
+    "agent": {
+     "voice": "Mai Anh",
+     "region": "bac",
+     "gender": "f"
+    },
+    "customer": [
+     {
+      "call": 1,
+      "voice": "Ngọc Trân",
+      "region": "trung",
+      "gender": "f"
+     }
+    ]
+   },
    "source_dir": "noisy",
-   "gt_source": null,
-   "region": null
+   "gt_source": "team",
+   "gt_region": "trung",
+   "n_turns": 12,
+   "region": "trung"
   },
   {
    "id": "T01",

@@ -1,0 +1,66 @@
+{
+  "id": "T20_dual_noisy",
+  "original_id": "T20",
+  "category": "dialogs",
+  "noise_type": "dual",
+  "noisy_audio_file": "T20_A-MaiAnh-BacNu_C-NgocTran-TrungNu_dual_noisy.wav",
+  "original_audio_file": "T20_A-MaiAnh-BacNu_C-NgocTran-TrungNu.wav",
+  "target_snr_cust_db": 12.0,
+  "measured_snr_cust_db": 5.84,
+  "measured_snr_agent_db": 24.48,
+  "customer_region": "trung",
+  "customer_voice": "Ngọc Trân",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 85.925,
+  "n_turns": 5,
+  "n_words": 315,
+  "segment_mapping": "segments/T20_A-MaiAnh-BacNu_C-NgocTran-TrungNu_dual_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "em ơi bên em còn bán mẫu máy lọc không khí e pia x bản hai nghìn không trăm hai mươi bốn không em",
+      "entities": {},
+      "text_written": "Em ơi bên em còn bán mẫu máy lọc không khí AirPure X bản 2024 không em?"
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ bên em còn bán mẫu máy lọc không khí e pia x với giá niêm yết là bốn triệu tám trăm chín mươi nghìn máy có các tính năng như hếp pa ết mười ba cảm biến pi em hai năm và chế độ ngủ bảo hành hai mươi bốn tháng chị có muốn biết thêm thông tin gì khác về sản phẩm này không ạ",
+      "entities": {
+        "warranty_months": 24
+      },
+      "text_written": "Dạ, bên em còn bán mẫu máy lọc không khí AirPure X với giá niêm yết là 4.890.000 VNĐ. Máy có các tính năng như HEPA H13, cảm biến PM2.5 và chế độ ngủ, bảo hành 24 tháng. Chị có muốn biết thêm thông tin gì khác về sản phẩm này không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "ủa mẫu đó ngưng bán rồi hả em thế có mẫu nào mới thay thế không",
+      "entities": {},
+      "text_written": "Ủa mẫu đó ngưng bán rồi hả em? Thế có mẫu nào mới thay thế không?"
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ hiện tại bên em có một số mẫu máy lọc không khí e pia mới thay thế như sau máy lọc không khí e pia x giá bốn triệu tám trăm chín mươi nghìn diện tích phòng hai mươi lăm mét vuông tính năng hếp pa ết mười ba cảm biến pi em hai năm chế độ ngủ bảo hành hai mươi bốn tháng máy lọc không khí e pia y giá năm triệu hai trăm nghìn diện tích phòng ba mươi mét vuông tính năng hếp pa ết mười ba than hoạt tính áp điều khiển bảo hành hai mươi bốn tháng máy lọc không khí e pia mi ni giá hai triệu một trăm chín mươi nghìn diện tích phòng mười hai mét vuông tính năng hếp pa ết mười một để bàn bảo hành hai mươi bốn tháng máy lọc không khí e pia pro giá bảy triệu chín trăm chín mươi nghìn diện tích phòng bốn mươi lăm mét vuông tính năng hếp pa ết mười ba u vê diệt khuẩn bảo hành hai mươi bốn tháng chị có muốn tìm hiểu thêm về mẫu nào không ạ",
+      "entities": {
+        "price_vnd": [
+          4890000,
+          5200000,
+          2190000,
+          7990000
+        ],
+        "warranty_months": 24
+      },
+      "text_written": "Dạ, hiện tại bên em có một số mẫu máy lọc không khí AirPure mới thay thế như sau: Máy lọc không khí AirPure X; Giá: 4.890.000 VNĐ; Diện tích phòng: 25 m²; Tính năng: HEPA H13, cảm biến PM2.5, chế độ ngủ; Bảo hành: 24 tháng. Máy lọc không khí AirPure Y; Giá: 5.200.000 VNĐ; Diện tích phòng: 30 m²; Tính năng: HEPA H13 + than hoạt tính, app điều khiển; Bảo hành: 24 tháng. Máy lọc không khí AirPure Mini; Giá: 2.190.000 VNĐ; Diện tích phòng: 12 m²; Tính năng: HEPA H11, để bàn; Bảo hành: 24 tháng. Máy lọc không khí AirPure Pro; Giá: 7.990.000 VNĐ; Diện tích phòng: 45 m²; Tính năng: HEPA H13, UV, diệt khuẩn; Bảo hành: 24 tháng. Chị có muốn tìm hiểu thêm về mẫu nào không ạ?"
+    }
+  ],
+  "scenario": {}
+}

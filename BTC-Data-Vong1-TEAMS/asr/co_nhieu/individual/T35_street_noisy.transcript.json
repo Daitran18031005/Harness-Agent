@@ -1,0 +1,76 @@
+{
+  "id": "T35_street_noisy",
+  "original_id": "T35",
+  "category": "dialogs",
+  "noise_type": "street",
+  "noisy_audio_file": "T35_A-MaiAnh-BacNu_C-NgocTran-TrungNu_street_noisy.wav",
+  "original_audio_file": "T35_A-MaiAnh-BacNu_C-NgocTran-TrungNu.wav",
+  "target_snr_cust_db": 13.0,
+  "measured_snr_cust_db": 11.74,
+  "measured_snr_agent_db": 23.46,
+  "customer_region": "trung",
+  "customer_voice": "Ngọc Trân",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 69.922,
+  "n_turns": 7,
+  "n_words": 243,
+  "segment_mapping": "segments/T35_A-MaiAnh-BacNu_C-NgocTran-TrungNu_street_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "em ơi máy hút sữa xpec tra ét một bảo hành bao lâu vậy em",
+      "entities": {},
+      "text_written": "Em ơi máy hút sữa Spectra S1 bảo hành bao lâu vậy em?"
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ máy hút sữa xpec tra ét một được bảo hành trong thời gian mười hai tháng ạ nếu anh chị cần thêm thông tin gì khác em sẵn sàng hỗ trợ ạ",
+      "entities": {
+        "warranty_months": 12
+      },
+      "text_written": "Dạ, máy hút sữa Spectra S1 được bảo hành trong thời gian 12 tháng ạ. Nếu anh/chị cần thêm thông tin gì khác, em sẵn sàng hỗ trợ ạ!"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "thế mấy cái phụ kiện như van một chiều với phễu hút có được bảo hành mười hai tháng luôn không em",
+      "entities": {},
+      "text_written": "Thế mấy cái phụ kiện như van một chiều với phễu hút có được bảo hành 12 tháng luôn không em?"
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ theo chính sách bảo hành máy hút sữa xpec tra ét một được bảo hành mười hai tháng tuy nhiên các phụ kiện như van một chiều và phễu hút thường không được bảo hành vì chúng thuộc nhóm sản phẩm không bảo hành do lý do vệ sinh nếu anh chị cần thêm thông tin chi tiết về đổi trả hoặc bảo hành em sẵn sàng hỗ trợ ạ",
+      "entities": {
+        "warranty_months": 12
+      },
+      "text_written": "Dạ, theo chính sách bảo hành, máy hút sữa Spectra S1 được bảo hành 12 tháng. Tuy nhiên, các phụ kiện như van một chiều và phễu hút thường không được bảo hành, vì chúng thuộc nhóm sản phẩm không bảo hành do lý do vệ sinh. Nếu anh/chị cần thêm thông tin chi tiết về đổi trả hoặc bảo hành, em sẵn sàng hỗ trợ ạ!"
+    },
+    {
+      "idx": 6,
+      "speaker": "C",
+      "text": "à thân máy mười hai tháng còn phụ kiện tiêu hao thì không bảo hành đúng không em ok chị hiểu rồi",
+      "entities": {},
+      "text_written": "À thân máy 12 tháng còn phụ kiện tiêu hao thì không bảo hành đúng không em? Ok chị hiểu rồi."
+    },
+    {
+      "idx": 7,
+      "speaker": "A",
+      "text": "dạ em đã kiểm tra lại thông tin máy hút sữa xpec tra ét một được bảo hành mười hai tháng tuy nhiên các phụ kiện tiêu hao như van một chiều và phễu hút thì không được bảo hành vì lý do vệ sinh nếu chị cần thêm thông tin gì khác hoặc có nhu cầu mua sắm em sẵn sàng hỗ trợ ạ",
+      "entities": {
+        "warranty_months": 12
+      },
+      "text_written": "Dạ, em đã kiểm tra lại thông tin. Máy hút sữa Spectra S1 được bảo hành 12 tháng. Tuy nhiên, các phụ kiện tiêu hao như van một chiều và phễu hút thì không được bảo hành, vì lý do vệ sinh. Nếu chị cần thêm thông tin gì khác hoặc có nhu cầu mua sắm, em sẵn sàng hỗ trợ ạ!"
+    }
+  ],
+  "scenario": {}
+}

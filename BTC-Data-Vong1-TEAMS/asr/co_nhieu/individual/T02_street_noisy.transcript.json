@@ -1,0 +1,58 @@
+{
+  "id": "T02_street_noisy",
+  "original_id": "T02",
+  "category": "dialogs",
+  "noise_type": "street",
+  "noisy_audio_file": "T02_A-MaiAnh-BacNu_C-HaiDang-BacNam_street_noisy.wav",
+  "original_audio_file": "T02_A-MaiAnh-BacNu_C-HaiDang-BacNam.wav",
+  "target_snr_cust_db": 13.0,
+  "measured_snr_cust_db": 12.79,
+  "measured_snr_agent_db": 23.37,
+  "customer_region": "bac",
+  "customer_voice": "Hải Đăng",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 31.161,
+  "n_turns": 5,
+  "n_words": 113,
+  "segment_mapping": "segments/T02_A-MaiAnh-BacNu_C-HaiDang-BacNam_street_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "em ơi giày chạy run lai hai pro màu đen size bốn mươi có hàng không",
+      "entities": {},
+      "text_written": "Em ơi giày chạy RunLite 2 Pro màu đen size 40 có hàng không?"
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ giày chạy bộ run lai hai pro màu đen size bốn mươi hiện có hàng số lượng là chín đôi ạ anh có muốn đặt hàng không ạ",
+      "entities": {},
+      "text_written": "Dạ, giày chạy bộ RunLite 2 Pro màu đen size 40 hiện có hàng, số lượng là 9 đôi ạ. Anh có muốn đặt hàng không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "ok lên đơn cho anh size bốn mươi màu đen nhé thanh toán cê ô đê giao về hai mươi tám trần hưng đạo hoàn kiếm hà nội",
+      "entities": {
+        "payment": "COD"
+      },
+      "text_written": "Ok lên đơn cho anh size 40 màu đen nhé, thanh toán COD, giao về 28 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội."
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ em xin xác nhận lại giao cho cường số điện thoại không chín ba không chín bảy sáu năm tám hai đúng không ạ",
+      "entities": {},
+      "text_written": "Dạ em xin xác nhận lại: giao cho Cường, số điện thoại 0930976582, đúng không ạ?"
+    }
+  ],
+  "scenario": {}
+}

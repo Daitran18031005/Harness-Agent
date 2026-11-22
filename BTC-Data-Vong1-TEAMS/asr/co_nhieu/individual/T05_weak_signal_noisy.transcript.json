@@ -1,0 +1,65 @@
+{
+  "id": "T05_weak_signal_noisy",
+  "original_id": "T05",
+  "category": "dialogs",
+  "noise_type": "weak_signal",
+  "noisy_audio_file": "T05_A-MaiAnh-BacNu_C-ThuyDung-NamNu_weak_signal_noisy.wav",
+  "original_audio_file": "T05_A-MaiAnh-BacNu_C-ThuyDung-NamNu.wav",
+  "target_snr_cust_db": 12.5,
+  "measured_snr_cust_db": 10.37,
+  "measured_snr_agent_db": 25.05,
+  "customer_region": "nam",
+  "customer_voice": "Thùy Dung",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 67.548,
+  "n_turns": 5,
+  "n_words": 259,
+  "segment_mapping": "segments/T05_A-MaiAnh-BacNu_C-ThuyDung-NamNu_weak_signal_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "tối qua thấy trên truyền hình chạy quảng cáo giảm mười lăm phần trăm toàn ngành gia dụng nhân ngày mười một tháng mười một áp dụng luôn cho nồi phi líp sáu phẩy hai lít còn ba triệu ba trăm chín mươi mốt nghìn năm trăm đúng hông",
+      "entities": {},
+      "text_written": "Tối qua thấy trên truyền hình chạy quảng cáo giảm 15% toàn ngành gia dụng nhân ngày 11/11 áp dụng luôn cho nồi Philips 6.2L còn 3.391.500đ đúng hông?"
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ đúng rồi chị ạ hiện tại nồi chiên không dầu phi líp sáu phẩy hai lít có giá niêm yết là ba triệu chín trăm chín mươi nghìn nhưng đang áp dụng chương trình giảm giá mười lăm phần trăm nhân ngày mười một tháng mười một nên giá cuối cùng chỉ còn ba triệu ba trăm chín mươi mốt nghìn năm trăm ngoài ra sản phẩm này còn được miễn phí vận chuyển nữa ạ chị có muốn đặt hàng không ạ",
+      "entities": {
+        "price_vnd": 3391500,
+        "sku": "SKU-AF-6L"
+      },
+      "text_written": "Dạ, đúng rồi chị ạ! Hiện tại nồi chiên không dầu Philips 6.2L có giá niêm yết là 3.990.000đ, nhưng đang áp dụng chương trình giảm giá 15% nhân ngày 11/11, nên giá cuối cùng chỉ còn 3.391.500đ. Ngoài ra, sản phẩm này còn được miễn phí vận chuyển nữa ạ. Chị có muốn đặt hàng không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "rẻ hơn gần sáu trăm nghìn luôn á giao về ba mươi bốn lê văn sỹ phú nhuận giúp chị nha trả tiền mặt khi nhận",
+      "entities": {
+        "payment": "COD"
+      },
+      "text_written": "Rẻ hơn gần 600.000 luôn á! Giao về 34 Lê Văn Sỹ, Phú Nhuận giúp chị nha, trả tiền mặt khi nhận."
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ đúng rồi chị ạ giá hiện tại đã giảm gần sáu trăm nghìn rất hấp dẫn tuy nhiên bên em hiện tại không thể giảm thêm giá nữa em sẽ hỗ trợ chị lên đơn với giá ba triệu ba trăm chín mươi mốt nghìn năm trăm miễn phí vận chuyển và bảo hành mười hai tháng em sẽ cần xác nhận lại một chút thông tin trước khi tạo đơn chị có thể cho em biết tên người nhận hàng được không ạ",
+      "entities": {
+        "price_vnd": 3391500,
+        "warranty_months": 12,
+        "sku": "SKU-AF-6L"
+      },
+      "text_written": "Dạ, đúng rồi chị ạ! Giá hiện tại đã giảm gần 600.000đ, rất hấp dẫn. Tuy nhiên, bên em hiện tại không thể giảm thêm giá nữa. \n\nEm sẽ hỗ trợ chị lên đơn với giá 3.391.500đ, miễn phí vận chuyển và bảo hành 12 tháng. Em sẽ cần xác nhận lại một chút thông tin trước khi tạo đơn. \n\nChị có thể cho em biết tên người nhận hàng được không ạ?"
+    }
+  ],
+  "scenario": {}
+}

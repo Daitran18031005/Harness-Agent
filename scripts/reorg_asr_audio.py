@@ -128,14 +128,23 @@ def main(argv=None) -> int:
     moves, drop, man = plan()
 
     gts = {}
-    for path, who in ((os.path.join(ASR, "ground_truth.json"), "btc"), (TEAM_GT, "team"), (os.path.join(ASR, "audio", "ground_truth.json"), "team")):
+    for path, who in ((os.path.join(ASR, "ground_truth.json"), "btc"), (TEAM_GT, "team"), (os.path.join(ASR, "audio", "ground_truth.json"), "team"),
+                      (os.path.join(ASR, "khong_nhieu", "all_117_transcripts.json"), "team"),
+                      (os.path.join(ASR, "khong_nhieu", "all_30_ood_transcripts.json"), "team")):
         if os.path.isfile(path):
             for d in json.load(open(path, encoding="utf-8"))["dialogues"]:
-                gts[d["id"]] = {"gt_source": who, "gt_region": d.get("customer_region"), "n_turns": d.get("n_turns")}
+                voices = {}
+                if d.get("agent_voice") or d.get("customer_voice"):
+                    voices = {"agent": {"voice": d.get("agent_voice"), "region": d.get("agent_region"), "gender": d.get("agent_gender")},
+                              "customer": [{"call": 1, "voice": d.get("customer_voice"), "region": d.get("customer_region"), "gender": d.get("customer_gender")}]}
+                gts[d["id"]] = {"gt_source": who, "gt_region": d.get("customer_region"), "n_turns": d.get("n_turns"), "gt_voices": voices}
     for m in man.values():
         m.update(gts.get(m["id"], {"gt_source": None}))
         m.pop("voices_from_prev", None)
         m["region"] = (m["voices"].get("customer") or [{}])[0].get("region") or m.get("gt_region")
+        if not m["voices"] and m.get("gt_voices"):
+            m["voices"] = m.pop("gt_voices")
+        m.pop("gt_voices", None)
 
     n_gt = sum(1 for m in man.values() if m["gt_source"] and m["processing"] is None)
     print(f"giữ {len(moves)} file ({sum(1 for m in man.values() if not m['noisy'] and m['processing'] is None)} sạch, "

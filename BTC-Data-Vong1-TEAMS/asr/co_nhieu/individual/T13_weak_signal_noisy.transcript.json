@@ -1,0 +1,60 @@
+{
+  "id": "T13_weak_signal_noisy",
+  "original_id": "T13",
+  "category": "dialogs",
+  "noise_type": "weak_signal",
+  "noisy_audio_file": "T13_A-MaiAnh-BacNu_C-NgocHuyen-BacNu_weak_signal_noisy.wav",
+  "original_audio_file": "T13_A-MaiAnh-BacNu_C-NgocHuyen-BacNu.wav",
+  "target_snr_cust_db": 12.5,
+  "measured_snr_cust_db": 7.82,
+  "measured_snr_agent_db": 24.43,
+  "customer_region": "bac",
+  "customer_voice": "Ngọc Huyền",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 63.31,
+  "n_turns": 5,
+  "n_words": 243,
+  "segment_mapping": "segments/T13_A-MaiAnh-BacNu_C-NgocHuyen-BacNu_weak_signal_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "vừa xem bản tin tiết kiệm năng lượng trên vi ti vi một có nhắc quạt biến tần được khu căn hộ mi ni của chị chuẩn bị khai trương cần đặt hợp đồng hai mươi lăm cây quạt pa na so nic f bốn trăm lẻ chín xuất hóa đơn đỏ và bảo hành theo lô",
+      "entities": {},
+      "text_written": "Vừa xem bản tin tiết kiệm năng lượng trên VTV1 có nhắc quạt biến tần được, khu căn hộ mini của chị chuẩn bị khai trương cần đặt hợp đồng 25 cây quạt Panasonic F-409 xuất hóa đơn đỏ và bảo hành theo lô."
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ chị ơi em đã tìm thấy sản phẩm quạt đứng dc inverter pa na so nic f bốn trăm lẻ chín giá niêm yết của mỗi chiếc là hai triệu bốn trăm năm mươi nghìn nếu chị đặt hai mươi lăm chiếc tổng giá sẽ là sáu mươi mốt triệu hai trăm năm mươi nghìn đơn hàng này sẽ được xuất hóa đơn đỏ và bảo hành theo lô đồng thời được miễn phí vận chuyển chị có muốn em hỗ trợ tạo đơn hàng này không ạ",
+      "entities": {
+        "price_vnd": 2450000,
+        "total_vnd": 61250000,
+        "sku": "SKU-FAN-DC1"
+      },
+      "text_written": "Dạ, chị ơi, em đã tìm thấy sản phẩm quạt đứng DC inverter Panasonic F-409. Giá niêm yết của mỗi chiếc là 2.450.000 VNĐ. \n\nNếu chị đặt 25 chiếc, tổng giá sẽ là 61.250.000 VNĐ. Đơn hàng này sẽ được xuất hóa đơn đỏ và bảo hành theo lô, đồng thời được miễn phí vận chuyển.\n\nChị có muốn em hỗ trợ tạo đơn hàng này không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "cho chị nối máy sang chuyên viên bhai b báo giá dự án và ký hợp đồng cung cấp nhé",
+      "entities": {},
+      "text_written": "Cho chị nối máy sang chuyên viên B2B báo giá dự án và ký hợp đồng cung cấp nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ em đã chuyển máy cho chuyên viên bhai b để hỗ trợ chị báo giá dự án và ký hợp đồng cung cấp quạt pa na so nic f bốn trăm lẻ chín chuyên viên sẽ liên hệ với chị ngay trong thời gian sớm nhất cảm ơn chị đã liên hệ với shop chúc chị một ngày tốt lành ạ",
+      "entities": {},
+      "text_written": "Dạ, em đã chuyển máy cho chuyên viên B2B để hỗ trợ chị báo giá dự án và ký hợp đồng cung cấp quạt Panasonic F-409. Chuyên viên sẽ liên hệ với chị ngay trong thời gian sớm nhất. \n\nCảm ơn chị đã liên hệ với shop, chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "scenario": {}
+}

@@ -33,7 +33,11 @@ sys.path.insert(0, CODE_DIR)
 
 GT_PATH = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "ground_truth.json")
 AUDIO_DIR = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "clean")
-TEAM_GT = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "ground_truth_team.json")
+_ASR = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr")
+TEAM_GT = ",".join(p for p in (os.path.join(_ASR, "ground_truth_team.json"),                      # T01–T45
+                               os.path.join(_ASR, "khong_nhieu", "all_117_transcripts.json"),     # SAMPLE-H/HOS/R
+                               os.path.join(_ASR, "khong_nhieu", "all_30_ood_transcripts.json"))  # SAMPLE-OOD
+              if os.path.isfile(p))
 MONEY_KEYS = {"price_vnd", "budget_vnd", "competitor_price_vnd", "min_free_ship_vnd", "bulky_fee_vnd", "exchange_fee_vnd", "promo_vnd"}
 SCOPE = "trên audio TTS sạch, giọng Bắc, n = 4 file"
 DEV_SET = {"D01", "D02", "D03", "D04"}     # tập phát triển: luật ITN/entity/bảng SKU được viết SAU KHI xem các hội thoại này (config/asr_rules.lock.json)
@@ -303,7 +307,7 @@ def main(argv=None) -> int:
     ap.add_argument("--whisper-device", choices=["cpu", "auto"], default="cpu", help="cpu = so công bằng với gipformer (CPU)")
     ap.add_argument("--noise", default="", help="danh sách công thức nhiễu cách nhau bằng dấu phẩy, vd white@10,phone,phone+babble@10")
     ap.add_argument("--add-noise-snr", type=float, default=None, help="(cũ) thêm nhiễu trắng ở SNR này = --noise white@<snr>")
-    ap.add_argument("--gt", default=TEAM_GT if os.path.isfile(TEAM_GT) else "",
+    ap.add_argument("--gt", default=TEAM_GT,
                     help="file ground truth thêm, cách nhau bằng dấu phẩy (mặc định: ground_truth_team.json của nhóm nếu có)")
     ap.add_argument("--manifest", default=None, help="manifest file nhóm tự thu: [{file, gt_id, region, noisy}] cạnh file audio")
     ap.add_argument("--out", default=os.path.join(CODE_DIR, "runs", "asr_compare"))

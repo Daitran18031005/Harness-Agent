@@ -1,0 +1,100 @@
+{
+  "id": "T01_street_noisy",
+  "original_id": "T01",
+  "category": "dialogs",
+  "noise_type": "street",
+  "noisy_audio_file": "T01_A-MaiAnh-BacNu_C-HaiDang-BacNam_street_noisy.wav",
+  "original_audio_file": "T01_A-MaiAnh-BacNu_C-HaiDang-BacNam.wav",
+  "target_snr_cust_db": 13.0,
+  "measured_snr_cust_db": 14.32,
+  "measured_snr_agent_db": 26.31,
+  "customer_region": "bac",
+  "customer_voice": "Hải Đăng",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 92.002,
+  "n_turns": 9,
+  "n_words": 338,
+  "segment_mapping": "segments/T01_A-MaiAnh-BacNu_C-HaiDang-BacNam_street_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "em ơi anh muốn mua hai máy lọc không khí e pia pro để biếu ông bà nội ngoại",
+      "entities": {},
+      "text_written": "Em ơi anh muốn mua 2 máy lọc không khí AirPure Pro để biếu ông bà nội ngoại."
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ anh toàn em đã kiểm tra và báo giá cho hai máy lọc không khí e pia pro như sau máy lọc không khí e pia pro giá máy thứ nhất bảy triệu sáu trăm chín mươi nghìn sau khuyến mãi giảm ba trăm nghìn giá máy thứ hai ba triệu chín trăm chín mươi lăm nghìn giảm năm mươi phần trăm theo chương trình khuyến mãi tổng giá cho hai máy là mười một triệu sáu trăm tám mươi lăm nghìn đặc biệt đơn hàng này sẽ được miễn phí vận chuyển ạ anh có muốn đặt hàng ngay không ạ",
+      "entities": {
+        "price_vnd": [
+          7690000,
+          3995000
+        ],
+        "total_vnd": 11685000
+      },
+      "text_written": "Dạ, anh Toàn, em đã kiểm tra và báo giá cho 2 máy lọc không khí AirPure Pro như sau: Máy lọc không khí AirPure Pro:; Giá máy thứ nhất: 7.690.000 VNĐ (sau khuyến mãi giảm 300.000 VNĐ); Giá máy thứ hai: 3.995.000 VNĐ (giảm 50% theo chương trình khuyến mãi). Tổng giá cho 2 máy là 11.685.000 VNĐ. Đặc biệt, đơn hàng này sẽ được miễn phí vận chuyển ạ. Anh có muốn đặt hàng ngay không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "tổng tiền hết bao nhiêu vậy em",
+      "entities": {},
+      "text_written": "Tổng tiền hết bao nhiêu vậy em?"
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ tổng tiền cho hai máy lọc không khí e pia pro là mười một triệu sáu trăm tám mươi lăm nghìn ạ trong đó máy thứ nhất có giá bảy triệu sáu trăm chín mươi nghìn sau khuyến mãi giảm ba trăm nghìn và máy thứ hai có giá ba triệu chín trăm chín mươi lăm nghìn giảm năm mươi phần trăm theo chương trình khuyến mãi đặc biệt đơn hàng này sẽ được miễn phí vận chuyển ạ anh có muốn đặt hàng ngay không ạ",
+      "entities": {
+        "total_vnd": 11685000,
+        "price_vnd": [
+          7690000,
+          3995000
+        ]
+      },
+      "text_written": "Dạ, tổng tiền cho 2 máy lọc không khí AirPure Pro là 11.685.000 VNĐ ạ. Trong đó, máy thứ nhất có giá 7.690.000 VNĐ (sau khuyến mãi giảm 300.000 VNĐ) và máy thứ hai có giá 3.995.000 VNĐ (giảm 50% theo chương trình khuyến mãi). Đặc biệt, đơn hàng này sẽ được miễn phí vận chuyển ạ. Anh có muốn đặt hàng ngay không ạ?"
+    },
+    {
+      "idx": 6,
+      "speaker": "C",
+      "text": "anh muốn thanh toán khi nhận hàng cê ô đê nhé giao về số hai mươi hoàng hoa thám ba đình hà nội",
+      "entities": {
+        "payment": "COD"
+      },
+      "text_written": "Anh muốn thanh toán khi nhận hàng (COD) nhé, giao về số 20 Hoàng Hoa Thám, Ba Đình, Hà Nội."
+    },
+    {
+      "idx": 7,
+      "speaker": "A",
+      "text": "dạ em xin xác nhận lại giao cho toàn số điện thoại không chín một một hai sáu năm tám bốn bốn đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ",
+      "entities": {},
+      "text_written": "Dạ, em xin xác nhận lại: giao cho Toàn, số điện thoại 0911265844, đúng không ạ? Nếu đúng, em sẽ tiến hành tạo đơn hàng ngay ạ."
+    },
+    {
+      "idx": 8,
+      "speaker": "C",
+      "text": "ủa tại sao đơn này không được thanh toán cê ô đê vậy em",
+      "entities": {
+        "payment": "COD"
+      },
+      "text_written": "Ủa tại sao đơn này không được thanh toán COD vậy em?"
+    },
+    {
+      "idx": 9,
+      "speaker": "A",
+      "text": "dạ em xin xác nhận lại số điện thoại không chín một một hai sáu năm tám bốn bốn đúng không ạ nếu đúng em sẽ tiến hành tạo đơn hàng ngay ạ",
+      "entities": {},
+      "text_written": "Dạ, em xin xác nhận lại: số điện thoại 0911265844, đúng không ạ? Nếu đúng, em sẽ tiến hành tạo đơn hàng ngay ạ."
+    }
+  ],
+  "scenario": {}
+}

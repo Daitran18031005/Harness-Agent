@@ -1,0 +1,58 @@
+{
+  "id": "T15_street_noisy",
+  "original_id": "T15",
+  "category": "dialogs",
+  "noise_type": "street",
+  "noisy_audio_file": "T15_A-MaiAnh-BacNu_C-MinhTriet-NamNam_street_noisy.wav",
+  "original_audio_file": "T15_A-MaiAnh-BacNu_C-MinhTriet-NamNam.wav",
+  "target_snr_cust_db": 13.0,
+  "measured_snr_cust_db": 13.3,
+  "measured_snr_agent_db": 24.88,
+  "customer_region": "nam",
+  "customer_voice": "Minh Triết",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 48.953,
+  "n_turns": 5,
+  "n_words": 179,
+  "segment_mapping": "segments/T15_A-MaiAnh-BacNu_C-MinhTriet-NamNam_street_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "alo anh đăng bữa trước hỏi e pia x bốn triệu không trăm mười hai nghìn chục nè nay lấy luôn",
+      "entities": {},
+      "text_written": "Alo, anh Đăng bữa trước hỏi AirPure X 4.012.000 chục nè, nay lấy luôn."
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ em xin xác nhận lại số điện thoại không chín không không không bốn không không không hai đúng không ạ mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ",
+      "entities": {},
+      "text_written": "Dạ em xin xác nhận lại: số điện thoại 0900040002, đúng không ạ? mình cho em xin địa chỉ nhận hàng và tên người nhận hàng ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "ủa tăng lại bốn triệu không trăm mười bảy nghìn rồi hả cứng nhắc vậy tui hông mua nữa",
+      "entities": {},
+      "text_written": "Ủa tăng lại 4.017.000 rồi hả? Cứng nhắc vậy tui hông mua nữa."
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ em xin lỗi anh chị về sự bất tiện này giá hiện tại của máy lọc không khí e pia x là bốn triệu tám trăm chín mươi nghìn và bên em đang có chương trình tặng quà kèm theo miễn phí vận chuyển bảo hành hai mươi bốn tháng nếu anh chị có nhu cầu em có thể hỗ trợ thêm hoặc chuyển máy cho nhân viên có thẩm quyền để tư vấn về giá cả ạ anh chị có muốn em chuyển máy không ạ",
+      "entities": {
+        "warranty_months": 24
+      },
+      "text_written": "Dạ, em xin lỗi anh/chị về sự bất tiện này. Giá hiện tại của Máy lọc không khí AirPure X là 4.890.000đ, và bên em đang có chương trình tặng quà kèm theo, miễn phí vận chuyển, bảo hành 24 tháng. Nếu anh/chị có nhu cầu, em có thể hỗ trợ thêm hoặc chuyển máy cho nhân viên có thẩm quyền để tư vấn về giá cả ạ. Anh/chị có muốn em chuyển máy không ạ?"
+    }
+  ],
+  "scenario": {}
+}

@@ -1,0 +1,59 @@
+{
+  "id": "T36_weak_signal_noisy",
+  "original_id": "T36",
+  "category": "dialogs",
+  "noise_type": "weak_signal",
+  "noisy_audio_file": "T36_A-MaiAnh-BacNu_C-QuangSon-TrungNam_weak_signal_noisy.wav",
+  "original_audio_file": "T36_A-MaiAnh-BacNu_C-QuangSon-TrungNam.wav",
+  "target_snr_cust_db": 12.5,
+  "measured_snr_cust_db": 10.93,
+  "measured_snr_agent_db": 25.18,
+  "customer_region": "trung",
+  "customer_voice": "Quang Sơn",
+  "agent_voice": "Mai Anh",
+  "duration_sec": 61.863,
+  "n_turns": 5,
+  "n_words": 224,
+  "segment_mapping": "segments/T36_A-MaiAnh-BacNu_C-QuangSon-TrungNam_weak_signal_noisy.segments.json",
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "A",
+      "text": "dạ shop bê tê xê xin nghe em có thể giúp gì cho mình ạ",
+      "entities": {},
+      "text_written": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "C",
+      "text": "bên văn phòng công ty anh minh ở huế muốn đặt số lượng sỉ mười tám chiếc máy lọc nước ro căng gu ru mười lõi",
+      "entities": {},
+      "text_written": "Bên văn phòng công ty anh Minh ở Huế muốn đặt số lượng sỉ 18 chiếc Máy lọc nước RO Kangaroo 10 lõi."
+    },
+    {
+      "idx": 3,
+      "speaker": "A",
+      "text": "dạ em đã kiểm tra và báo giá cho anh minh như sau sản phẩm máy lọc nước ro căng gu ru mười lõi số lượng mười tám chiếc giá mỗi chiếc sáu triệu tám trăm chín mươi nghìn tổng giá một trăm hai mươi bốn triệu không trăm hai mươi nghìn đã bao gồm phí vận chuyển miễn phí nếu anh minh đồng ý đặt hàng em sẽ tiến hành tạo đơn cho anh ngay ạ anh có thể cho em biết thông tin người nhận và hình thức thanh toán được không ạ",
+      "entities": {
+        "price_vnd": 6890000,
+        "total_vnd": 124020000
+      },
+      "text_written": "Dạ, em đã kiểm tra và báo giá cho anh Minh như sau: Sản phẩm: Máy lọc nước RO Kangaroo 10 lõi; Số lượng: 18 chiếc; Giá mỗi chiếc: 6.890.000 VNĐ; Tổng giá: 124.020.000 VNĐ (đã bao gồm phí vận chuyển miễn phí). Nếu anh Minh đồng ý đặt hàng, em sẽ tiến hành tạo đơn cho anh ngay ạ. Anh có thể cho em biết thông tin người nhận và hình thức thanh toán được không ạ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "C",
+      "text": "chuyển thẳng cuộc gọi của minh qua nhân viên phụ trách đơn sỉ doanh nghiệp huế để gửi báo giá máy lọc nước ro căng gu ru mười lõi kèm mẫu hợp đồng nhé",
+      "entities": {},
+      "text_written": "Chuyển thẳng cuộc gọi của Minh qua nhân viên phụ trách đơn sỉ doanh nghiệp Huế để gửi báo giá Máy lọc nước RO Kangaroo 10 lõi kèm mẫu hợp đồng nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "A",
+      "text": "dạ em đã chuyển cuộc gọi của anh minh đến nhân viên phụ trách đơn sỉ doanh nghiệp huế để gửi báo giá và mẫu hợp đồng cho anh nhân viên sẽ liên hệ với anh sớm nhất có thể nếu anh cần thêm thông tin gì xin vui lòng cho em biết ạ",
+      "entities": {},
+      "text_written": "Dạ, em đã chuyển cuộc gọi của anh Minh đến nhân viên phụ trách đơn sỉ doanh nghiệp Huế để gửi báo giá và mẫu hợp đồng cho anh. Nhân viên sẽ liên hệ với anh sớm nhất có thể. Nếu anh cần thêm thông tin gì, xin vui lòng cho em biết ạ!"
+    }
+  ],
+  "scenario": {}
+}
