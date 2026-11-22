@@ -10,7 +10,10 @@ Công thức mô tả bằng chuỗi, ví dụ `phone+codec+babble@10`:
   - kênh điện thoại:
       phone    băng thông 300–3400 Hz, hạ xuống 8 kHz rồi nâng lại 16 kHz
       codec    nén G.711 µ-law 8-bit (lượng tử hóa phi tuyến) ở 8 kHz — đi kèm `phone`
-Thứ tự áp dụng: trộn tiếng ồn (ở phía người gọi) → kênh điện thoại (băng thông + codec) — giống đường đi thật của cuộc gọi.
+Thứ tự áp dụng: trộn tiếng ồn (ở phía người gọi) → kênh điện thoại (băng thông + codec); thứ tự này hợp lý nhưng ĐÂY KHÔNG PHẢI
+mô hình kênh đã được kiểm chứng: lọc là lọc vuông góc (không theo mặt nạ G.712), µ-law chuẩn hóa theo đỉnh từng file (G.711 dùng
+thang cố định → mô phỏng này lạc quan hơn thực tế), và KHÔNG có AMR-NB, mất gói, AGC, khử vọng, đáp tuyến micro. Xem
+`docs/ASR_WER_2026-11-22.md` mục "Thí nghiệm kênh điện thoại" để biết giới hạn.
 Hai đầu được đệm `pad_s` giây CHỈ CÓ tiếng ồn để thử VAD.
 """
 import re

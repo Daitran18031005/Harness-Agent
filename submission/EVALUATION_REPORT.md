@@ -259,9 +259,22 @@ Bản nhiễu (45 file, street/dual/weak_signal, SNR đo thật 5,6–26,3 dB) s
 
 Ba điều đáng nêu: (1) gipformer sai ít hơn whisper 4 lần trên tiếng Việt hội thoại và nhanh hơn 6 lần, nên được chọn làm ASR local của M1; (2) **Entity Accuracy không đi theo WER** — whisper base WER 41,8 % nhưng bắt được **0/37 số điện thoại**, tức sai một chữ số là đơn hàng hỏng, trong khi gipformer giữ entity số tiền 97,4 % và **100 % trên bản nhiễu**; đúng luận điểm Phụ lục A.5; (3) điểm yếu thật: **entity SĐT giọng Trung chỉ 16,7 % (1/6)** — đã ghi vào danh sách cải tiến (ITN/từ điển số cho giọng Trung).
 
+**Phụ lục — kênh điện thoại (mô phỏng), `runs/asr_phone_2026-11-23`:** đo riêng 784 file = 196 hội thoại × 4 điều kiện, một backend `gipformer:auto`. Băng thông 300–3400 Hz, nén G.711 µ-law và tiếng ồn đường phố đều do `src/channels/audio_sim.py` mô phỏng, **không phải ghi âm tổng đài thật**, nên đây là phụ lục chứ không thay số chính thức ở bảng trên. Số dưới là tập chưa thấy (n = 192, bỏ D01–D04 vốn dùng để viết luật ITN).
+
+| điều kiện | WER thô | CER thô | entity số tiền (n=340) | entity SĐT (n=27) |
+|---|---:|---:|---:|---:|
+| sạch (mốc) | 9,0 % | 4,0 % | 97,1 % | 77,8 % |
+| `phone` (300–3400 Hz, 8 kHz) | 9,6 % | 4,5 % | 97,1 % | 77,8 % |
+| `phone+codec` (G.711 µ-law) | 9,7 % | 4,6 % | 97,1 % | 77,8 % |
+| `phone+street@10` | 11,1 % | 5,6 % | 97,1 % | 77,8 % |
+
+Kênh điện thoại chỉ làm WER tăng **0,6 điểm**, nén thêm 0,1 điểm; tiếng ồn đường phố mới đáng kể (+2,1 điểm). **Entity số tiền và SĐT không đổi qua cả bốn điều kiện** — thứ quyết định đơn hàng không bị kênh điện thoại làm hỏng. Con số "sạch" 9,0 % ở đây thấp hơn 9,6 % của bảng chính vì **khác tập file** (bảng chính gộp cả 45 bản nhiễu và D01–D04), không phải mâu thuẫn. File nghe thử: `asr/phone/` (196 file) và `asr/phone_demo/`, sinh bằng `scripts/render_phone_audio.py`.
+
+**Không được đọc bảng này thành "hệ thống bền với điện thoại".** Đo công suất phổ 12 hội thoại sạch cho thấy giọng VieNeu-TTS **vốn đã gần như băng hẹp**: trung bình chỉ **1,1 % công suất nằm trên 3400 Hz** (46,0 % dưới 300 Hz, 52,9 % trong dải thoại), nên bộ lọc băng điện thoại gần như **không có gì để cắt** — mức +0,6 điểm phản ánh đặc tính của giọng TTS, không phải khả năng chịu kênh truyền. Phép mô phỏng cũng chỉ gồm lọc băng vuông góc + lượng tử µ-law (đo được 37,97 dB SNR lượng tử, khớp lý thuyết 8 bit nên gần như vô hại); **không có AMR-NB của mạng di động, mất gói, AGC, khử tiếng vọng hay đáp tuyến micro tai nghe**, và µ-law ở đây chuẩn hóa theo đỉnh từng file nên lạc quan hơn G.711 thật. Để so sánh: [TeleASR-Amharic (arXiv 2610.26448)](https://arxiv.org/pdf/2610.26448) đo WER đi từ 40,6 % (studio) lên **79,4 %** khi có băng hẹp 2G **kèm mất gói**. Giới hạn chi tiết: `docs/ASR_WER_2026-11-22.md`.
+
 Nhãn entity của 147 hội thoại `SAMPLE-*` được bù bằng `scripts/fill_entities.py` từ `facts_established`/`ground_truth_facts` của chính kịch bản, theo luật **chỉ gắn khi dạng đọc thành lời của con số có thật trong lời thoại lượt đó** (có test: `tests/test_fill_entities.py`); nhãn có sẵn không bị ghi đè. Vì vậy cỡ mẫu entity tăng 159 → 366 và **không so trực tiếp được với số entity của các lần đo trước**; WER thì không đổi — trên đúng 62 file của lần đo trước, WER vẫn 8,75 % ↔ 8,75 %.
 
-Giới hạn: audio là TTS (VieNeu-TTS-v3-Turbo), nhiễu mô phỏng, chưa có băng thông điện thoại 300–3400 Hz; luật ITN/entity viết sau khi xem D01–D04 nên số entity trên 4 file đó là trong-tập.
+Giới hạn: audio là TTS (VieNeu-TTS-v3-Turbo), nhiễu và kênh điện thoại đều là mô phỏng (xem phụ lục trên), chưa có ghi âm tổng đài thật; luật ITN/entity viết sau khi xem D01–D04 nên số entity trên 4 file đó là trong-tập.
 
 ## 11. Lần đo mở rộng 452 kịch bản (`m1_final13`, 1 lượt, 20/11)
 
