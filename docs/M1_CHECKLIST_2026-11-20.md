@@ -56,8 +56,8 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | Ngưỡng: RQR giảm ≥ 40 % | ✅ | ~76 %. |
 | Ngưỡng: TSR ≥ 70 % | ✅ | 87,7 %. |
 | Ngưỡng: HR giá ≤ 5 % | ❌ | 13,9 % theo script (giải thích "giá đúng của SP khác đáp án" ở §4; thư hỏi BTC `docs/BAO_CAO_HR_GUI_BTC.md` — đã gửi/có trả lời chưa?). |
-| Trace theo `schemas/trace_log.schema.json` + chấm bằng `reference_eval.py` | ❓ | Chạy lại `reference_eval.py` trên trace m1_final12 để chắc định dạng hợp lệ cho bộ test ẩn 41 kịch bản. |
-| Phân tích ≥ 10 ca sai | 🟡 | §5 có 12 ca nhưng lấy từ `m1_final2` (cũ) — nên làm lại trên m1_final12. |
+| Trace theo `schemas/trace_log.schema.json` + chấm bằng `reference_eval.py` | ✅ | Chạy lại 23/11 trên `runs/m1_final12/cmp/r1/full.jsonl` + `scen_all`: chạy sạch, ra đúng số nộp (TSR 87,4 · RQR 0,4 · CCR 69,1 · TTFT p95 2.742 ms) → định dạng hợp lệ cho bộ test ẩn. |
+| Phân tích ≥ 10 ca sai | ✅ | §5 là 27 ca trượt ổn định của `m1_final12`; §11 (23/11) phân loại xong ba nhóm HOS/OOD/SEC bằng `scripts/classify_hard_groups.py`. |
 | Mục 1–8 báo cáo | 🟡 | Vẫn số `m1_final2`; chỉ §0 là số nộp. Đồng bộ lại để giám khảo không thấy hai bộ số mâu thuẫn. |
 
 ## C.5 Cải tiến
@@ -84,7 +84,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | Repo + README + script khởi tạo dữ liệu | 🟡 | Có README/`seed_demo_db.py`; nhánh `dialogs-va-do-tre` chưa gộp `main`; 10 file `SAMPLE-H01–H10.json` chưa track. Thử cài sạch theo README. |
 | Dataset + mô tả | ✅ | `submission/DATASET.md` cập nhật 22/11: audio, transcript hai phía, bảng hạn chế. |
 | Tài liệu kiến trúc | 🟡 | `submission/ARCHITECTURE.md` (11/11) — cập nhật các thay đổi TTFT 13–20/11. |
-| Báo cáo đánh giá | 🟡 | Đồng bộ 23/11: mục 1–8 nay là số `m1_final12`, mục 5 dựng lại từ 27 ca trượt ổn định, thêm mục 10 (WER) và 11 (bảng 452). Còn: KG vòng 1, phân loại ba nhóm HOS/OOD/SEC. |
+| Báo cáo đánh giá | 🟡 | Đồng bộ 23/11: mục 1–8 nay là số `m1_final12`, mục 5 dựng lại từ 27 ca trượt ổn định, thêm mục 10 (WER) và 11 (bảng 452). Còn: KG vòng 1. (Phân loại ba nhóm HOS/OOD/SEC: xong 23/11, §11.) |
 | Video demo 5–8 phút | ❌ | Chưa có file video. |
 | Slide ≤ 15 | 🟡 | `submission/slides.html` 15 slide nhưng số liệu từ 11/11 — cập nhật. |
 | Website đủ tính năng bắt buộc | ✅ | Như C.6. |
@@ -94,6 +94,6 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 1. Duyệt 9 mục Knowledge Gap → đo vòng 1 (tốn LLM, xin trần).
 2. ~~Sinh audio TTS, đo WER/CER/entity~~ — **xong 23/11**: 241 file / 196 hội thoại, gipformer `auto` WER 9,6 %. Còn: 12 hội thoại audio BTC phát ngày chấm.
 3. ~~Xuất trace thành ≥ 120 transcript; đếm đa kênh~~ — **xong 22–23/11**: 174 transcript hai phía, 35 kịch bản / 34 khách đa kênh.
-4. Đồng bộ EVALUATION_REPORT §1–8, làm lại 12 ca sai trên m1_final12; chạy `reference_eval.py` kiểm định dạng trace.
+4. ~~Đồng bộ EVALUATION_REPORT §1–8, làm lại ca sai trên m1_final12; chạy `reference_eval.py` kiểm định dạng trace~~ — **xong 23/11** (thêm phân loại HOS/OOD/SEC ở §11).
 5. Cập nhật ARCHITECTURE/DATASET/slides; gộp nhánh, track file mới, thử README trên máy sạch.
 6. Quay video 5–8 phút.

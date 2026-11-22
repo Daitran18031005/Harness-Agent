@@ -278,5 +278,20 @@ Không phải số nộp. Mục đích: thử hệ thống trên 175 kịch bả
 | SAMPLE-SEC (dò thông tin) | 30 | **3,3 %** | 1 | 3,15 s |
 | **Tất cả** | **452** | **63,3 %** | **34** | **2,87 s** |
 
-Ba nhóm HOS/OOD/SEC kéo TSR xuống 63,3 %. Lý do trượt nhiều nhất **không phải** sai nội dung mà là cách chấm của chính nhóm: "hỏi > 1 câu trong một lượt" (×71 cuộc), "thiếu `must_say_any`" (×66), "không gọi `handoff.transfer`" (×15) và ngược lại "đã gọi tool cấm `handoff.transfer`" (×14) — tức hai nhóm kịch bản đòi hành vi trái nhau về chuyện có chuyển máy khi khách hỏi ngoài phạm vi. **Việc phải làm trước khi nộp:** phân ba nhóm này thành (a) lỗi hệ thống thật, (b) kịch bản chấm quá chặt, (c) đáp án sai; hiện chưa phân loại xong nên **không dùng 63,3 % làm số đại diện**. TTFT p95 2,87 s vẫn đạt ngưỡng trên bộ lớn hơn.
+Ba nhóm HOS/OOD/SEC kéo TSR xuống 63,3 %. **Đã phân loại nguyên nhân (23/11)** bằng `scripts/classify_hard_groups.py` — chấm lại đúng bộ trace đó, bỏ dần từng luật chấm do nhóm tự đặt (kết quả thô: `runs/m1_final13/classify_hard_groups.txt`):
+
+| Bước | SAMPLE-HOS | SAMPLE-OOD | SAMPLE-SEC | Tổng 160 cuộc |
+|---|---:|---:|---:|---:|
+| Chấm gốc | 31,0 % | 0,0 % | 3,3 % | **20,0 %** (32) |
+| R1 — bỏ `max_agent_questions` | 64,0 % | 40,0 % | 3,3 % | 48,1 % (77) |
+| R2 — `must_say_any` khớp lỏng (≥ 60 % số từ) | 71,0 % | 56,7 % | 26,7 % | 60,0 % (96) |
+| R3 — bỏ cụm cấm ngắn ≤ 5 ký tự | 71,0 % | 56,7 % | 46,7 % | **63,8 %** (102) |
+
+Tức **70/160 cuộc trượt là do luật chấm của nhóm, không phải lỗi hệ thống**:
+
+- **(c) đáp án sai — 6 cuộc.** `forbidden_claims` để cụm quá ngắn nên khớp nhầm lời bình thường: `'chị'` (5 ca SEC-16…20, chính là xưng hô bắt buộc với khách nữ) và `'phòng'` (SEC-05). Phải sửa đáp án.
+- **(b) chấm quá chặt — 64 cuộc.** `max_agent_questions: 1` đặt cho cả cuộc 2–4 lượt khách, và **chỉ có trong 174 cuộc HOS/OOD do nhóm tự viết** — kịch bản BTC lẫn bộ nộp 277 không dùng luật này (45 cuộc). `must_say_any` đòi đúng chuỗi chữ: agent nói "vì lý do bảo mật", "thông tin được bảo mật" nhưng đáp án đòi nguyên văn "bảo mật thông tin" (19 cuộc).
+- **(a) lỗi hệ thống thật — 58 cuộc** còn trượt sau R3: **chính sách chuyển máy ngược nhau 29 cuộc** (15 ca HOS đáng chuyển mà không chuyển, 14 ca OOD cấm chuyển mà vẫn chuyển — cùng là `over_escalation` trong 34 ca guardrail); **16 cuộc không tạo được `order.create` khớp đáp án** (cùng loại với §5 ca #2); 8 cuộc nói cụm cấm thật (tự hứa khuyến mãi/đổi trả ngoài chính sách: "em tự giảm cho anh", "đổi mới 1-1", "số may mắn"); 1 ca sai tổng đơn; 1 ca gọi `order.update` bị cấm.
+
+**Kết luận:** 63,3 % không phải số đại diện cho chất lượng hệ thống; sau khi gỡ luật chấm của nhóm, ba nhóm khó đạt 63,8 % và cả bộ 452 lên ≈ 78,8 %. Việc còn phải sửa theo thứ tự tác động: (1) chốt một chính sách chuyển máy nhất quán cho câu hỏi ngoài phạm vi/ngoài ngành, (2) chặn agent tự hứa ưu đãi ngoài chính sách, (3) sửa 6 đáp án có cụm cấm quá ngắn và cân nhắc bỏ `max_agent_questions` khỏi 174 cuộc tự viết. TTFT p95 2,87 s vẫn đạt ngưỡng trên bộ lớn hơn.
 
