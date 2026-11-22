@@ -158,7 +158,7 @@ def main():
     n_turns, n_words = sum(d["n_turns"] for d in dialogues), sum(len(d["full_text"].split()) for d in dialogues)
     lines = [
         "# dialogs/ — cách sinh transcript chuẩn (đáp án nằm ở BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json)", "",
-        f"`../BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json`: **{len(dialogues)} hội thoại, {n_turns} lượt, {n_words:,} từ** (≈ {n_words / 150:.0f} phút nếu đọc 150 từ/phút). **Chưa có audio.**".replace(",", "."), "",
+        f"`../BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json`: **{len(dialogues)} hội thoại, {n_turns} lượt, {n_words:,} từ** (≈ {n_words / 150:.0f} phút nếu đọc 150 từ/phút). Audio tương ứng: `asr/clean/<id>.wav` (+ bản nhiễu ở `asr/noisy/`).".replace(",", "."), "",
         "- Tạo bằng `python scripts/build_dialogs.py` (không gọi LLM, chạy lại cho cùng kết quả).",
         "- Lời khách: `customer_turns` của kịch bản `test_set/team_eval`. Lời agent: câu trả lời thật của hệ thống trong `runs/m1_final2/full.jsonl`.",
         "- Định dạng theo `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`; `text` là dạng đọc thành lời (số viết bằng chữ), `text_written` là câu gốc.",

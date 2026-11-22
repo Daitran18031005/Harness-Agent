@@ -17,7 +17,7 @@ from src.channels.audio_vad import EnergyVAD, SAMPLE_RATE, frame_energy_db, make
 from src.privacy.pii_vault import PiiVault
 
 CODE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-D01 = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "audio", "D01.mp3")
+D01 = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "clean", "D01.wav")
 
 
 def _model_ok() -> bool:
@@ -287,7 +287,7 @@ class GipformerRealModelTest(unittest.TestCase):
             self.assertEqual(res.text, "", f"sigma={sigma}")
             self.assertEqual(res.words, [])
 
-    @unittest.skipUnless(os.path.isfile(D01), "thiếu D01.mp3")
+    @unittest.skipUnless(os.path.isfile(D01), "thiếu asr/clean/D01.wav")
     def test_known_dialogue_is_lowercase_with_word_times(self):
         res = self.asr.transcribe_detail(D01)
         self.assertEqual(res.text, res.text.lower())
@@ -299,7 +299,7 @@ class GipformerRealModelTest(unittest.TestCase):
         self.assertLess(res.rtf, 0.5)
         self.assertIn(5200000, money_values(res.text))           # ITN từ chữ → số tiền
 
-    @unittest.skipUnless(os.path.isfile(D01), "thiếu D01.mp3")
+    @unittest.skipUnless(os.path.isfile(D01), "thiếu asr/clean/D01.wav")
     def test_turn_plumbing_with_real_word_timestamps(self):
         """Kiểm ĐƯỜNG ỐNG gán lượt (không phải tách người nói): D01 là một giọng đọc liền cả hội thoại, nên mốc lượt được
         dựng tạm từ số từ của ground truth × mốc từ do model trả. Chỉ dùng trong test; công cụ xuất KHÔNG làm vậy."""
@@ -321,7 +321,7 @@ class GipformerRealModelTest(unittest.TestCase):
         joined = " ".join(t["text"] for t in entry["turns"])
         self.assertGreater(len(joined.split()), 0.9 * len(res.text.split()))   # gần như không mất từ
 
-    @unittest.skipUnless(os.path.isfile(D01), "thiếu D01.mp3")
+    @unittest.skipUnless(os.path.isfile(D01), "thiếu asr/clean/D01.wav")
     def test_noise_padding_does_not_add_words(self):
         from src.channels.audio_vad import load_audio_16k
         speech = load_audio_16k(D01)
