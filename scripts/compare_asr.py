@@ -32,7 +32,8 @@ CODE_DIR = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, CODE_DIR)
 
 GT_PATH = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "ground_truth.json")
-AUDIO_DIR = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "audio")
+AUDIO_DIR = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "clean")
+TEAM_GT = os.path.join(CODE_DIR, "BTC-Data-Vong1-TEAMS", "asr", "ground_truth_team.json")
 MONEY_KEYS = {"price_vnd", "budget_vnd", "competitor_price_vnd", "min_free_ship_vnd", "bulky_fee_vnd", "exchange_fee_vnd", "promo_vnd"}
 SCOPE = "trên audio TTS sạch, giọng Bắc, n = 4 file"
 DEV_SET = {"D01", "D02", "D03", "D04"}     # tập phát triển: luật ITN/entity/bảng SKU được viết SAU KHI xem các hội thoại này (config/asr_rules.lock.json)
@@ -202,18 +203,23 @@ def groups_for(items: List[Dict[str, Any]]):
     for spec in dict.fromkeys(i["noise"] for i in items if i.get("noise")):
         g.append((f"TTS + {spec} (nhiễu tổng hợp) [tập phát triển]", lambda a, s=spec: a.get("noise") == s and a.get("split") == "dev"))
         g.append((f"TTS + {spec} — TẬP CHƯA THẤY (báo riêng)", lambda a, s=spec: a.get("noise") == s and a.get("split") == "unseen"))
-    g += [("nhóm tự thu · Nam", lambda a: a["source"] == "real" and a["region"] == "nam"),
-          ("nhóm tự thu · Trung", lambda a: a["source"] == "real" and a["region"] == "trung"),
-          ("nhóm tự thu · Bắc", lambda a: a["source"] == "real" and a["region"] == "bac"),
-          ("nhóm tự thu · có nhiễu thật", lambda a: a["source"] == "real" and a["noisy"]),
-          ("nhóm tự thu · không nhiễu", lambda a: a["source"] == "real" and not a["noisy"])]
+    g += [("audio nhóm sinh (TTS) · tất cả", lambda a: a["source"] == "team_tts"),
+          ("audio nhóm sinh (TTS) · Bắc", lambda a: a["source"] == "team_tts" and a["region"] == "bac"),
+          ("audio nhóm sinh (TTS) · Trung", lambda a: a["source"] == "team_tts" and a["region"] == "trung"),
+          ("audio nhóm sinh (TTS) · Nam", lambda a: a["source"] == "team_tts" and a["region"] == "nam"),
+          ("audio nhóm sinh (TTS) · có nhiễu mô phỏng", lambda a: a["source"] == "team_tts" and a["noisy"]),
+          ("audio nhóm sinh (TTS) · không nhiễu", lambda a: a["source"] == "team_tts" and not a["noisy"]),
+          ("ghi âm thật của nhóm", lambda a: a["source"] == "real")]
     return g
 
 
 def render(reports: Dict[str, Any], scored: Dict[str, Any], items: List[Dict[str, Any]]) -> str:
     names = list(reports)
-    out = [f"> Mọi số trong báo cáo này: **{SCOPE}** (nguồn tiếng nói D01–D04); nhiễu/kênh điện thoại là **mô phỏng**. "
-           "Cần đo lại khi có dataset ≥ 20 file (giọng Nam/Trung, nhiễu thật). **Kết quả VAD chỉ trên nhiễu giả lập — cần kiểm lại trên ghi âm điện thoại thật.**",
+    n_clean = sum(1 for i in items if not i["attrs"].get("noise") and not i["attrs"].get("noisy"))
+    regions = sorted({i["attrs"].get("region") for i in items} - {None, "?"})
+    out = [f"> Phạm vi: **{len(items)} file đo, {n_clean} hội thoại sạch, miền {', '.join(regions) or 'bac'}** — toàn bộ là audio sinh bằng TTS "
+           "(VieNeu-TTS-v3-Turbo cho audio của nhóm, D01–D04 theo ground truth BTC), **không có ghi âm điện thoại thật**; "
+           "nhiễu và băng thông điện thoại là **mô phỏng**. **Kết quả VAD chỉ đúng trên nhiễu mô phỏng.**",
            "", "> " + DEV_NOTE, "",
            "## Cấu hình đo", "", "| backend | VAD | thiết bị | số luồng | nạp model (s) | RAM trước nạp (MB) | RAM tăng sau nạp (MB) | RAM tăng sau khi chạy (MB) | RAM peak (MB) |",
            "|---|---|---|---|---|---|---|---|---|"]
@@ -237,7 +243,7 @@ def render(reports: Dict[str, Any], scored: Dict[str, Any], items: List[Dict[str
         out += ["", "Nhóm CHƯA có dữ liệu (không bịa số): " + "; ".join(missing)]
     out += ["", "## Từng file (WER thô)", "", "| file | điều kiện | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
     for i in list(next(iter(scored.values()))):
-        row = [i, next(iter(scored.values()))[i]["attrs"].get("noise") or ("sạch" if next(iter(scored.values()))[i]["attrs"]["source"] == "tts" else "thu thật")]
+        row = [i, next(iter(scored.values()))[i]["attrs"].get("noise") or ("sạch" if not next(iter(scored.values()))[i]["attrs"].get("noisy") else "có nhiễu")]
         for n in names:
             v = scored[n][i]
             row.append(f"LỖI: {v['error']}" if "error" in v else f"{100.0 * v['raw']['w_err'] / v['raw']['w_n']:.1f}% (n_từ={v['n_words']})")
@@ -268,16 +274,22 @@ def build_items(args, gts: Dict[str, Any]) -> List[Dict[str, Any]]:
                           "attrs": {"source": "tts", "region": "bac", "noisy": True, "noise": spec, "split": "dev" if gid in DEV_SET else "unseen"}})
     if args.manifest:
         base = os.path.dirname(os.path.abspath(args.manifest))
-        for m in json.load(open(args.manifest, encoding="utf-8")):
-            if m.get("gt_id") not in gts:
-                print(f"[bỏ qua] {m.get('file')}: gt_id không có trong ground_truth.json", file=sys.stderr)
+        rows = json.load(open(args.manifest, encoding="utf-8"))
+        rows = rows.get("files", rows) if isinstance(rows, dict) else rows      # manifest của asr/ (có vỏ) hoặc danh sách thuần
+        seen = {it["id"] for it in items}
+        for m in rows:
+            m = {**m, "gt_id": m.get("gt_id") or m.get("id")}
+            if m["gt_id"] not in gts:
+                print(f"[bỏ qua] {m.get('file')}: gt_id không có trong ground truth", file=sys.stderr)
+                continue
+            if os.path.splitext(os.path.basename(m["file"]))[0] in seen:        # đã lấy từ --audio-dir
                 continue
             path = os.path.join(base, m["file"])
             if not os.path.isfile(path):
                 print(f"[bỏ qua] thiếu file {path}", file=sys.stderr)
                 continue
-            items.append({"id": os.path.splitext(m["file"])[0], "gt_id": m["gt_id"], "path": path, "noise": None,
-                          "attrs": {"source": "real", "region": m.get("region", "?"), "noisy": bool(m.get("noisy", False)), "noise": None,
+            items.append({"id": os.path.splitext(os.path.basename(m["file"]))[0], "gt_id": m["gt_id"], "path": path, "noise": None,
+                          "attrs": {"source": m.get("source") or "team_tts", "region": m.get("region") or "?", "noisy": bool(m.get("noisy", False)), "noise": None,
                                 "split": "dev" if m["gt_id"] in DEV_SET else "unseen"}})
     return items
 
@@ -291,6 +303,8 @@ def main(argv=None) -> int:
     ap.add_argument("--whisper-device", choices=["cpu", "auto"], default="cpu", help="cpu = so công bằng với gipformer (CPU)")
     ap.add_argument("--noise", default="", help="danh sách công thức nhiễu cách nhau bằng dấu phẩy, vd white@10,phone,phone+babble@10")
     ap.add_argument("--add-noise-snr", type=float, default=None, help="(cũ) thêm nhiễu trắng ở SNR này = --noise white@<snr>")
+    ap.add_argument("--gt", default=TEAM_GT if os.path.isfile(TEAM_GT) else "",
+                    help="file ground truth thêm, cách nhau bằng dấu phẩy (mặc định: ground_truth_team.json của nhóm nếu có)")
     ap.add_argument("--manifest", default=None, help="manifest file nhóm tự thu: [{file, gt_id, region, noisy}] cạnh file audio")
     ap.add_argument("--out", default=os.path.join(CODE_DIR, "runs", "asr_compare"))
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
@@ -303,7 +317,9 @@ def main(argv=None) -> int:
         return run_worker(args)
 
     sys.stdout.reconfigure(encoding="utf-8")
-    gts = {d["id"]: d for d in json.load(open(GT_PATH, encoding="utf-8"))["dialogues"]}
+    gts = {}
+    for gp in [GT_PATH] + [q for q in args.gt.split(",") if q.strip()]:
+        gts.update({d["id"]: d for d in json.load(open(gp, encoding="utf-8"))["dialogues"]})
     items = build_items(args, gts)
     if not items:
         print("Không có file audio nào để đo (kiểm --audio-dir / --manifest).")

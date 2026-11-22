@@ -50,3 +50,8 @@ runs/m1_final/*
 
 # Trọng số model TTS (≈ 313 MB) — tải riêng, không đưa vào git (có file > 100 MB, GitHub từ chối)
 model_TTS/
+
+# Audio TTS của nhóm (~1,6 GB) — sinh lại bằng scripts/, không đưa vào git
+BTC-Data-Vong1-TEAMS/asr/clean/
+BTC-Data-Vong1-TEAMS/asr/noisy/
+BTC-Data-Vong1-TEAMS/asr/extra/

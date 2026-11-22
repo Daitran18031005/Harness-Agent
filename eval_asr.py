@@ -26,7 +26,7 @@ import argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GT_PATH = os.path.join(HERE, "BTC-Data-Vong1-TEAMS", "asr", "ground_truth.json")
-AUDIO_DIR = os.path.join(HERE, "BTC-Data-Vong1-TEAMS", "asr", "audio")
+AUDIO_DIR = os.path.join(HERE, "BTC-Data-Vong1-TEAMS", "asr", "clean")
 REPORT_PATH = os.path.join(HERE, "runs", "asr_report.json")
 
 
