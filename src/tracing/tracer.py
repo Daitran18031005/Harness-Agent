@@ -11,6 +11,19 @@ from typing import Dict, Any, List, Optional
 
 INPUT_MODES = ("clean", "asr_transcript", "chat_teencode")
 
+# Cờ env của hệ thống (launch.sh đặt) — ghi vào mỗi dòng trace để lần chạy TỰ nói nó chạy cấu hình nào.
+# Cờ KHÔNG có trong chuỗi này = dùng mặc định của commit (commit.txt trong thư mục runs ghi commit).
+FLAG_PREFIXES = ("LLM_", "POLICY_", "READER_", "PARALLEL_", "HANDOFF_", "RECEIVED_", "LOOKUP_",
+                 "EARLY_", "LATE_", "DRIVER_", "NUDGE_", "PREFETCH_", "SHORTLIST_", "RERANK_",
+                 "TOOL_FIRST_", "VECTOR_BACKEND", "PROMPT_CACHE_", "GATE_")
+_SECRET_PARTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
+
+
+def run_flags() -> str:
+    """Các cờ env đang đặt, dạng "A=1;B=on" (đã bỏ mọi tên trông như bí mật). Không cache: env có thể đổi giữa các lượt."""
+    return ";".join(f"{k}={os.environ[k].strip()}" for k in sorted(os.environ)
+                    if k.startswith(FLAG_PREFIXES) and not any(s in k.upper() for s in _SECRET_PARTS))
+
 
 class TurnTracer:
     def __init__(self, trace_file: str = "runs/ui_session.jsonl"):
@@ -49,6 +62,7 @@ class TurnTracer:
             "call_brief_latency_ms": None if call_brief_latency_ms is None else int(call_brief_latency_ms),
             "memory_writes": memory_writes or [],
             "customer_input_mode": customer_input_mode,
+            "run_flags": run_flags(),
         }
         if llm_cost:
             # Field tùy chọn (không có trong required[]) — an toàn với trace_log.schema.json

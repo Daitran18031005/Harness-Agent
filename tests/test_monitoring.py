@@ -122,5 +122,29 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
 
+class RunFlagsTest(unittest.TestCase):
+    """Mỗi dòng trace ghi cờ env của lần chạy — để kiểm lại cấu hình số nộp mà không phải đọc launch.sh."""
+
+    def test_only_system_flags_are_recorded_and_secrets_are_dropped(self):
+        from src.tracing.tracer import run_flags
+        env = {"POLICY_NO_ROUTER": "on", "VECTOR_BACKEND": "qwen_rerank", "LLM_SERVICE_TIER": " fast ",
+               "OPENAI_API_KEY": "sk-secret", "POLICY_ROUTER_TOKEN": "t", "PATH": "/x", "HOME": "/h"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(run_flags(), "LLM_SERVICE_TIER=fast;POLICY_NO_ROUTER=on;VECTOR_BACKEND=qwen_rerank")
+
+    def test_log_writes_run_flags_on_every_row(self):
+        from src.tracing.tracer import TurnTracer
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "t.jsonl")
+            with mock.patch.dict(os.environ, {"LOOKUP_BUNDLE": "on"}, clear=True):
+                TurnTracer(path).log(run_id="R", config="full", scenario_id="S", call="call_1", turn=1,
+                                     customer_text="a", agent_text="b", questions=[], claims=[], facts_used=[],
+                                     tool_calls=[], ttft_ms=1, total_ms=2)
+            with open(path, encoding="utf-8") as fh:
+                row = json.loads(fh.read().strip())
+            self.assertEqual(row["run_flags"], "LOOKUP_BUNDLE=on")
+            self.assertEqual(row["scenario_id"], "S")   # trường BTC bắt buộc vẫn còn (reference_eval đọc được)
+
+
 if __name__ == "__main__":
     unittest.main()
