@@ -55,3 +55,5 @@ model_TTS/
 BTC-Data-Vong1-TEAMS/asr/clean/
 BTC-Data-Vong1-TEAMS/asr/noisy/
 BTC-Data-Vong1-TEAMS/asr/extra/
+BTC-Data-Vong1-TEAMS/asr/phone/
+BTC-Data-Vong1-TEAMS/asr/phone_demo/
