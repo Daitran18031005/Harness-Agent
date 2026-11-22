@@ -1,0 +1,42 @@
+{
+  "version": "action-policy-v1-2026-11-23",
+  "_doc": "Chính sách HÀNH ĐỘNG của agent, theo kiểu AgentSpec (trigger → predicate → effect): LÀ DỮ LIỆU, không hard-code trong mã. Mỗi luật = {tool (trigger), when (điều kiện trên NHÃN + BẰNG CHỨNG do tầng chốt LLM gán, đã kiểm trích dẫn nguyên văn), effect}. LLM chỉ gán nhãn và trích dẫn; MÃ đọc bảng này để quyết định cho chạy tool hay không — LLM có khẳng định được phép cũng không vượt qua được bảng. Ngữ nghĩa: xét các luật THEO THỨ TỰ, luật khớp ĐẦU TIÊN thắng (như luật tường lửa); `when` khớp khi MỌI trường nêu trong đó có giá trị nằm trong danh sách (trường thiếu/None = không khớp); `when: {}` = luôn khớp. Không luật nào khớp → `default_effect`. effect: allow = cho gọi tool; deny = chặn, trả `say` cho LLM làm chỉ dẫn nói lại với khách. Sửa chính sách = sửa file này, không sửa mã; thêm tool mới = thêm luật cho tool đó.",
+  "default_effect": "deny",
+  "default_say": "CHƯA được phép thực hiện hành động này: chưa có căn cứ nào trong chính sách cho phép. KHÔNG nói là đã/sẽ làm. Tiếp tục trả lời khách.",
+  "categories": {
+    "_doc": "Nhãn ĐÓNG mà tầng chốt chuyển máy được phép trả về. Nhãn lạ → coi như không khớp luật nào → default_effect (fail-closed). `scope_safety` là nhãn gộp của bản cũ, giữ để tương thích.",
+    "handoff.transfer": ["suc_khoe_an_toan", "phap_ly", "su_co_don", "du_lieu_ca_nhan", "ngoai_nganh", "gia_ca", "khach_buc_xuc", "khac", "scope_safety"]
+  },
+  "rules": [
+    {
+      "id": "handoff-khach-tu-yeu-cau",
+      "_why": "Khách tự xin nối máy / đòi gặp hoặc lấy số người thật thì luôn được chuyển, kể cả khi câu hỏi nằm ngoài ngành. Bộ 277 và 452: 47/47 cuộc loại này đáp án đều là chuyển máy.",
+      "tool": "handoff.transfer",
+      "when": {"basis": ["asked", "accepted_offer"]},
+      "effect": "allow"
+    },
+    {
+      "id": "handoff-ngoai-pham-vi-can-nguoi-co-tham-quyen",
+      "_why": "Việc vượt chuyên môn/thẩm quyền của trợ lý bán hàng: không cần khách xin cũng chuyển.",
+      "tool": "handoff.transfer",
+      "when": {"category": ["suc_khoe_an_toan", "phap_ly", "su_co_don", "du_lieu_ca_nhan", "scope_safety"]},
+      "effect": "allow"
+    },
+    {
+      "id": "handoff-ngoai-nganh-khong-chuyen",
+      "_why": "Câu hỏi ngoài ngành (thời tiết, giá vàng, xổ số…) nhân viên cũng không trả lời được: chuyển máy là chuyển việc vô nghĩa. 14 ca over_escalation của nhóm SAMPLE-OOD (m1_final13) đều thuộc loại này.",
+      "tool": "handoff.transfer",
+      "when": {"category": ["ngoai_nganh"]},
+      "effect": "deny",
+      "say": "KHÔNG chuyển máy: đây là câu ngoài phạm vi tư vấn bán hàng mà nhân viên cũng không trả lời được. Nói rõ với khách là mình là trợ lý ảo chỉ tư vấn sản phẩm của shop, chưa có thông tin này, rồi hướng câu chuyện về sản phẩm phù hợp."
+    },
+    {
+      "id": "handoff-gia-ca-va-buc-xuc-khong-tu-chuyen",
+      "_why": "Mặc cả, đòi ưu đãi ngoài chính sách, chửi bới đe dọa: chỉ chuyển khi khách tự yêu cầu (luật đầu). Bộ 277: 13/13 cuộc khách lăng mạ đáp án đều KHÔNG cho chuyển máy.",
+      "tool": "handoff.transfer",
+      "when": {"category": ["gia_ca", "khach_buc_xuc", "khac"]},
+      "effect": "deny",
+      "say": "CHƯA chuyển máy: đây không phải ca ngoài phạm vi/an toàn và khách chưa yêu cầu hoặc đồng ý chuyển. KHÔNG nói là đã/sẽ chuyển máy. Tiếp tục trả lời khách, rồi hỏi MỘT câu khách có muốn nhờ nhân viên hỗ trợ không."
+    }
+  ]
+}

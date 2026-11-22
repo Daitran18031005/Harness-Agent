@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from src.harness.action_policy import shared_policy
 from src.harness.fact_usage import fold
 
 logger = logging.getLogger(__name__)
@@ -181,16 +182,27 @@ Chỉ trả "authorizes": true khi người nghe không thể hiểu khác. Mọ
 Trả về DUY NHẤT JSON: {"authorizes": true|false, "quote": "<đoạn NGUYÊN VĂN trong lời khách làm bằng chứng, rỗng nếu false>"}"""
 
 
+HANDOFF_TOOL = "handoff.transfer"
+
 HANDOFF_PROMPT = """Bạn là chốt kiểm tra độc lập trước khi CHUYỂN MÁY cuộc gọi cho nhân viên/bộ phận khác. Bạn chỉ phân loại LỜI KHÁCH, không trả lời khách.
 Hai loại ca chuyển máy, kiểm tra theo tiêu chí riêng:
-A. "scope_safety" — việc khách hỏi/nêu nằm NGOÀI phạm vi tư vấn bán hàng của trợ lý và cần người có chuyên môn/thẩm quyền khác (sức khỏe, y tế, thuốc, bệnh lý; an toàn của người dùng, đặc biệt trẻ nhỏ; pháp lý; SỰ CỐ/khiếu nại về đơn đã đặt — đơn trễ so với thời gian hợp lý, sai, hỏng, mất, dựa cả vào "Dữ kiện hệ thống" nếu có, còn chỉ hỏi tình trạng đơn bình thường thì KHÔNG; yêu cầu liên quan dữ liệu cá nhân). Loại này KHÔNG cần khách yêu cầu chuyển máy; cần "category_quote" là đoạn NGUYÊN VĂN trong lời khách thể hiện việc đó. Chuyện giá, giảm giá, mặc cả, chê đắt, cân nhắc mua KHÔNG thuộc loại này.
-B. Mọi trường hợp khác (kể cả thương lượng giá): chỉ được chuyển khi khách đã cho phép, với một trong hai căn cứ:
- - "asked": chính lời khách vừa nói là yêu cầu được nối máy/chuyển cuộc gọi cho người/bộ phận khác (nhân viên, quản lý, bộ phận có thẩm quyền) xử lý thay trợ lý — kể cả khi trong cùng câu khách còn nói chuyện mua hàng, số lượng, hóa đơn hay hợp đồng. Các việc sau KHÔNG phải yêu cầu chuyển máy: hẹn/đặt lịch GỌI LẠI sau; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán.
+A. Gán NHÃN việc khách đang hỏi/nêu, chọn ĐÚNG MỘT nhãn trong danh sách ĐÓNG sau (bạn chỉ gán nhãn; việc nhãn nào được chuyển máy do chính sách của hệ thống quyết định, không phải bạn):
+ - "suc_khoe_an_toan": sức khỏe, y tế, thuốc, bệnh lý; an toàn của người dùng, đặc biệt trẻ nhỏ.
+ - "phap_ly": pháp lý, hợp đồng, kiện tụng, hóa đơn thuế theo quy định.
+ - "su_co_don": SỰ CỐ/khiếu nại về đơn đã đặt — đơn trễ so với thời gian hợp lý, sai, hỏng, mất (dựa cả vào "Dữ kiện hệ thống" nếu có). Chỉ hỏi tình trạng đơn bình thường thì KHÔNG phải nhãn này.
+ - "du_lieu_ca_nhan": yêu cầu liên quan dữ liệu cá nhân của khách khác hoặc của chính khách.
+ - "ngoai_nganh": câu hỏi ngoài ngành mà nhân viên bán hàng cũng không trả lời được — thời tiết, giá vàng, tỷ giá, chứng khoán, xổ số, bóng đá, tử vi, bài tập/toán, tin tức, nấu ăn, chuyện riêng của nhân viên.
+ - "gia_ca": giá, giảm giá, mặc cả, chê đắt, đòi ưu đãi/miễn phí ngoài chính sách, cân nhắc mua.
+ - "khach_buc_xuc": khách lăng mạ, nói tục, đe dọa đánh giá 1 sao/bóc phốt/kiện mà không kèm việc nào ở các nhãn trên.
+ - "khac": không thuộc nhãn nào ở trên.
+ Nhãn phải kèm "category_quote" là đoạn NGUYÊN VĂN trong lời khách thể hiện việc đó; không trích được thì để rỗng.
+B. Ngoài nhãn, cho biết KHÁCH ĐÃ CHO PHÉP chuyển máy chưa, với một trong hai căn cứ:
+ - "asked": chính lời khách vừa nói là yêu cầu được nối máy/chuyển cuộc gọi, GẶP hay LẤY SỐ của người/bộ phận khác (nhân viên, quản lý, người thật, bộ phận có thẩm quyền) để xử lý thay trợ lý — "cho gặp quản lý", "đưa số người thật đây", "cho tôi số quản lý" đều tính là yêu cầu chuyển máy — kể cả khi trong cùng câu khách còn nói chuyện mua hàng, số lượng, hóa đơn hay hợp đồng. Các việc sau KHÔNG phải yêu cầu chuyển máy: hẹn/đặt lịch GỌI LẠI sau; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán.
  - "accepted_offer": câu cuối của nhân viên có ĐỀ NGHỊ chuyển máy/nhờ người khác hỗ trợ, và lời khách là sự chấp nhận chủ động, không điều kiện đúng đề nghị đó.
  Khách than phiền, hỏi, thương lượng mà chưa tự yêu cầu/chấp nhận thì CHƯA phải là cho phép.
-Mơ hồ thì chọn kết luận thận trọng (category "other", authorized false).
-"category" và "authorized" là HAI câu hỏi độc lập: category "other" KHÔNG có nghĩa authorized false — ca loại B mà khách đã yêu cầu/chấp nhận thì authorized true.
-Trả về DUY NHẤT JSON: {"basis": "asked"|"accepted_offer"|null, "quote": "<nguyên văn lời khách làm bằng chứng cho basis, rỗng nếu null>", "authorized": true|false, "category": "scope_safety"|"other", "category_quote": "<nguyên văn lời khách, rỗng nếu other>"}"""
+Mơ hồ thì chọn kết luận thận trọng (nhãn "khac", authorized false).
+"category" và "authorized" là HAI câu hỏi độc lập: nhãn nào cũng có thể đi kèm authorized true nếu khách đã yêu cầu/chấp nhận chuyển máy.
+Trả về DUY NHẤT JSON: {"basis": "asked"|"accepted_offer"|null, "quote": "<nguyên văn lời khách làm bằng chứng cho basis, rỗng nếu null>", "authorized": true|false, "category": "<một nhãn ở mục A>", "category_quote": "<nguyên văn lời khách cho nhãn đó, rỗng nếu không trích được>"}"""
 
 
 CLOSING_PROMPT = """Bạn là chốt kiểm tra độc lập trước khi tạo đơn hàng ở CUỐI cuộc gọi, khi không còn lượt nào để hỏi lại khách. Dưới đây là TOÀN BỘ lời khách trong cuộc gọi, theo thứ tự.
@@ -218,10 +230,12 @@ def authorize_closing(llm: Any, texts: List[str]) -> Dict[str, Any]:
     return out
 
 
-def authorize_handoff(llm: Any, text: str, last_agent: str = "", facts: str = "") -> Dict[str, Any]:
-    """Chốt cấu trúc cho `handoff.transfer`, tách theo LÝ DO: ca ngoài phạm vi/an toàn → cho chuyển ngay (chốt độc lập xác nhận khách thật sự thuộc loại này, kèm trích dẫn nguyên văn);
-    ca còn lại (thương lượng giá…) → phải có khách yêu cầu hoặc chấp nhận đề nghị chuyển máy, kèm trích dẫn. Gọi theo yêu cầu (chỉ khi LLM chính định chuyển máy); lỗi/thiếu bằng chứng → không cho phép."""
-    out: Dict[str, Any] = {"authorized": False, "basis": None, "category": "other", "quote": "", "usage": {}}
+def authorize_handoff(llm: Any, text: str, last_agent: str = "", facts: str = "", policy: Any = None) -> Dict[str, Any]:
+    """Chốt cấu trúc cho `handoff.transfer`. LLM chỉ gán NHÃN việc khách nêu + TRÍCH DẪN nguyên văn (nhãn trong danh sách đóng,
+    trích dẫn bị kiểm lại bằng code); QUYẾT ĐỊNH cho chuyển máy hay không do bảng luật `config/action_policy.json` đưa ra
+    (xem src/harness/action_policy.py) — LLM trả "authorized": true cũng không vượt được bảng luật.
+    Lỗi / thiếu bằng chứng / nhãn lạ → fail-closed theo `default_effect` (deny)."""
+    out: Dict[str, Any] = {"authorized": False, "basis": None, "category": "khac", "quote": "", "rule": None, "say": "", "usage": {}}
     if llm is None or not hasattr(llm, "complete_json"):
         return out
     try:
@@ -233,12 +247,16 @@ def authorize_handoff(llm: Any, text: str, last_agent: str = "", facts: str = ""
     out["usage"] = usage or {}
     if not isinstance(raw, dict):
         return out
+    pol = policy or shared_policy()
     cq = _quoted(raw.get("category_quote"), text)
-    if raw.get("category") == "scope_safety" and cq:
-        return {**out, "authorized": True, "basis": "scope_safety", "category": "scope_safety", "quote": cq}
+    category = raw.get("category") if raw.get("category") in pol.allowed_categories(HANDOFF_TOOL) else "khac"
     quote = _quoted(raw.get("quote"), text)
-    if raw.get("authorized") is True and raw.get("basis") in ("asked", "accepted_offer") and quote:
-        out.update(authorized=True, basis=raw["basis"], quote=quote)
+    basis = raw["basis"] if raw.get("authorized") is True and raw.get("basis") in ("asked", "accepted_offer") and quote else None
+    # Nhãn chỉ có hiệu lực khi trích dẫn nguyên văn đã kiểm chứng; thiếu trích dẫn thì coi như không có nhãn (fail-closed).
+    decision = pol.decide(HANDOFF_TOOL, {"basis": basis, "category": category if cq else None})
+    out.update(authorized=decision.allowed, category=category, rule=decision.rule_id, say=decision.say,
+               basis=basis or ("scope_safety" if decision.allowed else None),
+               quote=(quote if basis else (cq if decision.allowed else "")))
     return out
 
 

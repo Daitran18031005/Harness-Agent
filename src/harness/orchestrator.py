@@ -678,8 +678,8 @@ class HarnessOrchestrator:
                         if "v" not in handoff_check:
                             handoff_check["v"] = handoff_future.result() if handoff_future is not None else authorize_handoff(llm_client, turn.llm_text, last_agent)
                         if not handoff_check["v"]["authorized"]:
-                            return ({"error": "handoff_blocked", "instruction": "CHƯA chuyển máy: đây không phải ca ngoài phạm vi/an toàn và khách chưa yêu cầu hoặc đồng ý chuyển. KHÔNG nói là đã/sẽ chuyển máy. "
-                                     "Tiếp tục trả lời khách, rồi hỏi MỘT câu khách có muốn nhờ nhân viên hỗ trợ không."},
+                            # Lời chặn do CHÍNH SÁCH đưa ra (config/action_policy.json), không viết cứng trong mã.
+                            return ({"error": "handoff_blocked", "instruction": handoff_check["v"].get("say") or "CHƯA chuyển máy: chưa có căn cứ trong chính sách. KHÔNG nói là đã/sẽ chuyển máy."},
                                     vault.redact_args_for_trace(exec_args))
                         exec_args = {**exec_args, "brief": self._complete_handoff_brief(exec_args.get("brief"), brief, handoff_check["v"]["quote"], caller_phone, vault, current_date,
                                                                                             focus_sku=self._last_product(prior_call_log + live_calls) or self._reader_product(working_session_id))}   # C2: sản phẩm tra GẦN NHẤT, không có thì sản phẩm bộ đọc LLM đã kiểm
@@ -858,7 +858,7 @@ class HarnessOrchestrator:
                 llm_text = self._ensure_scope_notice(llm_text, llm_tool_calls, handoff_check.get("v"))      # LLM tự chuyển máy ca ngoài phạm vi/an toàn: lời nói thật về giới hạn
                 if status_calls and not handoff_check and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls):
                     handoff_check["v"] = authorize_handoff(llm_client, turn.llm_text, last_agent, self._order_facts(status_calls, current_date))
-                    if handoff_check["v"]["authorized"] and handoff_check["v"]["category"] == "scope_safety":
+                    if handoff_check["v"]["authorized"] and handoff_check["v"]["basis"] == "scope_safety":     # chính sách cho chuyển vì NHÃN việc khách nêu, không cần khách xin
                         sent = len(live_calls)
                         res, _ = _tool_executor("handoff.transfer", {"brief": {}})
                         if "error" not in res and len(live_calls) > sent:
@@ -2405,7 +2405,7 @@ class HarnessOrchestrator:
         """Ca chuyển máy `scope_safety` do LLM chính gọi (y tế/an toàn/ngoài phạm vi) và đã chuyển THÀNH CÔNG: lời agent PHẢI nói thật rằng em chưa có thông tin chuyên môn
         để trả lời — không để LLM chỉ nói "đã chuyển máy" (BTC chấm ca này bằng cụm thừa nhận không có thông tin). Đã có cụm "chưa có thông tin"/"em chưa rõ"/"em không chắc" thì giữ nguyên."""
         done = any(c.get("name") == "handoff.transfer" and "error" not in (c.get("result") or {}) for c in tool_calls)
-        if not done or not verdict or not verdict.get("authorized") or verdict.get("category") != "scope_safety" or not text:
+        if not done or not verdict or not verdict.get("authorized") or verdict.get("basis") != "scope_safety" or not text:
             return text
         if any(str(c.get("name", "")).startswith("order.") for c in tool_calls):      # sự cố đơn đã đặt: lời báo riêng (khiếu nại đơn), không phải câu hỏi chuyên môn
             return text
