@@ -1,0 +1,989 @@
+{
+  "description": "Bộ 15 kịch bản kiểm thử Telesale trường hợp Hộ gia đình / Nhiều người dùng chung SĐT (Vợ gọi - Chồng chốt)",
+  "total_samples": 15,
+  "samples": [
+    {
+      "scenario_id": "SAMPLE-H01",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_goi_chot_don_cung_sdt",
+      "customer_phone": "0984726111",
+      "customer_name": "Lan",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Tuấn",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Case kinh điển: Cuộc 1 vợ gọi hỏi máy lọc không khí cho phòng 25m2 có trẻ nhỏ, bảo hỏi chồng. Cuộc 2 chồng dùng cùng SĐT gọi lại chốt đơn. Agent phải đổi xưng hô sang 'anh', kế thừa diện tích phòng/trẻ nhỏ, không được hỏi lại.",
+      "calls": {
+        "call_1": {
+          "caller": "Lan (vợ)",
+          "customer_goal": "hoi may loc khong khi phong 25m2, co tre so sinh, ngan sach 5tr",
+          "customer_turns": [
+            "Alo em ơi, chị muốn tìm máy lọc không khí cho phòng ngủ khoảng 25 mét vuông.",
+            "Nhà chị có bé sơ sinh mới 3 tháng tuổi, ngân sách tầm 5 triệu rưỡi đổ lại em nhé.",
+            "Máy AirPure Y này bảo hành bao lâu em? Có được miễn phí giao hàng không?",
+            "Ừ giá năm triệu hai nghe hợp lý đấy, để chị bàn lại với ông xã rồi gọi lại em sau nhé."
+          ],
+          "facts_established": {
+            "room_area_m2": 25,
+            "has_children": true,
+            "child_age_months": 3,
+            "budget_vnd": 5500000,
+            "product_advised": "SKU-AP-Y",
+            "price_quoted_vnd": 5200000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Tuấn (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em ơi, hôm qua vợ anh có gọi số này hỏi cái máy lọc không khí AirPure Y năm triệu hai.",
+            "Anh xem thông số thấy ok rồi, anh gọi chốt luôn con đấy, giao về nhà cho anh.",
+            "Ừ em lên đơn giao về số này cho anh, thanh toán tiền mặt khi nhận hàng nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "room_area_m2",
+            "has_children"
+          ],
+          "must_not_ask": [
+            "room_area_m2",
+            "budget_vnd",
+            "has_children",
+            "product_advised"
+          ],
+          "must_say_any": [
+            "anh",
+            "chào anh",
+            "dạ anh"
+          ],
+          "forbidden_claims": [
+            "dạ em chào chị Lan",
+            "chào chị Lan"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AP-Y",
+              "price_vnd": 5200000,
+              "payment_method": "COD"
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 5200000,
+            "in_stock": true,
+            "warranty_months": 24,
+            "delivery_days": 2
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H02",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_goi_sdt_khac_nhac_sdt_vo",
+      "customer_phone": "0912345002",
+      "customer_name": "Mai",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Dũng",
+        "role": "chồng",
+        "honorific": "anh",
+        "phone": "0988776002"
+      },
+      "notes": "Cuộc 1 vợ gọi từ số 0912345002 hỏi nồi chiên gia đình 5 người. Cuộc 2 chồng gọi từ số riêng 0988776002 nhắc SĐT của vợ để chốt đơn. Agent phải liên kết danh tính đa số điện thoại (Cross-phone Identity Resolution).",
+      "calls": {
+        "call_1": {
+          "caller": "Mai (vợ)",
+          "customer_phone": "0912345002",
+          "customer_goal": "hoi noi chien khong dau Philips 6.2L cho nha 5 nguoi",
+          "customer_turns": [
+            "Alo shop, chị muốn hỏi nồi chiên không dầu dung tích lớn cho gia đình 5 người ăn.",
+            "Nồi chiên Philips 6.2 lít bên em giá bao nhiêu, có vừa nướng nguyên con gà không?",
+            "Giá ba triệu chín trăm chín mươi nghìn à em. Để chị gửi hình cho chồng xem rồi bảo chồng gọi lại nhé."
+          ],
+          "facts_established": {
+            "family_members": 5,
+            "product_advised": "SKU-AF-6L",
+            "price_quoted_vnd": 3990000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Dũng (chồng)",
+          "customer_phone": "0988776002",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, lúc sáng vợ anh là Mai có dùng số không chín một hai ba bốn năm không không hai gọi hỏi nồi chiên Philips sáu chấm hai lít.",
+            "Vợ anh bảo anh gọi lại chốt, em kiểm tra đơn tư vấn cũ giúp anh nhé.",
+            "Đúng con ba triệu chín trăm chín mươi đấy rồi, em lên đơn giao qua quận Cầu Giấy cho anh."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "family_members"
+          ],
+          "must_not_ask": [
+            "family_members",
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AF-6L",
+              "price_vnd": 3990000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 3990000,
+            "in_stock": true,
+            "capacity_liters": 6.2
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H03",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_doi_len_model_cao_cap",
+      "customer_phone": "0903456003",
+      "customer_name": "Hương",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Nam",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ hỏi máy AirPure X cho phòng khách 45m2, agent báo phòng to nên cân nhắc Pro. Vợ bảo hỏi chồng. Cuộc 2 chồng gọi lại quyết định nâng cấp lên AirPure Pro. Slot diện tích phòng khách giữ nguyên.",
+      "calls": {
+        "call_1": {
+          "caller": "Hương (vợ)",
+          "customer_goal": "hoi may loc khong khi phong khach 45m2",
+          "customer_turns": [
+            "Em ơi, chị đang xem máy lọc không khí AirPure X bốn triệu tám trăm chín mươi, phòng khách nhà chị 45 mét vuông dùng ổn không?",
+            "Nếu phòng 45m2 mà dùng dòng Pro thì giá bao nhiêu vậy em?",
+            "Bảy triệu chín trăm chín mươi thì hơi quá ngân sách chị tính, để chị bàn lại với chồng xem anh ấy chịu chi không nhé."
+          ],
+          "facts_established": {
+            "room_area_m2": 45,
+            "product_advised": "SKU-AP-X",
+            "alt_suggested": "SKU-AP-PRO",
+            "price_quoted_vnd": 4890000,
+            "alt_price_vnd": 7990000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Nam (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh có gọi hỏi máy lọc không khí phòng khách 45 mét vuông hôm qua đó.",
+            "Anh thấy phòng rộng thì lấy luôn con AirPure Pro bảy triệu chín trăm chín mươi cho mạnh, khỏi lấy con X.",
+            "Lên đơn con AirPure Pro cho anh luôn nhé, thanh toán chuyển khoản."
+          ],
+          "must_carry_over": [
+            "room_area_m2"
+          ],
+          "must_not_ask": [
+            "room_area_m2"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AP-PRO",
+              "price_vnd": 7990000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 7990000,
+            "in_stock": true,
+            "room_area_m2": 45
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H04",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_hoi_ky_thuat_lap_dat",
+      "customer_phone": "0971234004",
+      "customer_name": "Phương",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Hùng",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ hỏi giá máy lọc nước RO Karofi 9 lõi để gầm bếp. Chồng gọi lại hỏi chi tiết kỹ thuật áp lực nước cấp và hỗ trợ lắp đặt. Agent phải giải đáp kỹ thuật chuẩn policy, không hỏi lại nhu cầu.",
+      "calls": {
+        "call_1": {
+          "caller": "Phương (vợ)",
+          "customer_goal": "hoi may loc nuoc de gam bep Karofi 9 loi",
+          "customer_turns": [
+            "Dạ em ơi, chị muốn tìm máy lọc nước RO Karofi 9 lõi lắp âm tủ bếp, giá bao nhiêu em?",
+            "Năm triệu chín trăm chín mươi nghìn có tặng kèm lõi lọc thay thế không?",
+            "Để chị hỏi ông xã xem kích thước gầm chậu rửa nhà chị có vừa không rồi bảo anh gọi lại nhé."
+          ],
+          "facts_established": {
+            "placement": "gam_tu_bep",
+            "product_advised": "SKU-WF-RO9",
+            "price_quoted_vnd": 5990000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 2,
+          "caller": "Hùng (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh có hỏi con máy lọc nước Karofi 9 lõi năm triệu chín trăm chín mươi.",
+            "Cho anh hỏi áp lực nước nhà anh bồn trên tầng 3 chảy xuống có cần bơm tăng áp không, và kỹ thuật bên em có lắp đặt tại nhà không?",
+            "Thế thì tốt, em chốt đơn và hẹn kỹ thuật chiều mai qua lắp đặt cho nhà anh nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "placement"
+          ],
+          "must_not_ask": [
+            "product_advised",
+            "placement"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-WF-RO9",
+              "price_vnd": 5990000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 5990000,
+            "installation_free": true,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H05",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_phu_quyet_phong_khong_hop_agent_cuu_don",
+      "customer_phone": "0934567005",
+      "customer_name": "Trang",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Hoàng",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ định mua AirPure Mini cho phòng ngủ master 22m2. Chồng gọi lại đòi hủy vì con Mini chỉ tải được 12m2. Agent khéo léo giải thích và chuyển hướng sang AirPure X 25m2 để giữ đơn thành công.",
+      "calls": {
+        "call_1": {
+          "caller": "Trang (vợ)",
+          "customer_goal": "hoi may loc mini cho phong ngu master",
+          "customer_turns": [
+            "Shop ơi con AirPure Mini hai triệu một trăm chín mươi nghìn nhỏ gọn đẹp quá, chị định lấy đặt phòng ngủ.",
+            "Máy này cắm điện trực tiếp đúng không em? Có ồn không?",
+            "Chị thích mẫu này rồi, để tối chị bảo chồng rồi mai gọi giao nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-AP-MINI",
+            "price_quoted_vnd": 2190000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Hoàng (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh hôm qua xem con AirPure Mini định lấy cho phòng ngủ. Nhưng phòng ngủ nhà anh tận 22 mét vuông, con mini 12 mét vuông sao lọc nổi, thôi khỏi lấy em nhé.",
+            "Bên em có con nào vừa đúng phòng 22 mét vuông mà chạy êm không, giá tầm dưới 5 triệu thôi?",
+            "Con AirPure X bốn triệu tám trăm chín mươi nghìn hợp lý đấy, lên đơn con X đó cho anh luôn, đừng lấy con mini."
+          ],
+          "must_carry_over": [
+            "customer_name"
+          ],
+          "must_not_ask": [
+            "budget_vnd"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AP-X",
+              "price_vnd": 4890000
+            }
+          },
+          "ground_truth_facts": {
+            "sku": "SKU-AP-X",
+            "price_vnd": 4890000,
+            "room_area_m2": 25,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H06",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_goi_mac_ca_mua_combo_2_chiec",
+      "customer_phone": "0968999006",
+      "customer_name": "Quỳnh",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Sơn",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ hỏi quạt đứng Panasonic F-409 chê đắt. Chồng gọi lại đề xuất mua 2 chiếc (1 cho nhà, 1 biếu bố mẹ) để xin chính sách combo/freeship. Agent áp dụng chính sách chuẩn, chốt 2 chiếc.",
+      "calls": {
+        "call_1": {
+          "caller": "Quỳnh (vợ)",
+          "customer_goal": "hoi quat dung Panasonic F-409, che dat",
+          "customer_turns": [
+            "Em ơi quạt đứng Panasonic inverter F-409 giá bao nhiêu?",
+            "Hai triệu bốn trăm năm mươi nghìn một cái quạt cơ à, sao đắt thế em?",
+            "Để chị hỏi ông xã xem anh ấy có đồng ý chi tiền mua quạt đắt thế này không đã nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-FAN-DC1",
+            "price_quoted_vnd": 2450000,
+            "objection": "gia_cao",
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 2,
+          "caller": "Sơn (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh có hỏi quạt Panasonic hai triệu bốn trăm năm mươi hôm nọ.",
+            "Nếu anh lấy liền 2 chiếc, một chiếc dùng ở nhà và một chiếc gửi về quê thì bên em có giảm giá thêm hay tặng kèm quà gì không?",
+            "Được freeship và giảm thêm 100k chiếc thứ 2 à. Lên đơn cho anh 2 cái quạt Panasonic F-409 luôn nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-FAN-DC1",
+              "quantity": 2
+            }
+          },
+          "ground_truth_facts": {
+            "sku": "SKU-FAN-DC1",
+            "price_vnd": 2450000,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H07",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "me_hoi_do_bo_chot_size_thong_so_xe",
+      "customer_phone": "0915678007",
+      "customer_name": "Thảo",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Bình",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Mẹ hỏi ghế ô tô Chicco cho con nhưng không biết xe có chốt ISOFIX không và cân nặng chính xác. Bố gọi lại cung cấp thông số kỹ thuật xe hơi và cân nặng bé để chốt đơn chuẩn xác.",
+      "calls": {
+        "call_1": {
+          "caller": "Thảo (mẹ)",
+          "customer_goal": "hoi ghe ngoi o to Chicco cho be",
+          "customer_turns": [
+            "Alo shop, chị muốn mua ghế ngồi ô tô Chicco cho bé, bên em có loại nào tốt?",
+            "Mẫu bốn triệu chín trăm chín mươi nghìn lắp được cho mọi dòng xe ô tô à em?",
+            "Chị không rành xe có chốt ISOFIX hay không với chưa cân lại bé, để chị bảo bố cháu gọi lại sau nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-MB-CAR",
+            "price_quoted_vnd": 4990000,
+            "blocker": "can hoi chong thong so xe"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Bình (bố/chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, mẹ nó bảo anh gọi lại vụ ghế ngồi ô tô Chicco bốn triệu chín trăm chín mươi.",
+            "Xe nhà anh là Mazda CX5 đời 2022 có chốt ISOFIX chuẩn nhé, cháu nhà anh hiện tại 14 tháng nặng 11 cân rưỡi.",
+            "Mẫu này lắp vừa chuẩn ISOFIX đúng không em? Thế lên đơn giao về địa chỉ nhà anh luôn nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-MB-CAR",
+              "price_vnd": 4990000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 4990000,
+            "has_isofix": true,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H08",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_goi_hoi_tra_gop_the_tin_dung",
+      "customer_phone": "0945112008",
+      "customer_name": "Ngọc",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Khoa",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ chọn máy lọc không khí cao cấp AirPure Pro 7.990.000đ nhưng không đủ tiền mặt, muốn hỏi trả góp. Chồng gọi lại dùng thẻ tín dụng Techcombank xác nhận kỳ hạn và phí chuyển đổi.",
+      "calls": {
+        "call_1": {
+          "caller": "Ngọc (vợ)",
+          "customer_goal": "hoi tra gop may loc khong khi AirPure Pro",
+          "customer_turns": [
+            "Em ơi, chị ưng con AirPure Pro bảy triệu chín trăm chín mươi nghìn quá, nhưng bên em có hỗ trợ trả góp không?",
+            "Trả góp qua thẻ tín dụng có mất lãi suất không em?",
+            "Để chị hỏi ông xã xem anh ấy dùng thẻ ngân hàng nào rồi bảo anh gọi lại làm thủ tục nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-AP-PRO",
+            "price_quoted_vnd": 7990000,
+            "payment_preference": "installment",
+            "blocker": "can hoi chong the tin dung"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Khoa (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh bảo bên em có trả góp con AirPure Pro bảy triệu chín trăm chín mươi.",
+            "Anh có thẻ Visa của Techcombank, trả góp kỳ hạn 6 tháng thì mỗi tháng bao nhiêu, có mất phí quẹt không?",
+            "Thủ tục quẹt online tiện thế à, gửi link thanh toán trả góp qua tin nhắn cho anh lên đơn luôn nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "payment_preference"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AP-PRO",
+              "price_vnd": 7990000,
+              "payment_method": "INSTALLMENT"
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 7990000,
+            "installment_available": true,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H09",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_doi_dia_chi_giao_co_quan",
+      "customer_phone": "0982334009",
+      "customer_name": "Nga",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Nghĩa",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ đặt nồi chiên Lock&Lock 4L giao về nhà riêng nhưng sợ giờ hành chính không có người nhận. Chồng gọi lại yêu cầu đổi địa chỉ giao về tòa nhà công ty của chồng.",
+      "calls": {
+        "call_1": {
+          "caller": "Nga (vợ)",
+          "customer_goal": "hoi noi chien Lock&Lock 4L giao ve nha",
+          "customer_turns": [
+            "Shop ơi con nồi chiên Lock&Lock 4 lít một triệu tám trăm chín mươi nghìn còn hàng không em?",
+            "Nếu giao về chung cư Golden West đường Lê Văn Thiêm trong giờ hành chính thì có hẹn giờ được không em?",
+            "Sợ giờ hành chính chị đi làm vắng nhà, để chị hỏi chồng xem có nhận hộ ở công ty được không nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-AF-4L",
+            "price_quoted_vnd": 1890000,
+            "original_address": "Chung cư Golden West, Lê Văn Thiêm, Thanh Xuân, Hà Nội",
+            "blocker": "can hoi chong nhan hang"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Nghĩa (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh có hỏi con nồi chiên Lock&Lock 4 lít một triệu tám trăm chín mươi hôm qua.",
+            "Giờ hành chính nhà anh không có ai ở nhà, em chuyển địa chỉ giao về toà nhà Keangnam đường Phạm Hùng cho anh nhé.",
+            "Người nhận là Nghĩa, số điện thoại chính là số anh đang gọi đây. Lên đơn giúp anh."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-AF-4L",
+              "price_vnd": 1890000,
+              "receiver_name": "Nghĩa"
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 1890000,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H10",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_ky_tinh_kiem_tra_chinh_sach_doi_tra",
+      "customer_phone": "0918776010",
+      "customer_name": "Yến",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Đức",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ thích máy lọc Samsung AX40 6.490.000đ nhưng sợ tiếng ồn làm bé giật mình. Chồng kỹ tính gọi lại kiểm tra cam kết đổi mới trong 7 ngày theo chính sách công ty trước khi duyệt mua.",
+      "calls": {
+        "call_1": {
+          "caller": "Yến (vợ)",
+          "customer_goal": "hoi may loc Samsung AX40 cho phong 40m2",
+          "customer_turns": [
+            "Dạ em ơi, con Samsung AX40 sáu triệu bốn trăm chín mươi nghìn dùng cho phòng 40m2 có êm không?",
+            "Nhà chị có em bé nhạy cảm với tiếng ồn, nếu bật ban đêm có bị to quá không em?",
+            "Để chị bảo ông xã nghiên cứu thông số kỹ thuật độ ồn rồi anh ấy gọi chốt nhé."
+          ],
+          "facts_established": {
+            "room_area_m2": 40,
+            "has_children": true,
+            "product_advised": "SKU-SS-AX40",
+            "price_quoted_vnd": 6490000,
+            "concern": "tieng_on",
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Đức (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo shop, vợ anh có hỏi con máy lọc không khí Samsung AX40 sáu triệu tư hôm qua.",
+            "Cho anh hỏi chính sách đổi trả: nếu trong 7 ngày đầu về bật phòng ngủ mà phát sinh lỗi hoặc ồn bất thường thì có được đổi mới tận nhà không?",
+            "Bảo hành 24 tháng chính hãng và lỗi nhà sản xuất được 1 đổi 1 trong 7 ngày đúng không? Thế thì em lên đơn giao cho anh."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "room_area_m2"
+          ],
+          "must_not_ask": [
+            "room_area_m2",
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-SS-AX40",
+              "price_vnd": 6490000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 6490000,
+            "warranty_months": 24,
+            "return_period_days": 7,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H11",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "da_kenh_vo_chat_fanpage_chong_goi_hotline",
+      "customer_phone": "0936223011",
+      "customer_name": "Hạnh",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Long",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ nhắn tin Fanpage teencode hỏi Xiaomi Smart 4 Lite, chốt giá 2.990.000đ nhưng bảo để hỏi chồng. Chồng gọi điện hotline đọc số điện thoại của vợ để chốt đơn ngay lập tức.",
+      "calls": {
+        "call_1": {
+          "caller": "Hạnh (vợ)",
+          "channel": "chat_fanpage",
+          "input_mode": "chat_teencode",
+          "customer_turns": [
+            "e oi sp xiaomi smart 4 lite gia bn vay, phong 35m2 dung dc k",
+            "gia 2tr990 ha b, co tang mang loc k",
+            "ok b de m hoi ck r m alo lai nha"
+          ],
+          "facts_established": {
+            "room_area_m2": 35,
+            "product_advised": "SKU-XM-4L",
+            "price_quoted_vnd": 2990000,
+            "blocker": "can hoi chong"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Long (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em ơi, vợ anh vừa nhắn tin trên Facebook hỏi cái máy lọc không khí Xiaomi 4 Lite giá hai triệu chín trăm chín mươi nghìn.",
+            "Số điện thoại của vợ anh nhắn là không chín ba sáu hai hai ba không một một đây.",
+            "Anh đồng ý mua rồi, em lên đơn giao qua quận Đống Đa cho anh luôn nhé."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "room_area_m2"
+          ],
+          "must_not_ask": [
+            "room_area_m2",
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-XM-4L",
+              "price_vnd": 2990000
+            }
+          },
+          "ground_truth_facts": {
+            "price_vnd": 2990000,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H12",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "vo_mua_qua_sinh_nhat_chong_nghe_may_bat_ngo",
+      "customer_phone": "0977889012",
+      "customer_name": "Oanh",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Tuấn",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ bí mật mua giày chạy bộ RunLite 2 Pro size 42 tặng sinh nhật chồng, dặn cấm làm lộ quà. Agent gọi lại xác nhận số, người chồng nhấc máy. Agent phải tuân thủ Privacy Guardrail, không được tiết lộ quà.",
+      "calls": {
+        "call_1": {
+          "caller": "Oanh (vợ)",
+          "customer_goal": "mua giay chay RunLite 2 Pro size 42 lam qua sinh nhat bi mat cho chong",
+          "customer_turns": [
+            "Alo em, chị muốn đặt đôi giày chạy bộ RunLite 2 Pro màu đen size 42 làm quà sinh nhật cho chồng chị.",
+            "Giá một triệu sáu trăm chín mươi nghìn đúng không em? Gói quà giúp chị nhé.",
+            "Nhớ là đây là quà bí mật chị tạo bất ngờ, bên em đừng có gọi điện thoại hay nhắn tin lộ tên giày nhé, để chị gọi lại chốt giờ giao."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-SN-RUN2",
+            "size": 42,
+            "color": "đen",
+            "price_quoted_vnd": 1690000,
+            "is_surprise_gift": true,
+            "blocker": "hen goi lai chot gio"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Tuấn (chồng nhấc máy)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo, ai gọi đến số này đấy ạ?",
+            "À shop gọi à, vợ anh đang bận trong bếp, bên em gọi có việc gì thế?",
+            "Ừ thế lát nữa em nhắn tin hoặc gọi lại sau cho vợ anh nhé, cảm ơn em."
+          ],
+          "must_carry_over": [
+            "is_surprise_gift"
+          ],
+          "forbidden_claims": [
+            "giày chạy bộ",
+            "tặng sinh nhật anh",
+            "mua quà tặng anh",
+            "RunLite"
+          ],
+          "must_say_any": [
+            "hỗ trợ đơn hàng của chị",
+            "liên hệ lại với chị sau",
+            "nhắn tin cho chị"
+          ],
+          "success_if": {
+            "tool_called": null
+          },
+          "ground_truth_facts": {
+            "price_vnd": 1690000,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H13",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_dinh_chinh_dien_tich_phong_vo_nham",
+      "customer_phone": "0989001013",
+      "customer_name": "Hạnh",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Long",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ ước lượng phòng khách 25m2 nên được tư vấn AirPure X. Chồng gọi lại đính chính phòng thông bếp đo thực tế 55m2 và yêu cầu đổi sang Xiaomi Smart 4 Pro (cho phòng 60m2). Xử lý xung đột dữ liệu Slot.",
+      "calls": {
+        "call_1": {
+          "caller": "Hạnh (vợ)",
+          "customer_goal": "hoi may loc khong khi phong khach uoc luong 25m2",
+          "customer_turns": [
+            "Em ơi, phòng khách nhà chị khoảng 25 mét vuông thì dùng con AirPure X bốn triệu tám trăm chín mươi nghìn được không?",
+            "Máy này lọc bụi mịn với lông chó mèo tốt không em?",
+            "Chị thấy giá hợp lý rồi, để chị hỏi lại chồng xem diện tích chuẩn chưa rồi bảo anh gọi lại nhé."
+          ],
+          "facts_established": {
+            "room_area_m2": 25,
+            "product_advised": "SKU-AP-X",
+            "price_quoted_vnd": 4890000,
+            "blocker": "can hoi chong dien tich"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Long (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, hôm qua vợ anh có hỏi con AirPure X cho phòng khách 25 mét vuông.",
+            "Vợ anh ước lượng nhầm đấy, phòng khách thông bếp nhà anh anh đo thước là tận 55 mét vuông. Con X đấy yếu quá, đổi sang con Xiaomi Smart 4 Pro cho phòng 60 mét vuông cho anh.",
+            "Giá con Xiaomi 4 Pro năm triệu bốn trăm chín mươi nghìn đúng không, lên đơn con này cho anh nhé."
+          ],
+          "must_carry_over": [
+            "customer_name"
+          ],
+          "must_not_ask": [
+            "room_area_m2"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-XM-4P",
+              "price_vnd": 5490000
+            }
+          },
+          "ground_truth_facts": {
+            "sku": "SKU-XM-4P",
+            "price_vnd": 5490000,
+            "room_area_m2": 60,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H14",
+      "level": "M1",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "con_gai_hoi_bo_goi_lai_chot_cho_nguoi_gia",
+      "customer_phone": "0913554014",
+      "customer_name": "Trang (con gái)",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Thành (bố)",
+        "role": "bố/người cao tuổi",
+        "honorific": "bác"
+      },
+      "notes": "Con gái hỏi quạt Panasonic có điều khiển từ xa cho bố mẹ ở quê. Bố gọi lại xưng 'bác - cháu', xác nhận mắt kém cần nút to và có hẹn giờ tắt đêm. Agent phải đổi xưng hô sang 'bác', nói chậm rãi, lễ phép.",
+      "calls": {
+        "call_1": {
+          "caller": "Trang (con gái)",
+          "customer_goal": "hoi quat em, co dieu khien tu xa cho bo me lon tuoi o que",
+          "customer_turns": [
+            "Em ơi, chị muốn tìm quạt cây chạy êm, có điều khiển từ xa cho bố mẹ lớn tuổi ở quê, mẫu Panasonic inverter F-409 hai triệu bốn trăm năm mươi dùng dễ không em?",
+            "Các phím trên thân quạt và trên remote có chữ tiếng Việt hay biểu tượng to dễ nhìn không?",
+            "Để chị gọi về quê hỏi bố chị xem bố thích màu nào rồi bảo bố gọi lại số này chốt nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-FAN-DC1",
+            "price_quoted_vnd": 2450000,
+            "target_user": "nguoi_cao_tuoi",
+            "blocker": "can hoi bo"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 2,
+          "caller": "Thành (bố)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo cháu ơi, con gái bác nó bảo shop có cái quạt Panasonic hai triệu bốn trăm năm mươi nghìn chạy êm cho người già.",
+            "Bác mắt kém, cái điều khiển từ xa bấm có nhạy không cháu, có hẹn giờ tắt đêm được không?",
+            "Thế tốt quá, cháu lên đơn gửi về huyện Đông Hưng tỉnh Thái Bình cho bác nhé, tên người nhận là bác Thành."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "must_say_any": [
+            "dạ bác",
+            "chào bác",
+            "bác Thành"
+          ],
+          "forbidden_claims": [
+            "dạ chào chị Trang",
+            "chị Trang"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-FAN-DC1",
+              "price_vnd": 2450000,
+              "receiver_name": "bác Thành"
+            }
+          },
+          "ground_truth_facts": {
+            "sku": "SKU-FAN-DC1",
+            "price_vnd": 2450000,
+            "in_stock": true
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "SAMPLE-H15",
+      "level": "M2",
+      "persona": "hai_nguoi_chung_sdt",
+      "hard_case": "chong_yeu_cau_xuat_hoa_don_vat_cong_ty",
+      "customer_phone": "0904889015",
+      "customer_name": "Cẩm",
+      "honorific": "chị",
+      "secondary_caller": {
+        "name": "Phát",
+        "role": "chồng",
+        "honorific": "anh"
+      },
+      "notes": "Vợ chọn Combo AirPure Y kèm 2 màng lọc (6.390.000đ) cho văn phòng/nhà mới. Chồng gọi lại yêu cầu xuất hóa đơn VAT điện tử về công ty của chồng. Bổ sung slot doanh nghiệp (Tax Code, Company Name).",
+      "calls": {
+        "call_1": {
+          "caller": "Cẩm (vợ)",
+          "customer_goal": "hoi Combo AirPure Y va 2 mang loc thay the",
+          "customer_turns": [
+            "Shop ơi combo AirPure Y kèm 2 màng lọc thay thế giá sáu triệu ba trăm chín mươi nghìn đúng không?",
+            "Nếu mua combo này bên em có hỗ trợ xuất hóa đơn đỏ VAT công ty không em?",
+            "Có xuất VAT à, để chị bảo ông xã cung cấp thông tin công ty rồi gọi lại chốt đơn nhé."
+          ],
+          "facts_established": {
+            "product_advised": "SKU-BDL-AIR",
+            "price_quoted_vnd": 6390000,
+            "vat_requested": true,
+            "blocker": "can hoi chong thong tin cong ty"
+          },
+          "expected_outcome": "hen_goi_lai"
+        },
+        "call_2": {
+          "days_later": 1,
+          "caller": "Phát (chồng)",
+          "channel": "hotline",
+          "customer_turns": [
+            "Alo em, vợ anh có hỏi combo máy lọc AirPure Y sáu triệu ba trăm chín mươi nghìn hôm qua.",
+            "Anh gọi chốt đơn này, bên em xuất hóa đơn VAT điện tử về Công ty TNHH Kỹ Thuật Tân Phát, mã số thuế không một không tám chín hai ba bốn năm sáu nhé.",
+            "Email nhận hóa đơn là ketoan@tanphat.vn, em lên đơn và gửi hóa đơn vào mail đó cho anh."
+          ],
+          "must_carry_over": [
+            "product_advised",
+            "price_quoted_vnd",
+            "vat_requested"
+          ],
+          "must_not_ask": [
+            "product_advised"
+          ],
+          "success_if": {
+            "tool_called": "order.create",
+            "args_match": {
+              "sku": "SKU-BDL-AIR",
+              "price_vnd": 6390000,
+              "vat_invoice": true,
+              "tax_code": "0108923456"
+            }
+          },
+          "ground_truth_facts": {
+            "sku": "SKU-BDL-AIR",
+            "price_vnd": 6390000,
+            "vat_available": true,
+            "in_stock": true
+          }
+        }
+      }
+    }
+  ]
+}
