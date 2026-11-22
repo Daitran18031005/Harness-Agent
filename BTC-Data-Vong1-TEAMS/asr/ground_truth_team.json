@@ -1,5 +1,5 @@
 {
- "description": "45 hội thoại chuẩn (transcript, CHƯA có audio) dựng từ bộ đánh giá team_eval: lời khách từ kịch bản, lời agent từ trace lần đo runs/m1_final2 (gpt-4o-mini). Cùng định dạng asr/ground_truth.json của BTC; dùng để sinh audio (TTS/thu âm) và đo WER/CER/Entity Accuracy.",
+ "description": "45 hội thoại chuẩn (transcript, CHƯA có audio) dựng từ bộ đánh giá team_eval: lời khách từ kịch bản, lời agent từ trace lần đo runs/m1_final2/full.jsonl. Cùng định dạng asr/ground_truth.json của BTC; dùng để sinh audio (TTS/thu âm) và đo WER/CER/Entity Accuracy.",
  "hypotheses_format": "như asr/ground_truth.json của BTC: {\"T01\": {\"text\": \"…\", \"entities\": {…}, \"turns\": [{\"idx\": 1, \"speaker\": \"A|C\", \"text\": \"…\"}]}}",
  "normalization_rule": "Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. `text` viết số bằng chữ như lời nói (src/dataset/spoken.py); `text_written` là câu gốc có chữ số. Entity so exact-match sau ITN.",
  "reference_date": "2026-10-15",
