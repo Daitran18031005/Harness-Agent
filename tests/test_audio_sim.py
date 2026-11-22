@@ -29,14 +29,49 @@ def band_power(x, lo, hi):
 
 class ParseSpecTest(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(parse_spec("phone+codec+babble@10"), ("babble", 10.0, True, True))
-        self.assertEqual(parse_spec("white@-3"), ("white", -3.0, False, False))
-        self.assertEqual(parse_spec("phone"), (None, None, True, False))
+        self.assertEqual(parse_spec("phone+codec+babble@10"),
+                         {"noise": "babble", "snr": 10.0, "phone": True, "codec": True, "opus_kbps": None, "loss_pct": 0.0})
+        self.assertEqual(parse_spec("white@-3"),
+                         {"noise": "white", "snr": -3.0, "phone": False, "codec": False, "opus_kbps": None, "loss_pct": 0.0})
+        self.assertEqual(parse_spec("phone"),
+                         {"noise": None, "snr": None, "phone": True, "codec": False, "opus_kbps": None, "loss_pct": 0.0})
+        self.assertEqual(parse_spec("phone+opus@12+loss@5"),
+                         {"noise": None, "snr": None, "phone": True, "codec": False, "opus_kbps": 12.0, "loss_pct": 5.0})
 
     def test_invalid(self):
-        for bad in ("codec", "white", "rain@5", "phone+@@"):
+        for bad in ("codec", "white", "rain@5", "phone+@@",
+                    "opus",                      # thiếu tốc độ bit
+                    "loss@5",                    # mất gói mà không có bộ mã gói
+                    "phone+codec+opus@12"):      # hai bộ mã cùng lúc
             with self.assertRaises(ValueError, msg=bad):
                 parse_spec(bad)
+
+
+class OpusChannelTest(unittest.TestCase):
+    """Opus băng hẹp: tốc độ bit phải có tác dụng thật, và mất gói phải làm tín hiệu khác đi."""
+
+    def speech(self):
+        import numpy as np
+        t = np.arange(int(SR * 1.5)) / SR
+        return (0.3 * np.sin(2 * np.pi * 180 * t) * (1 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype("float32")
+
+    def test_bitrate_changes_encoded_size(self):
+        from src.channels.audio_sim import opus_channel
+        import numpy as np
+        x = self.speech()
+        y6, y24 = opus_channel(x, 6), opus_channel(x, 24)
+        self.assertEqual(len(y6), len(x))                                    # giữ nguyên độ dài để so WER theo lượt
+        err = lambda y: float(np.abs(y - x).mean())
+        self.assertGreater(err(y6), err(y24))                                # 6 kbit/s méo hơn 24 kbit/s
+
+    def test_packet_loss_degrades_signal(self):
+        from src.channels.audio_sim import opus_channel
+        import numpy as np
+        x = self.speech()
+        clean, lossy = opus_channel(x, 12, 0.0, seed=3), opus_channel(x, 12, 20.0, seed=3)
+        self.assertEqual(len(lossy), len(x))
+        self.assertGreater(float(np.abs(lossy - clean).mean()), 0.0)
+        self.assertLess(float((lossy ** 2).mean()), float((clean ** 2).mean()))   # gói mất bị tắt dần -> ít năng lượng hơn
 
 
 class ChannelTest(unittest.TestCase):

@@ -10,6 +10,8 @@ Công thức mô tả bằng chuỗi, ví dụ `phone+codec+babble@10`:
   - kênh điện thoại:
       phone    băng thông 300–3400 Hz, hạ xuống 8 kHz rồi nâng lại 16 kHz
       codec    nén G.711 µ-law 8-bit (lượng tử hóa phi tuyến) ở 8 kHz — đi kèm `phone`
+      opus@N   mã hóa Opus băng hẹp 8 kHz ở N kbit/s rồi giải mã lại (xấp xỉ cuộc gọi VoIP; KHÔNG phải AMR-NB)
+      loss@P   P %% gói 20 ms bị mất, che bằng lặp gói trước + tắt dần — chỉ dùng với `opus@N`
 Thứ tự áp dụng: trộn tiếng ồn (ở phía người gọi) → kênh điện thoại (băng thông + codec); thứ tự này hợp lý nhưng ĐÂY KHÔNG PHẢI
 mô hình kênh đã được kiểm chứng: lọc là lọc vuông góc (không theo mặt nạ G.712), µ-law chuẩn hóa theo đỉnh từng file (G.711 dùng
 thang cố định → mô phỏng này lạc quan hơn thực tế), và KHÔNG có AMR-NB, mất gói, AGC, khử vọng, đáp tuyến micro. Xem
@@ -17,7 +19,7 @@ thang cố định → mô phỏng này lạc quan hơn thực tế), và KHÔNG
 Hai đầu được đệm `pad_s` giây CHỈ CÓ tiếng ồn để thử VAD.
 """
 import re
-from typing import List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -25,27 +27,39 @@ SR = 16000
 NOISE_KINDS = ("white", "babble", "street", "cafe")
 
 
-def parse_spec(spec: str) -> Tuple[Optional[str], Optional[float], bool, bool]:
-    """'phone+codec+babble@10' → (noise_kind, snr_db, phone, codec). Ném ValueError nếu cú pháp sai."""
-    noise, snr, phone, codec = None, None, False, False
+def parse_spec(spec: str) -> Dict[str, Any]:
+    """'phone+codec+babble@10' → dict(noise, snr, phone, codec, opus_kbps, loss_pct). Ném ValueError nếu cú pháp sai."""
+    out: Dict[str, Any] = {"noise": None, "snr": None, "phone": False, "codec": False, "opus_kbps": None, "loss_pct": 0.0}
     for tok in [t.strip().lower() for t in spec.split("+") if t.strip()]:
-        m = re.fullmatch(r"([a-z]+)(?:@(-?\d+(?:\.\d+)?))?", tok)
+        m = re.fullmatch(r"([a-z0-9]+)(?:@(-?\d+(?:\.\d+)?))?", tok)
         if not m:
-            raise ValueError(f"cú pháp nhiễu sai: '{tok}' (vd: white@10, phone, phone+codec+babble@10)")
+            raise ValueError(f"cú pháp nhiễu sai: '{tok}' (vd: white@10, phone, phone+opus@12+loss@5)")
         name, val = m.group(1), m.group(2)
         if name == "phone":
-            phone = True
+            out["phone"] = True
         elif name == "codec":
-            codec = True
+            out["codec"] = True
+        elif name == "opus":
+            if val is None:
+                raise ValueError("'opus' cần tốc độ bit kbit/s, vd opus@12")
+            out["opus_kbps"] = float(val)
+        elif name == "loss":
+            if val is None:
+                raise ValueError("'loss' cần tỷ lệ % gói mất, vd loss@5")
+            out["loss_pct"] = float(val)
         elif name in NOISE_KINDS:
             if val is None:
                 raise ValueError(f"'{name}' cần SNR, vd {name}@10")
-            noise, snr = name, float(val)
+            out["noise"], out["snr"] = name, float(val)
         else:
-            raise ValueError(f"không biết loại '{name}' (white|babble|street|cafe|phone|codec)")
-    if codec and not phone:
+            raise ValueError(f"không biết loại '{name}' (white|babble|street|cafe|phone|codec|opus|loss)")
+    if out["codec"] and not out["phone"]:
         raise ValueError("`codec` phải đi cùng `phone`")
-    return noise, snr, phone, codec
+    if out["codec"] and out["opus_kbps"]:
+        raise ValueError("chọn MỘT bộ mã: `codec` (G.711 µ-law) hoặc `opus@<kbps>`")
+    if out["loss_pct"] and not out["opus_kbps"]:
+        raise ValueError("`loss` chỉ dùng được với `opus@<kbps>` (mất gói ở mức gói 20 ms của bộ mã)")
+    return out
 
 
 def active_power(wave: np.ndarray, frame: int = 320) -> float:
@@ -132,9 +146,66 @@ def phone_channel(wave: np.ndarray, codec: bool = False) -> np.ndarray:
     return up.astype(np.float32)
 
 
+
+def opus_channel(wave: np.ndarray, kbps: float, loss_pct: float = 0.0, seed: int = 1) -> np.ndarray:
+    """Mã hóa Opus BĂNG HẸP 8 kHz rồi giải mã lại — xấp xỉ cuộc gọi VoIP di động (Zalo/Messenger/VoLTE).
+
+    Vì sao Opus mà không phải AMR-NB: máy không có bộ MÃ HÓA AMR-NB (ffmpeg/sox không có, PyAV chỉ có bộ giải mã).
+    Opus ở 8 kHz, 6–12 kbit/s là bộ mã tốc độ thấp thực tế của các cuộc gọi qua ứng dụng — KHÔNG phải AMR-NB của
+    mạng 2G/3G, nên số đo được chỉ là xấp xỉ cùng hạng, không thay thế.
+
+    `loss_pct`: % gói 20 ms bị mất. Gói mất được che bằng cách lặp gói ngay trước rồi tắt dần (xấp xỉ PLC;
+    PyAV không cho gọi hàm che mất gói của libopus nên đây KHÔNG phải PLC thật của bộ mã).
+    """
+    import av
+    from av.audio.fifo import AudioFifo
+    from av.audio.frame import AudioFrame
+    from scipy.signal import resample_poly
+    x8 = resample_poly(wave.astype(np.float64), 1, 2)                 # 16 kHz -> 8 kHz (băng hẹp)
+    pcm = np.clip(x8, -1, 1)
+    enc = av.CodecContext.create("libopus", "w")
+    enc.sample_rate, enc.format, enc.layout, enc.bit_rate = 8000, "s16", "mono", int(kbps * 1000)
+    enc.open()
+    fifo = AudioFifo()
+    f = AudioFrame.from_ndarray((pcm * 32767).astype("<i2").reshape(1, -1), format="s16", layout="mono")
+    f.sample_rate = 8000
+    fifo.write(f)
+    packets = []
+    while True:
+        chunk = fifo.read(enc.frame_size)
+        if chunk is None:
+            break
+        chunk.pts, chunk.sample_rate = None, 8000
+        packets += list(enc.encode(chunk))
+    packets += list(enc.encode(None))
+
+    dec = av.CodecContext.create("libopus", "r")
+    dec.sample_rate, dec.format, dec.layout = 8000, "s16", "mono"
+    dec.open()
+    out = []
+    for p in packets:
+        for fr in dec.decode(p):
+            out.append(fr.to_ndarray().reshape(-1).astype(np.float64) / 32768.0)
+    if not out:
+        raise RuntimeError("Opus không giải mã được gói nào")
+    y48 = np.concatenate(out)                                          # libopus luôn trả 48 kHz
+    y = resample_poly(y48, 1, 3)                                       # 48 kHz -> 16 kHz
+
+    if loss_pct > 0:                                                   # mất gói trên trục thời gian 20 ms
+        step = int(0.020 * SR)
+        rng = np.random.default_rng(seed + 977)
+        n_frames = len(y) // step
+        fade = np.linspace(1.0, 0.0, step)
+        for i in rng.permutation(n_frames)[: int(n_frames * loss_pct / 100.0)]:
+            a, b = i * step, (i + 1) * step
+            y[a:b] = y[a - step: a] * fade if i > 0 else 0.0           # lặp gói trước, tắt dần
+    return (y[: len(wave)] if len(y) >= len(wave) else np.pad(y, (0, len(wave) - len(y)))).astype(np.float32)
+
+
 def simulate(wave: np.ndarray, spec: str, seed: int = 1, pool: Optional[List[np.ndarray]] = None, pad_s: float = 1.5) -> np.ndarray:
     """Áp công thức `spec` lên `wave` (float32 mono 16 kHz). `pool`: các lời nói khác cho babble/cafe."""
-    noise_kind, snr, phone, codec = parse_spec(spec)
+    cfg = parse_spec(spec)
+    noise_kind = cfg["noise"]
     rng = np.random.default_rng(seed)
     pad = np.zeros(int(pad_s * SR), np.float32)
     x = np.concatenate([pad, wave.astype(np.float32), pad])
@@ -142,7 +213,9 @@ def simulate(wave: np.ndarray, spec: str, seed: int = 1, pool: Optional[List[np.
         n = len(x)
         noise = {"white": lambda: white_noise(n, rng), "street": lambda: street_noise(n, rng),
                  "babble": lambda: babble_noise(n, rng, pool or []), "cafe": lambda: cafe_noise(n, rng, pool or [])}[noise_kind]()
-        x = mix_at_snr(x, noise, snr)
-    if phone:
-        x = phone_channel(x, codec)
+        x = mix_at_snr(x, noise, cfg["snr"])
+    if cfg["phone"]:
+        x = phone_channel(x, cfg["codec"])
+    if cfg["opus_kbps"]:
+        x = opus_channel(x, cfg["opus_kbps"], cfg["loss_pct"], seed)
     return np.clip(x, -1.0, 1.0).astype(np.float32)
