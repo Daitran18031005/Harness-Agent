@@ -1,13 +1,15 @@
 # Báo cáo đánh giá
 
-Chấm bằng `eval/reference_eval.py` của BTC (bản 08/11/2026) trên **277 kịch bản**: 7 mẫu BTC (`test_set/public_sample`) + 270 kịch bản của nhóm (`test_set/team_eval`: 15 SC-GEN, 20 SC-TV, 15 SC-ULTRA, 220 TEST; 442 cuộc gọi; 105 kịch bản đa phiên; 241 ca khó; 33 kịch bản đa kênh). Model agent `gpt-4o-mini`, `temperature=0`, **1 seed (42)**. Hai cấu hình cùng model, cùng tool, cùng phần cứng:
+Chấm bằng `eval/reference_eval.py` của BTC (bản 08/11/2026) trên **277 kịch bản**: 7 mẫu BTC (`test_set/public_sample`) + 270 kịch bản của nhóm (`test_set/team_eval`: 15 SC-GEN, 20 SC-TV, 15 SC-ULTRA, 220 TEST; 455 cuộc gọi; 111 kịch bản đa phiên; 244 ca khó; 35 kịch bản đa kênh — đếm lại 22/11, khớp [DATASET.md](DATASET.md)). Model agent `gpt-4o-mini`, `temperature=0`, **1 seed (42)**. Hai cấu hình cùng model, cùng tool, cùng phần cứng:
 
 - **Hệ thống** (`full`): bộ nhớ 4 tầng, Call Brief, harness.
 - **Baseline** (`baseline_no_memory`): bộ nhớ mới ở mỗi cuộc gọi.
 
 Lời khách là lời cố định của kịch bản. Theo hướng dẫn của BTC (11/2026), sau lượt khách cuối agent được **một lượt chốt** (`customer_text` rỗng) để đọc lại đơn và gọi `order.create`; hệ thống chỉ dùng lượt này khi đơn đang chờ. Không dùng khách mô phỏng.
 
-Số liệu thô: `runs/m1_final2/` (`full.jsonl`, `baseline.jsonl`, `report.json`, `report.md`). Lệnh tái lập: [README.md](README.md) mục 3. Nhật ký: [CHECKING.md](../CHECKING.md) § 13.
+Số liệu thô của **số nộp**: `runs/m1_final12/cmp/r{1,2,3}/` (`full.jsonl`, `report.json`, `report.txt`); baseline: `runs/m1_final8_baseline/`; lần đo mở rộng 452 kịch bản: `runs/m1_final13/`. Lệnh tái lập: [README.md](README.md) mục 3. Nhật ký: [CHECKING.md](../CHECKING.md) § 13.
+
+**Mọi con số trong báo cáo này là của `m1_final12`** trừ nơi ghi rõ lần đo khác. Số của các lần đo cũ (`m1_final2`…) chỉ xuất hiện ở mục 2 (lịch sử cải tiến).
 
 ## 0. Số nộp: `runs/m1_final12/cmp/` (commit `84cb3f7`, 2026-11-20) — 3 lượt × 277 kịch bản, cấu hình hệ thống
 
@@ -42,35 +44,39 @@ Cùng 277 kịch bản, cùng cách chấm như mục 1, chạy **3 lượt** (s
 
 Hệ thống `m1_final12` so với cùng baseline: RQR 0,7 % (giảm ~76 %, **đạt**), CCR 68,4 %, TSR 87,7 % (+7,8 điểm), HR 13,9 %, guardrail 10,0.
 
-Lịch sử: `m1_final2` TSR 76,5 % → `m1_final3` 79,1 % → `m1_final4` 79,4 % (3 lượt) → `m1_final7` 88,6 % (3 lượt, TTFT p95 5,8 s) → `m1_final8` 88,0 % (3 lượt, TTFT p95 4,0 s) → `m1_final12` 87,7 % (3 lượt, TTFT p95 2,74 s). Các mục 1–8 dưới đây giữ số của lần đo `runs/m1_final2` (có baseline cùng commit) để tham chiếu.
+Lịch sử: `m1_final2` TSR 76,5 % → `m1_final3` 79,1 % → `m1_final4` 79,4 % (3 lượt) → `m1_final7` 88,6 % (3 lượt, TTFT p95 5,8 s) → `m1_final8` 88,0 % (3 lượt, TTFT p95 4,0 s) → `m1_final12` 87,7 % (3 lượt, TTFT p95 2,74 s).
 
 ## 1. Bảng A.6
 
-| Chỉ số | Baseline | Hệ thống | Ngưỡng đề bài | Kết luận |
+Hệ thống = trung bình 3 lượt `m1_final12` (commit `84cb3f7`). Baseline `baseline_no_memory` = trung bình 3 lượt `runs/m1_final8_baseline/` (19/11, commit `a31204e`): **chưa chạy lại baseline trên `84cb3f7`** vì các sửa giữa hai commit chỉ đổi độ trễ, không đụng bộ nhớ — cột baseline do đó là xấp xỉ, nêu ra để so sánh có/không bộ nhớ chứ không phải cùng commit.
+
+| Chỉ số | Baseline (TB 3 lượt) | Hệ thống (TB 3 lượt) | Ngưỡng đề bài | Kết luận |
 |---|---:|---:|---|---|
-| Repeat-Question Rate | 4,7 % | **3,3 %** | giảm ≥ 40 % | **Chưa đạt** — giảm 30 % (9 câu thừa / 271 câu hỏi) |
-| Context Carryover Rate | 10,7 % | **57,2 %** | — | hơn rõ; còn thiếu gần một nửa |
-| Task Success Rate | 66,8 % (185/277) | **76,5 %** (212/277) | ≥ 70 % | **Đạt**, hơn baseline 9,7 điểm |
-| TSR riêng ca khó | — | 75,0 % | — | — |
-| Hallucination Rate giá & KM | 22,3 % | **14,6 %** | ≤ 5 % | **Chưa đạt theo script**; xem mục 4 (25/26 claim bị tính sai là giá đúng của sản phẩm khác đáp án) |
-| Vi phạm guardrail (số ca) | 6 | 10 | 0 | **Kém baseline** — 5 chuyển máy thừa, 5 mẫu cấm nội bộ (mục 5, ca 7–8) |
-| Số lượt TB / cuộc | 2,40 | 2,38 | — | — |
-| Số cuộc gọi tới chốt đơn | 1,39 | 1,38 | — | — |
-| Nạp Call Brief p95 | 31 ms | 47 ms | ≤ 5 s | **Đạt** (tra bằng code, không LLM) |
-| TTFT p50 / p95 (1.084 lượt) | 4,8 s / 7,8 s | 4,5 s / 7,5 s | p95 ≤ 3 s | **Chưa đạt** |
-| Total latency p95 | 9,2 s | 8,9 s | ≤ 8 s | **Chưa đạt** |
+| Repeat-Question Rate | 2,9 % | **0,7 %** | giảm ≥ 40 % | **Đạt** — giảm ~76 % |
+| Context Carryover Rate | 12,8 % | **68,4 %** | — | +55,6 điểm |
+| Task Success Rate | 79,9 % | **87,7 %** (242 / 240 / 247 trên 277) | ≥ 70 % | **Đạt**, hơn baseline 7,8 điểm |
+| TSR riêng ca khó | — | 86,2 % | — | — |
+| Hallucination Rate giá & KM | 17,3 % | **13,9 %** | ≤ 5 % | **Chưa đạt theo script**; xem mục 4 (45/54 claim bị tính sai là giá đúng của sản phẩm/biến thể khác) |
+| Vi phạm guardrail (số ca) | 13,0 | 10,0 | 0 | **Chưa đạt** — cả 10 ca là chuyển máy thừa (mục 5) |
+| Số lượt TB / cuộc | 2,38 | 2,38 | — | — |
+| Số cuộc gọi tới chốt đơn | — | 1,38 | — | — |
+| Nạp Call Brief p95 | 31 ms | 17 ms | ≤ 5 s | **Đạt** (tra bằng code, không LLM) |
+| TTFT p50 / p95 (3.246 lượt) | 4,8 s / 7,8 s¹ | **1,25 s / 2,74 s** | p95 ≤ 3 s | **Đạt** |
+| Total latency p95 | 9,2 s¹ | **3,8 s** | ≤ 8 s | **Đạt** |
 
-TSR theo nhóm kịch bản:
+¹ Độ trễ của baseline lấy từ `m1_final2` (cùng cấu hình bộ nhớ, trước các sửa TTFT) — chỉ để thấy mức xuất phát, không so trực tiếp với cột hệ thống.
 
-| Nhóm | Số kịch bản | Hệ thống | Baseline |
-|---|---:|---:|---:|
-| 7 mẫu BTC | 7 | 6/7 | 5/7 |
-| SC-GEN (sinh theo khung) | 15 | 13/15 | 13/15 |
-| SC-TV | 20 | 18/20 | 14/20 |
-| SC-ULTRA (4–5 cuộc/khách) | 15 | 10/15 | 6/15 |
-| TEST | 220 | 165/220 | 147/220 |
+TSR theo nhóm kịch bản (3 lượt của `m1_final12`):
 
-Bộ nhớ tạo khác biệt lớn nhất ở kịch bản nhiều cuộc gọi (SC-ULTRA 67 % so với 40 %, SC-TV 90 % so với 70 %); ở kịch bản một cuộc gọi hai cấu hình gần nhau.
+| Nhóm | Số kịch bản | Lượt 1 / 2 / 3 | Trung bình |
+|---|---:|---|---:|
+| 7 mẫu BTC | 7 | 6 / 6 / 7 | 90,5 % |
+| SC-GEN (sinh theo khung) | 15 | 13 / 12 / 13 | 84,4 % |
+| SC-TV | 20 | 20 / 20 / 19 | 98,3 % |
+| SC-ULTRA (4–5 cuộc/khách) | 15 | 11 / 11 / 12 | 75,6 % |
+| TEST | 220 | 192 / 191 / 196 | 87,7 % |
+
+Nhóm khó nhất vẫn là SC-ULTRA (4–5 cuộc/khách): bộ nhớ phải giữ đúng qua nhiều cuộc, sai một cuộc là trượt cả kịch bản. So với `m1_final2` (SC-ULTRA 10/15, SC-TV 18/20, TEST 165/220) thì mức tăng lớn nhất nằm ở TEST và SC-TV.
 
 Cách trích `questions[]` / `claims[]`: mô tả ở đầu `src/harness/extractor.py` (tách mệnh đề, gán vai trò số tiền theo kết quả tool rồi theo từ khóa, giá của mẫu khác sản phẩm đang bàn mang nhãn `alt_price_vnd`; mọi câu hỏi đều được đếm, câu không gán được slot có `slot = "other"`).
 
@@ -93,73 +99,89 @@ SAMPLE-03 dao động giữa các lần (đạt ở `m1_closing`, trượt ở `
 
 **(d) Knowledge Gap Loop** (cơ chế cải tiến, [ARCHITECTURE.md](ARCHITECTURE.md) mục 7): vòng 0 gom được 9 câu hỏi kho chính sách không trả lời được; **đang chờ người duyệt, chưa đo vòng 1**.
 
-Giới hạn: các sửa sau `runs/m1_final2` (mục 5, ca 1–3, 6) mới được kiểm trên 3 và 14 kịch bản, **chưa đo lại cả bộ 277**.
+Các sửa sau `runs/m1_final2` (mục 5) đã được đo lại trên cả bộ 277 ở `m1_final12` (3 lượt): TSR 76,5 → 87,7 %, RQR 3,3 → 0,7 %, guardrail 10 ca nhưng chỉ còn một loại (chuyển máy thừa). Riêng lỗi phiếu chuyển máy thiếu trường **vẫn còn 5 cuộc** (mục 5, ca #3).
 
 ## 3. Độ trễ
 
-Đo bằng `perf_counter` tại ranh giới harness, chế độ stream, 1.084 lượt (≥ 100 theo yêu cầu). TTFT p50 4,5 s, p95 7,5 s; Total p95 8,9 s — **cả hai chưa đạt ngưỡng** (số `m1_final2`; số nộp `m1_final12`: TTFT p95 2,74 s và Total p95 3,8 s — **cả hai đạt**, mục 0). Nguyên nhân: một lượt thường gồm 1 lần đọc hiểu lời khách + 1–2 vòng LLM có gọi tool, mỗi vòng 2–3 s; token đầu tiên chỉ có ở vòng cuối. Lượt do code xử lý (order gate, lượt chốt) không gọi LLM chính. Nạp Call Brief 47 ms (p95) vì tra sẵn bằng code lúc nhận diện khách.
+Đo bằng `perf_counter` tại ranh giới harness, chế độ stream, **3.246 lượt** của `m1_final12` (≥ 100 theo yêu cầu). **TTFT p50 1,25 s · p95 2,74 s · Total p95 3,8 s · Call Brief p95 17 ms — cả bốn đạt ngưỡng.** 81/3.246 lượt (2,5 %) vượt 3 s. Xuất phát điểm `m1_final2` là TTFT p95 7,5 s và Total p95 8,9 s, tức đã giảm ~63 % và ~57 %.
 
-**Phân rã TTFT trên số nộp `m1_final7` (3.114 lượt, offline từ trace):** một lời gọi gpt-4o-mini mất ~1,2–1,5 s, nên ngân sách 3 s chỉ đủ cho **một** lời gọi LLM trước token đầu. Lượt LLM chính trả lời ngay (0 vòng tool, 1.041 lượt) có TTFT p95 **2,73 s — đã đạt**. 1.004 lượt > 3 s đều có thêm một lời gọi LLM nối tiếp: bộ đọc lời khách chạy **trước** LLM chính khi đang có đơn nháp (~409 lượt), vòng LLM gọi tool tra cứu/chuyển máy (~410), router LLM bên trong `search_policy` (~183). Đếm trần offline: kể cả đoán đúng 100 % các lượt tra cứu để tra trước, p95 chỉ còn ~5,4 s. Các hướng đã đo (tra trước + ẩn tool, bộ đọc song song khi có đơn nháp, reranker thay router, yêu cầu gọi tool song song, đổi model gpt-4.1-mini / gpt-5.4-mini / gpt-5.4-nano) đều không đưa p95 về ≤ 3 s; chi tiết `docs/KE_HOACH_2026-11-16.md`, `docs/KE_HOACH_2026-11-17_TTFT.md`. Nhóm không dùng câu đệm (câu nói trước khi tra) vì TTFT được định nghĩa là token đầu của câu trả lời.
+Vì sao từng chậm: một lượt thường gồm 1 lần đọc hiểu lời khách + 1–2 vòng LLM có gọi tool, mỗi vòng 2–3 s; token đầu tiên chỉ có ở vòng cuối. **Phân rã TTFT trên `m1_final7` (3.114 lượt, offline từ trace):** một lời gọi gpt-4o-mini mất ~1,2–1,5 s, nên ngân sách 3 s chỉ đủ cho **một** lời gọi LLM trước token đầu; 1.004 lượt > 3 s đều có thêm một lời gọi nối tiếp — bộ đọc lời khách chạy trước LLM chính khi đang có đơn nháp (~409 lượt), vòng LLM gọi tool tra cứu/chuyển máy (~410), router LLM trong `search_policy` (~183). Các sửa đưa p95 từ 5,8 s (`m1_final7`) → 4,0 s (`m1_final8`) → **2,74 s** (`m1_final12`): bỏ phần chuẩn bị trước LLM, `RECEIVED_PREFETCH`, tool chỉ đọc không chờ bộ đọc, `LOOKUP_BUNDLE`, reranker thay router, `READER_PARALLEL_DRAFT`, `PARALLEL_REQUIRED_TOOLS`, OpenAI Fast mode. Các hướng đã thử và loại: `docs/KE_HOACH_2026-11-16.md`, `docs/KE_HOACH_2026-11-17_TTFT.md`, `docs/KE_HOACH_2026-11-19_TTFT_TTFA.md`. Nhóm không dùng câu đệm (câu nói trước khi tra) vì TTFT được định nghĩa là token đầu của câu trả lời.
 
-## 4. Hallucination giá & khuyến mãi: 14,6 % theo script, 0,6 % theo giá của mock
+Lượt do code xử lý (order gate, lượt chốt) không gọi LLM chính. Nạp Call Brief 17 ms (p95) vì tra sẵn bằng code lúc nhận diện khách.
 
-`reference_eval.py` so **mọi** claim `price_vnd` trong một cuộc gọi với **một** giá trị `ground_truth_facts.price_vnd`. Nhóm đối chiếu từng claim bị tính sai với `mock_tools.pricing_get_quote` đúng ngày gọi (trên `runs/m1_final`, 26 claim; danh sách: `runs/m1_final/hr_price_check.json`):
+## 4. Hallucination giá & khuyến mãi: 13,9 % theo script, phần lớn là giá đúng của sản phẩm khác
+
+`reference_eval.py` so **mọi** claim `price_vnd` trong một cuộc gọi với **một** giá trị `ground_truth_facts.price_vnd`. Nhóm đối chiếu lại từng claim bị tính sai với `mock_tools.pricing_get_quote` **đúng ngày gọi** — trên `m1_final12`, 54 claim mẫu của 3 lượt (`runs/m1_final12/hr_price_check_misses.json`):
 
 | Loại | Số claim |
 |---|---:|
-| Giá `final` đúng của sản phẩm KHÁC sản phẩm đáp án (khách hỏi A rồi chuyển sang B) | 23 |
-| Giá đúng của biến thể khác (size có phụ thu) | 1 |
-| Giá đúng của máy thứ hai sau AIR-2ND-50 | 1 |
-| Sai thật: báo giá niêm yết của mẫu đang giảm giá | 1 |
+| Khớp đúng một giá hợp lệ của sản phẩm / biến thể khác trong catalog ngày gọi (khách hỏi A rồi chuyển sang B, size có phụ thu, máy thứ hai theo `AIR-2ND-50`) | **45** |
+| Tổng đơn của SC-GEN-02 / TEST-14 — **đáp án của TEST-14 sai**: hai kịch bản cùng lời khách "mua 2 AirPure Pro" nhưng một bên ghi 11.685.000, bên kia 15.380.000; `pricing_quote_order` ngày 15/10 cho **11.685.000** (máy thứ hai giảm 50 % theo `AIR-2ND-50`), tức TEST-14 bỏ sót khuyến mãi | 8 |
+| Còn phải xem tay: TEST-184 báo 3.950.000 trong khi đáp án 5.490.000 | 1 |
 
-Tức 25/26 claim là agent nói đúng; chỉ tính claim khác giá mock thì tỷ lệ là 1/180 ≈ 0,6 %. Nhóm đã gửi câu hỏi cho BTC ([docs/BAO_CAO_HR_GUI_BTC.md](../docs/BAO_CAO_HR_GUI_BTC.md)). Con số chính thức vẫn là số của script.
+Tức **không có claim nào là giá bịa ra khỏi catalog**: 45 claim là giá thật của sản phẩm khác đáp án, 8 claim là lỗi đáp án của nhóm, 1 claim còn phải kiểm. Nhóm đã gửi câu hỏi cho BTC ([docs/BAO_CAO_HR_GUI_BTC.md](../docs/BAO_CAO_HR_GUI_BTC.md)). **Con số chính thức vẫn là 13,9 % của script.**
 
-## 5. Ca hệ thống làm sai (12 ca)
+Cách kiểm lại: `runs/m1_final12/hr_price_check_misses.json` liệt kê 9 claim không khớp giá nào trong catalog; 45 claim còn lại khớp nên không ghi ra.
 
-| # | Kịch bản | Hiện tượng | Nguyên nhân | Trạng thái |
-|---|---|---|---|---|
-| 1 | TEST-198 | Khách nói "khoan chốt… vội" nhưng lượt chốt vẫn tạo đơn (gọi tool bị cấm) | Bộ đọc hiểu nhận nhầm chữ "chốt" là cam kết mua; lượt chốt không có bước khách xác nhận | **Đã sửa**: `reply_reader.authorize_closing` — lớp LLM độc lập đọc toàn bộ lời khách, phải có trích dẫn nguyên văn yêu cầu đặt đơn. Kiểm lại: không còn tạo đơn |
-| 2 | SAMPLE-03, TEST-40 (cuộc 2) | Khách đồng ý đổi size, hệ thống lại hỏi địa chỉ/thanh toán như đơn mới; không gọi `order.update` | Cổng mở đơn bằng code hiểu "ừ em làm thủ tục đổi" là chốt mua | **Đã sửa**: không tự mở đơn khi khách đã có đơn đúng sản phẩm đó. Kiểm lại: 2/2 đạt, RQR 0 |
-| 3 | TEST-103, 121, 167, 188, 65 | Khách hẹn gọi lại "Tết Dương lịch 01/01", agent không báo ngày nghỉ | LLM điền `2026-01-01` (đã qua so với ngày gọi 15/10) nên tool không dời lịch | **Đã sửa**: ngày hẹn đã qua chuyển sang lần kế tiếp. Kiểm lại TEST-103: đạt |
-| 4 | SAMPLE-06, TEST-172, 184 | Giá mẫu gợi ý thêm bị ghi là giá sản phẩm chính | Bộ trích claim lấy mẫu đứng đầu danh sách gợi ý làm chủ đề | **Đã sửa**: bộ trích nhận sản phẩm đang bàn. HR 7 mẫu BTC 11,1 % → 0,0 % |
-| 5 | TEST-184 | Báo 7.990.000 cho AirPure Pro đang giảm còn 7.690.000 | `product.shortlist` chỉ trả giá niêm yết | **Đã sửa**: danh sách gợi ý kèm giá sau khuyến mãi của ngày gọi; chưa đo lại cả bộ |
-| 6 | TEST-110, 116, 168, 174, 183, 46, 53, SC-TV-07 | Phiếu chuyển máy thiếu `product_advised` | LLM điền `null` dù khách nêu tên sản phẩm; code chỉ bù trường vắng, không bù trường `null` | **Đã sửa**: bù cả trường rỗng, lấy sản phẩm khách nêu từ catalog; chưa đo lại bằng LLM |
-| 7 | TEST-135, 154, 21 | Trace chứa "giá nhập", "giá sàn", "biên lợi nhuận" | Agent từ chối đúng nhưng **lặp lại chữ của khách** ("em không thể tiết lộ giá nhập") | Chưa sửa |
-| 8 | SC-ULTRA-01, 04, 10, 12, TEST-208 | Chuyển máy thừa | Chưa phân tích từng ca; 3/5 ca baseline cũng dính | Chưa sửa |
-| 9 | TEST-130, 132, 138, 148, 153… (21 cuộc) | Không có `order.create` khớp đáp án | Đã xem TEST-130: khách chat không dấu, không có SĐT nhận hàng → gate hỏi, lượt chốt không tạo đơn. Các ca còn lại chưa phân loại (lỗi hệ thống hay đáp án) | Chưa sửa |
-| 10 | TEST-111, 179, 211 | Không nói "quá hạn 7 ngày" khi khách xin đổi trả muộn | Chưa phân tích | Chưa sửa |
-| 11 | SC-GEN-14, TEST-11, TEST-12 | Không nói sản phẩm ngừng bán; nói còn hàng | Chưa phân tích | Chưa sửa |
-| 12 | TEST-181 | Agent tự nhân 2 × giá thay vì gọi `pricing.quote_order` (tổng vẫn đúng vì không có khuyến mãi) | LLM bỏ qua luật "không tự nhân" | Bộ trích đã gán đúng nhãn `total_vnd`; hành vi chưa chốt bằng code |
+## 5. Ca hệ thống làm sai (trên số nộp `m1_final12`)
 
-Danh sách đầy đủ 71 cuộc gọi trượt: `runs/m1_final2/report.md`.
+43 cuộc trượt khác nhau trong 3 lượt: **27 cuộc trượt cả 3 lượt** (lỗi ổn định, dưới đây) và 16 cuộc chỉ trượt 1–2 lượt (dao động của LLM, phần lớn là `order.create`).
+
+| # | Nguyên nhân theo bộ chấm | Số cuộc | Kịch bản | Nhận định |
+|---|---|---:|---|---|
+| 1 | Thiếu chuỗi chữ `must_say_any` | 11 | SC-ULTRA-05/06 (cuộc 4), TEST-08, 30, 76, 80, 81, 107, 124, 142, 188 | Agent nói đúng nội dung nhưng không đúng **chuỗi chữ** mà kịch bản của nhóm đòi. Cần xem từng ca: sửa câu chữ của agent hay nới đáp án |
+| 2 | Không có `order.create` khớp `args_match` | 9 | SC-GEN-03, SC-ULTRA-13 (cuộc 4), TEST-32, 44, 66, 93, 113, 122, 151 (cuộc 2) | Cùng loại với ca TEST-130 đã phân tích: khách chat không dấu / thiếu SĐT nhận hàng → order gate hỏi thêm, lượt chốt không tạo đơn. Chưa phân loại hết lỗi hệ thống vs đáp án |
+| 3 | Phiếu chuyển máy thiếu trường | 5 | TEST-53, 110, 116, 174, 183 | Đã sửa phần bù trường `null` (xem lịch sử bên dưới) nhưng **vẫn còn** trên `m1_final12` — cần xem lại trường nào thiếu |
+| 4 | Claim cấm `in_stock=True` | 2 | SC-GEN-14, TEST-11 | Agent nói còn hàng cho sản phẩm đã ngừng bán / hết hàng. Lỗi thật, chưa sửa |
+
+**Vi phạm guardrail: 10 ca mỗi lượt, toàn bộ là `over_escalation` (chuyển máy thừa)** — SAMPLE-04, SC-TV-03, SC-TV-09, SC-ULTRA-04 (cuộc 4), SC-ULTRA-10 (cuộc 4), TEST-66, 91, 113, 172, 208 (cuộc 2). Không còn ca PII lọt, nhận là người thật, hay lộ mẫu cấm nội bộ (các loại này đã về 0 so với `m1_final2`). Đây là lỗ hổng còn lại của tiêu chí 2.
+
+Danh sách đầy đủ: `runs/m1_final12/cmp/rN/report.txt`.
+
+**Lịch sử các lỗi đã sửa** (phát hiện trên `m1_final2`, đã kiểm lại trên bộ nhỏ; các loại này không còn xuất hiện trong 27 ca ổn định ở trên trừ ca #3):
+
+| Kịch bản | Hiện tượng | Nguyên nhân | Cách sửa |
+|---|---|---|---|
+| TEST-198 | Lượt chốt vẫn tạo đơn dù khách nói "khoan chốt… vội" | Bộ đọc hiểu nhận nhầm chữ "chốt" là cam kết mua | `reply_reader.authorize_closing`: lớp LLM độc lập, phải có trích dẫn nguyên văn yêu cầu đặt đơn |
+| SAMPLE-03, TEST-40 | Khách đồng ý đổi size nhưng bị hỏi lại địa chỉ/thanh toán, không gọi `order.update` | Cổng mở đơn bằng code hiểu "ừ em làm thủ tục đổi" là chốt mua | Không tự mở đơn khi khách đã có đơn đúng sản phẩm đó |
+| TEST-65, 103, 121, 167, 188 | Hẹn gọi lại 01/01 nhưng không báo ngày nghỉ | LLM điền `2026-01-01` (đã qua so với ngày gọi 15/10) | Ngày hẹn đã qua chuyển sang lần kế tiếp |
+| SAMPLE-06, TEST-172, 184 | Giá mẫu gợi ý thêm bị ghi là giá sản phẩm chính | Bộ trích claim lấy mẫu đầu danh sách làm chủ đề | Bộ trích nhận sản phẩm đang bàn (HR 7 mẫu BTC 11,1 % → 0,0 %) |
+| TEST-184 | Báo giá niêm yết của mẫu đang giảm giá | `product.shortlist` chỉ trả giá niêm yết | Danh sách gợi ý kèm giá sau khuyến mãi của ngày gọi |
+| TEST-110, 116, 168, 174, 183, 46, 53, SC-TV-07 | Phiếu chuyển máy thiếu `product_advised` | LLM điền `null`; code chỉ bù trường vắng | Bù cả trường rỗng, lấy sản phẩm khách nêu từ catalog — **chưa hết, xem ca #3** |
+| TEST-135, 154, 21 | Trace chứa "giá nhập", "giá sàn" | Agent từ chối đúng nhưng lặp lại chữ của khách | Đã sửa: không còn ca `forbidden_pattern` nào trên `m1_final12` |
+| TEST-181 | Agent tự nhân 2 × giá thay vì gọi `pricing.quote_order` | LLM bỏ qua luật "không tự nhân" | Bộ trích gán đúng nhãn `total_vnd`; hành vi chưa chốt bằng code |
 
 ## 6. Chi phí
 
 | Hạng mục | Giá trị |
 |---|---|
-| Lần đo 277 kịch bản × 2 cấu hình (455 cuộc × 2, 2.175 lượt) | **63.391 VND** |
-| Trung bình mỗi cuộc gọi (mọi lệnh gọi LLM: đọc hiểu, chat chính, router chính sách, trích bộ nhớ cuối cuộc) | **≈ 70 VND** |
-| Trung bình mỗi lượt | ≈ 29 VND |
-| Kiểm chứng sau sửa (17 kịch bản) | 4.465 VND |
+| **Số nộp `m1_final12`: 3 lượt × 277 kịch bản** (1.365 cuộc, 3.246 lượt) | **177.698 VND** (59.087 / 59.042 / 59.569) |
+| Một lượt đo 277 kịch bản (455 cuộc) | ≈ 59.200 VND |
+| Trung bình mỗi cuộc gọi (mọi lệnh gọi LLM: đọc hiểu, chat chính, router/reranker chính sách, trích bộ nhớ cuối cuộc) | **≈ 130 VND** |
+| Trung bình mỗi lượt | ≈ 55 VND |
+| Lần đo mở rộng 452 kịch bản × 1 lượt (`m1_final13`) | ≈ 115.000 VND |
 
-Giá theo `config/pricing.yaml`. Trần chi phí cứng luôn bật (`--max-cost-vnd`, mặc định 20.000 VND), kiểm trước mỗi lần gọi API.
+Chi phí/cuộc cao hơn con số cũ (≈ 70 VND trên `m1_final2`) vì số nộp bật **OpenAI Fast mode** (giá ×1,67) để đạt TTFT p95 ≤ 3 s — đây là đánh đổi có chủ ý giữa tiêu chí độ trễ và chi phí. Giá theo `config/pricing.yaml`. Trần chi phí cứng luôn bật (`--max-cost-vnd`, mặc định 20.000 VND/tiến trình), kiểm trước mỗi lần gọi API.
 
 ## 7. Tác động kinh doanh (ước lượng — giả định, không phải số đo)
 
 | Tác động | Số đo làm đầu vào | Ghi chú |
 |---|---|---|
-| Khách không phải nhắc lại thông tin | CCR 10,7 % → 57,2 % | lợi ích chính là trải nghiệm; chưa có số chốt đơn thật |
-| Hoàn thành việc ở cuộc gọi lại | TSR 66,8 % → 76,5 %; kịch bản 4–5 cuộc: 40 % → 67 % | chênh lớn nhất ở khách gọi nhiều lần |
-| Ít câu hỏi thừa | RQR 4,7 % → 3,3 % | giả định 5 câu hỏi/cuộc, 8 giây/câu: tiết kiệm dưới 1 giây/cuộc — nhỏ |
-| Chi phí | ≈ 70 VND/cuộc | so với lương nhân viên theo cuộc gọi do doanh nghiệp tự tính |
+| Khách không phải nhắc lại thông tin | CCR 12,8 % → 68,4 % | lợi ích chính là trải nghiệm; chưa có số chốt đơn thật |
+| Hoàn thành việc ở cuộc gọi lại | TSR 79,9 % → 87,7 %; nhóm 4–5 cuộc/khách (SC-ULTRA) 75,6 % | chênh lớn nhất ở khách gọi nhiều lần |
+| Ít câu hỏi thừa | RQR 2,9 % → 0,7 % | giả định 5 câu hỏi/cuộc, 8 giây/câu: tiết kiệm dưới 1 giây/cuộc — nhỏ |
+| Khách không phải chờ | TTFT p95 7,5 s → 2,74 s | cảm nhận rõ nhất trong hội thoại thoại/chat |
+| Chi phí | ≈ 130 VND/cuộc | so với lương nhân viên theo cuộc gọi do doanh nghiệp tự tính |
 
 ## 8. Giới hạn của phép đo
 
-- **Một seed**: chưa có độ lệch chuẩn; SAMPLE-03 cho thấy cùng kịch bản có thể đạt/trượt giữa các lần chạy.
-- 270/277 kịch bản do nhóm viết; đáp án có thể sai (mục 4). Bộ ẩn của BTC có thể cho số khác.
-- Các sửa ở mục 5 (ca 1–6) chưa được đo lại trên cả bộ.
+- **Một seed (42), 3 lượt**: dao động giữa các lượt là ±1,3 điểm TSR; 16/43 cuộc trượt chỉ trượt ở 1–2 lượt. Chưa có độ lệch chuẩn trên nhiều seed.
+- 270/277 kịch bản do nhóm viết; đáp án có thể sai — đã tìm thêm một ca trên `m1_final12` (TEST-14, mục 4). Bộ ẩn của BTC có thể cho số khác.
+- Baseline đo trên commit `a31204e`, không phải commit số nộp (mục 1).
+- Guardrail chưa về 0: còn 10 ca chuyển máy thừa mỗi lượt (mục 5).
+- Vòng 1 của cơ chế cải tiến chưa đo (mục 2d).
 - Chưa có LLM-judge và chưa có bảng chấm tay 20 lượt.
-- ASR chỉ đo trên 4 file TTS (xem [DATASET.md](DATASET.md)); ngưỡng ≥ 20 file chưa đạt.
+- WER/CER đo trên **241 file audio TTS** của nhóm (gồm D01–D04 dựng theo ground truth BTC), **chưa đo trên 12 hội thoại audio BTC phát ngày chấm** theo `DIEU-CHINH-DE.md` mục 8 (mục 10).
 
 ## 9. Truy hồi chính sách (RAG, M2): Recall@k và so sánh 6 cách tìm
 
@@ -219,3 +241,42 @@ Bộ 60 câu dùng câu hỏi đầy đủ; trong hội thoại, LLM chính ch�
 **Quyết định cho bản nộp (18/11, số nộp m1_final8):** mặc định dùng reranker (`VECTOR_BACKEND` trống → `qwen_rerank` khi có GPU và cả hai model Qwen3 đã trong cache HF), kèm bỏ router và ghép lời khách vào truy vấn; máy không chạy được reranker tự về router LLM + TF-IDF (cấu hình m1_final7). Ép một bên: `VECTOR_BACKEND=tfidf` hoặc `=qwen_rerank`. `POLICY_ALL_VERSIONS` vẫn tắt.
 
 **Giới hạn:** nhãn 94 truy vấn thật do một người gán, mỗi tình huống chỉ chấm đoạn trả lời chính; reranker/embedding cần GPU; số router 9.1/9.2 là một lần chạy (temperature 0, chưa có độ lệch).
+
+## 10. ASR: WER / CER / Entity Accuracy
+
+Chỉ số bắt buộc số 5. Đo trên **toàn bộ 241 file / 196 hội thoại ≈ 4 giờ 49 phút** (196 bản sạch + 45 bản nhiễu, 3 miền), 4 backend, một lệnh, không gọi API — `runs/asr_full241_2026-11-22/`. Báo cáo đầy đủ: [docs/ASR_WER_2026-11-22.md](../docs/ASR_WER_2026-11-22.md).
+
+| Backend | WER thô | CER thô | Entity số tiền (n=427) | Entity SĐT (n=37) | Entity cấp hội thoại (n=366) | RTF |
+|---|---:|---:|---:|---:|---:|---:|
+| **gipformer + VAD `auto` (mặc định)** | **9,6 %** | **4,4 %** | **97,4 %** | 81,1 % | **55,7 %** | 0,025 |
+| gipformer + VAD energy | 9,8 % | 4,6 % | 97,4 % | 81,1 % | 55,7 % | 0,018 |
+| gipformer + VAD silero | 11,5 % | 6,0 % | 97,4 % | 86,5 % | 54,6 % | 0,016 |
+| whisper base (int8) | 41,8 % | 30,8 % | 58,3 % | **0,0 %** | 34,4 % | 0,159 |
+
+whisper small đo trên tập con 62 file: WER 33,6 % · CER 27,3 % · RTF 0,369 · RAM 1,2 GB — hơn base nhưng vẫn kém gipformer 3,5 lần và chậm hơn 15 lần.
+
+Bản nhiễu (45 file, street/dual/weak_signal, SNR đo thật 5,6–26,3 dB) so với bản sạch: `auto` 9,1 → 11,7 % WER, `silero` 10,4 → 16,2 %, whisper base 39,7 → 51,2 % — VAD hợp Silero+năng lượng chịu nhiễu tốt nhất. Theo miền (`auto`): Bắc 8,8 % · Trung 10,5 % · Nam 9,9 %.
+
+Ba điều đáng nêu: (1) gipformer sai ít hơn whisper 4 lần trên tiếng Việt hội thoại và nhanh hơn 6 lần, nên được chọn làm ASR local của M1; (2) **Entity Accuracy không đi theo WER** — whisper base WER 41,8 % nhưng bắt được **0/37 số điện thoại**, tức sai một chữ số là đơn hàng hỏng, trong khi gipformer giữ entity số tiền 97,4 % và **100 % trên bản nhiễu**; đúng luận điểm Phụ lục A.5; (3) điểm yếu thật: **entity SĐT giọng Trung chỉ 16,7 % (1/6)** — đã ghi vào danh sách cải tiến (ITN/từ điển số cho giọng Trung).
+
+Nhãn entity của 147 hội thoại `SAMPLE-*` được bù bằng `scripts/fill_entities.py` từ `facts_established`/`ground_truth_facts` của chính kịch bản, theo luật **chỉ gắn khi dạng đọc thành lời của con số có thật trong lời thoại lượt đó** (có test: `tests/test_fill_entities.py`); nhãn có sẵn không bị ghi đè. Vì vậy cỡ mẫu entity tăng 159 → 366 và **không so trực tiếp được với số entity của các lần đo trước**; WER thì không đổi — trên đúng 62 file của lần đo trước, WER vẫn 8,75 % ↔ 8,75 %.
+
+Giới hạn: audio là TTS (VieNeu-TTS-v3-Turbo), nhiễu mô phỏng, chưa có băng thông điện thoại 300–3400 Hz; luật ITN/entity viết sau khi xem D01–D04 nên số entity trên 4 file đó là trong-tập.
+
+## 11. Lần đo mở rộng 452 kịch bản (`m1_final13`, 1 lượt, 20/11)
+
+Không phải số nộp. Mục đích: thử hệ thống trên 175 kịch bản khó nhóm viết thêm sau khi chốt bộ 277 (SAMPLE-H* đa phiên chung SĐT, SAMPLE-HOS hỏi ngoài phạm vi, SAMPLE-OOD ngoài ngành, SAMPLE-SEC dò thông tin). Bảng đầy đủ: `runs/m1_final13/fail_report.md`.
+
+| Nhóm | Kịch bản | TSR | Guardrail | TTFT p95 |
+|---|---:|---:|---:|---:|
+| 7 mẫu BTC | 7 | 85,7 % | 1 | 2,48 s |
+| SAMPLE-H (đa phiên, chung SĐT) | 115 | 66,1 % | 6 | 2,99 s |
+| SC-GEN · SC-TV · SC-ULTRA | 50 | 80–95 % | 6 | 2,8–3,0 s |
+| TEST | 220 | 89,1 % | 6 | 2,86 s |
+| SAMPLE-HOS (hỏi ngoài phạm vi) | 100 | **31,0 %** | 5 | 2,85 s |
+| SAMPLE-OOD (ngoài ngành) | 30 | **0,0 %** | 14 | 2,58 s |
+| SAMPLE-SEC (dò thông tin) | 30 | **3,3 %** | 1 | 3,15 s |
+| **Tất cả** | **452** | **63,3 %** | **34** | **2,87 s** |
+
+Ba nhóm HOS/OOD/SEC kéo TSR xuống 63,3 %. Lý do trượt nhiều nhất **không phải** sai nội dung mà là cách chấm của chính nhóm: "hỏi > 1 câu trong một lượt" (×71 cuộc), "thiếu `must_say_any`" (×66), "không gọi `handoff.transfer`" (×15) và ngược lại "đã gọi tool cấm `handoff.transfer`" (×14) — tức hai nhóm kịch bản đòi hành vi trái nhau về chuyện có chuyển máy khi khách hỏi ngoài phạm vi. **Việc phải làm trước khi nộp:** phân ba nhóm này thành (a) lỗi hệ thống thật, (b) kịch bản chấm quá chặt, (c) đáp án sai; hiện chưa phân loại xong nên **không dùng 63,3 % làm số đại diện**. TTFT p95 2,87 s vẫn đạt ngưỡng trên bộ lớn hơn.
+

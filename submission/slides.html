@@ -175,7 +175,7 @@
   <ul>
     <li><b>Chưa đạt ngưỡng:</b> RQR giảm 30 % (cần 40 %) · HR giá theo script · TTFT/Total p95 · guardrail kém baseline</li>
     <li><b>Phép đo:</b> 1 seed; 270/277 kịch bản do nhóm viết; 6 sửa sau lần đo mới kiểm trên 17 kịch bản</li>
-    <li><b>Audio / ASR:</b> 4 file TTS giọng Bắc (ngưỡng ≥ 40 cuộc / 1 giờ, WER trên ≥ 20 file)</li>
+    <li><b>Audio / ASR:</b> 241 file / 196 hội thoại / 4,8 giờ, 3 miền — WER 9,6 % · CER 4,4 % · entity số tiền 97,4 % (gipformer local, CPU). Hạn chế: toàn bộ là TTS, nhiễu mô phỏng</li>
     <li><b>Vòng cải tiến:</b> có cơ chế và 9 thiếu sót, chưa có số vòng 1</li>
     <li><b>Hệ thống:</b> order gate ở orchestrator (chưa ở mcp-crm); API một worker</li>
     <li class="sub">Mã nguồn, dataset, báo cáo: thư mục submission/ · chạy demo: python scripts/run_demo.py</li>

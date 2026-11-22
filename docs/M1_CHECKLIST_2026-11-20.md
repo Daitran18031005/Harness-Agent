@@ -7,16 +7,16 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 
 | Hạng mục M1 | Trạng thái | Bằng chứng / còn thiếu |
 |---|---|---|
-| ≥ 120 hội thoại transcript | 🟡 | `dialogs/ground_truth.json` 45 transcript + `dataset/asr` 29 cuộc + 277 kịch bản test (≈ 740 cuộc, chỉ lời khách). Thiếu một bộ ≥ 120 transcript đầy đủ hai phía. Cách rẻ: xuất trace `runs/m1_final12/cmp/r1/full.jsonl` thành transcript (không tốn LLM). |
-| ≥ 40 cuộc audio / ≥ 1 giờ | ❌ | Chỉ 4 file mp3 BTC (`BTC-Data-Vong1-TEAMS/asr/audio/D01–D04`, ≈ 2,5 phút). Cần TTS (edge-tts) ≥ 40 cuộc. |
+| ≥ 120 hội thoại transcript | ✅ | `BTC-Data-Vong1-TEAMS/asr/ground_truth_team_transcripts.json`: **174 transcript hai phía, 991 lượt, 43.160 từ** (xuất từ trace `runs/m1_final12/cmp/r1` ngày 22/11, không tốn LLM; chỉ giữ cuộc bộ chấm cho ĐẠT và không vi phạm guardrail) + 45 transcript có audio ở `ground_truth_team.json` + 29 cuộc `dataset/asr`. 26 cuộc bị loại để riêng ở `dialogs/ca_that_bai_m1_final12.json` cho phân tích lỗi. Phân bố: `dialogs/README_transcripts.md`. |
+| ≥ 40 cuộc audio / ≥ 1 giờ | ✅ | **244 file / 197 hội thoại / 4,9 giờ** sinh bằng VieNeu-TTS-v3-Turbo (22/11), bản sạch 196 file ≈ 3,9 giờ; 45 file nhiễu mô phỏng. Danh sách: `BTC-Data-Vong1-TEAMS/asr/manifest.json`. |
 | ≥ 30 khách đa phiên | ✅ | 211 kịch bản ≥ 2 cuộc trong `test_set/`. |
-| ≥ 10 khách gọi + chat (đa kênh) | ❓ | Đếm thô ~88 kịch bản có nhắc kênh chat/Zalo/FB; cần đếm chính xác theo trường `channel` và ghi vào `submission/DATASET.md`. |
-| 1 ngành · 2 miền giọng | 🟡 | 1 ngành có. Audio chỉ giọng Bắc → cần thêm giọng Nam (edge-tts `vi-VN-NamMinhNeural`/`HoaiMyNeural` + văn phong Nam). |
+| ≥ 10 khách gọi + chat (đa kênh) | ✅ | Đếm theo trường `channel` của từng cuộc (22/11): **35 kịch bản = 34 khách** trong bộ nộp 277 (18 hotline+Fanpage, 17 hotline+Zalo OA); cả 452 kịch bản thì 39 = 38 khách. Không có kịch bản nào chỉ toàn kênh chat. Kiểm lại: `python scripts/validate_scenarios.py --no-existing --scenarios BTC-Data-Vong1-TEAMS/test_set/team_eval --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --report` (dòng "Khách đa kênh"). Đã ghi vào `submission/DATASET.md`. |
+| 1 ngành · 2 miền giọng | ✅ | 3 ngành (gia dụng, mẹ & bé, thời trang); audio 3 miền: 113 Bắc · 70 Nam · 60 Trung. |
 | Catalog ≥ 30 SKU + chính sách | ✅ | BTC `catalog/products.json` 40 SKU + `policy/` 14 tài liệu. |
 | Persona ≥ 3 (do dự hỏi người nhà · so giá · đã mua gọi đổi/khiếu nại) | ✅ | `khach_do_du_hoi_nguoi_nha` 38, `khach_so_gia` 57, `khach_gay_gat_khieu_nai` 25 … |
 | ASR local (gipformer/Whisper) | ✅ | `model_ASR/` gipformer + VAD, `eval_asr.py`, whisper dự phòng. |
-| WER/CER trên ≥ 20 file + BTC audio | ❌ | `runs/asr_report.json` chỉ trên bộ nhỏ; README ghi rõ "WER chưa đo trên ≥ 20 file". Phụ thuộc mục audio ở trên. |
-| Entity accuracy số tiền + SĐT | 🟡 | Có code (`eval_asr.py`, `rescore_asr.py`); số trên ≥ 20 file chưa có. |
+| WER/CER trên ≥ 20 file + BTC audio | ✅ | **241 file / 196 hội thoại ≈ 4 giờ 49 phút** (gồm D01–D04 dựng theo ground truth BTC), 4 backend: gipformer `auto` WER 9,6 % · CER 4,4 % · entity số tiền 97,4 % (n=427) · entity SĐT 81,1 %, RTF 0,025 CPU. Báo cáo: `docs/ASR_WER_2026-11-22.md`, số thô `runs/asr_full241_2026-11-22/`. Còn thiếu: 12 hội thoại audio BTC phát ngày chấm (`DIEU-CHINH-DE.md` mục 8). |
+| Entity accuracy số tiền + SĐT | ✅ | 97,4 % (n=427) và 81,1 % (n=37) trên 241 file; nhãn của 147 hội thoại SAMPLE bù bằng `scripts/fill_entities.py` (chỉ gắn khi số được đọc thật, có test). Điểm yếu: SĐT giọng Trung 16,7 % (n=6). |
 | Chuẩn hóa số (ITN): tiền, "249k", SĐT, ngày hẹn | ✅ | `src/common/` (`extract_amounts`, `normalize_call_date`). |
 | Text: teencode / không dấu / Việt–Anh | ✅ | `scripts/check_teencode_info.py`, bộ đọc LLM-first. |
 | Trích xuất có cấu trúc (intent, SP, size/màu, giá đã báo, hẹn gọi lại, người quyết định, kết quả) | ✅ | profile/episode trong `src/memory/`. |
@@ -51,7 +51,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 |---|---|---|
 | Script 1 lệnh in bảng chỉ số | ✅ | `run_eval.py`, `scripts/m1_final_report.py`. |
 | ≥ 20 kịch bản đa phiên + ≥ 5 ca khó | ✅ | 277 kịch bản, TSR ca khó 86,2 %. |
-| Đủ 5 chỉ số | 🟡 | RQR/CCR/TSR/HR có; **WER/CER thiếu** (xem C.1). |
+| Đủ 5 chỉ số | ✅ | RQR/CCR/TSR/HR + WER/CER/Entity; mục 10 của `EVALUATION_REPORT.md` đã mang số bộ 241 file (23/11). |
 | Baseline không-bộ-nhớ cùng bộ test | ✅ | `runs/m1_final8_baseline/` 3 lượt. Lưu ý: baseline trên commit a31204e, không phải 84cb3f7 (đã ghi giới hạn). |
 | Ngưỡng: RQR giảm ≥ 40 % | ✅ | ~76 %. |
 | Ngưỡng: TSR ≥ 70 % | ✅ | 87,7 %. |
@@ -82,9 +82,9 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | Hạng mục | Trạng thái | Còn thiếu |
 |---|---|---|
 | Repo + README + script khởi tạo dữ liệu | 🟡 | Có README/`seed_demo_db.py`; nhánh `dialogs-va-do-tre` chưa gộp `main`; 10 file `SAMPLE-H01–H10.json` chưa track. Thử cài sạch theo README. |
-| Dataset + mô tả | 🟡 | `submission/DATASET.md` (11/11) — cập nhật số liệu sau khi có audio/transcript. |
+| Dataset + mô tả | ✅ | `submission/DATASET.md` cập nhật 22/11: audio, transcript hai phía, bảng hạn chế. |
 | Tài liệu kiến trúc | 🟡 | `submission/ARCHITECTURE.md` (11/11) — cập nhật các thay đổi TTFT 13–20/11. |
-| Báo cáo đánh giá | 🟡 | Xem C.4 (WER, KG vòng 1, đồng bộ số, ca sai). |
+| Báo cáo đánh giá | 🟡 | Đồng bộ 23/11: mục 1–8 nay là số `m1_final12`, mục 5 dựng lại từ 27 ca trượt ổn định, thêm mục 10 (WER) và 11 (bảng 452). Còn: KG vòng 1, phân loại ba nhóm HOS/OOD/SEC. |
 | Video demo 5–8 phút | ❌ | Chưa có file video. |
 | Slide ≤ 15 | 🟡 | `submission/slides.html` 15 slide nhưng số liệu từ 11/11 — cập nhật. |
 | Website đủ tính năng bắt buộc | ✅ | Như C.6. |
