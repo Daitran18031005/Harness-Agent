@@ -1,6 +1,6 @@
-# dialogs/ — transcript chuẩn để sinh audio và đo ASR
+# dialogs/ — cách sinh transcript chuẩn (đáp án nằm ở BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json)
 
-`ground_truth.json`: **45 hội thoại. 244 lượt. 10.662 từ** (≈ 71 phút nếu đọc 150 từ/phút). **Chưa có audio.**
+`../BTC-Data-Vong1-TEAMS/asr/ground_truth_team.json`: **45 hội thoại. 244 lượt. 10.662 từ** (≈ 71 phút nếu đọc 150 từ/phút). **Chưa có audio.**
 
 - Tạo bằng `python scripts/build_dialogs.py` (không gọi LLM, chạy lại cho cùng kết quả).
 - Lời khách: `customer_turns` của kịch bản `test_set/team_eval`. Lời agent: câu trả lời thật của hệ thống trong `runs/m1_final2/full.jsonl`.
