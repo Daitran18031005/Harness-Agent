@@ -33,6 +33,15 @@ def terms(text: Any) -> List[str]:
     return out
 
 
+def _near(hay: str, toks: List[str]) -> str:
+    """Thêm vào haystack các từ truy vấn (≥ 4 ký tự) gần giống một từ có trong đó: tiền tố chung ≥ 5 ký tự, hoặc giống ≥ 80 %."""
+    from difflib import SequenceMatcher
+    words = hay.split()
+    extra = [t for t in toks if len(t) >= 5 and t not in hay and any(
+        len(w) >= 5 and ((t.startswith(w) or w.startswith(t)) or SequenceMatcher(None, t, w).ratio() >= 0.8) for w in words)]
+    return f"{hay} {' '.join(extra)}" if extra else hay
+
+
 def filter_products(products: List[Dict[str, Any]], text: Any, haystack: Callable[[Dict[str, Any]], str], min_fraction: float = 0.6) -> List[Dict[str, Any]]:
     """Sản phẩm khớp `text` theo quy tắc ở đầu file. `text` rỗng (hoặc chỉ có từ đệm) → không lọc."""
     toks = terms(text)
@@ -40,6 +49,9 @@ def filter_products(products: List[Dict[str, Any]], text: Any, haystack: Callabl
         return list(products)
     hays = [(p, haystack(p)) for p in products]
     exact = [p for p, h in hays if all(t in h for t in toks)]
+    if not exact:          # khách gõ sai/khác chính tả ("áo khoát", "windbreaker", "winbreak") → khớp gần đúng từng từ
+        hays = [(p, _near(h, toks)) for p, h in hays]
+        exact = [p for p, h in hays if all(t in h for t in toks)]
     if exact or len(toks) < 2:
         return exact
     scored = [(sum(t in h for t in toks) / len(toks), p) for p, h in hays]

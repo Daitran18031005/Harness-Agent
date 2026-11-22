@@ -113,3 +113,13 @@ class SizeColorBelongToTheProductTest(GateBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TypoSearchTest(unittest.TestCase):
+    def test_misspelled_product_name_still_finds_it(self):          # demo 20/11: "áo khoát", "windbreaker" trả 0 → agent nói "không có"
+        from src.catalog.textmatch import filter_products
+        ps = [{"n": "ao khoac gio windbreak"}, {"n": "may loc nuoc ro"}]
+        hay = lambda p: p["n"]
+        for q in ("áo khoát", "áo windbreaker", "khoát gió winbreak"):
+            self.assertEqual(filter_products(ps, q, hay), ps[:1], q)
+        self.assertEqual(filter_products(ps, "tủ lạnh", hay), [])

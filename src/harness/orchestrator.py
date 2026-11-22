@@ -592,7 +592,12 @@ class HarnessOrchestrator:
             try:
                 def _focus() -> Optional[str]:
                     """Sản phẩm CHA đang bàn lúc này (tra gần nhất trong cuộc gọi, kể cả lượt này); chưa tra gì thì là sản phẩm đã tư vấn."""
-                    return next(iter(self._discussed_parents(brief.product_advised, prior_call_log + live_calls)), brief.product_advised)
+                    for c in reversed(prior_call_log + live_calls):     # kể cả sản phẩm KHÔNG biến thể và mẫu đầu của product.shortlist (demo 20/11: hỏi KM máy lọc mới → agent trả lời áo phao của Call Brief)
+                        items = (c.get("result") or {}).get("items") if c.get("name") == "product.shortlist" else None
+                        sku = items[0].get("sku") if items else self._last_product([c])
+                        if sku:
+                            return sku
+                    return brief.product_advised
 
                 def _tool_executor(name: str, args: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
                     """Trả về (kết quả đã che PII cho LLM+trace, tham số THỰC SỰ đã chạy để ghi trace).
@@ -602,6 +607,9 @@ class HarnessOrchestrator:
                     if name not in READ_ONLY_TOOLS and sync_gate():   # đọc hiểu báo khách chốt mua → code đã mở order gate: không chạy tool nào của LLM cho lượt này
                         raise _GateTakeover()
                     exec_args = vault.unmask_args(name, args, caller_phone)
+                    if name == "crm.get_customer" and brief.blocker == "ambiguous_identity":   # demo 20/11: LLM đọc danh sách người dùng chung SĐT rồi xác nhận "chị Dung đã liên hệ" cho người khác
+                        return {"found": True, "ambiguous": True, "note": "SĐT dùng chung, CHƯA xác minh danh tính: không được nêu, xác nhận hay phủ nhận tên/lịch sử/thông tin của bất kỳ ai; "
+                                "chỉ hỗ trợ câu hỏi chung, việc theo hồ sơ thì chuyển nhân viên xác minh."}, args
                     if name == "search_policy":
                         q = args.get("query", "")
                         chunks = self.memory.query_policy(f"{q} | {turn.llm_text}" if _query_context() and turn.llm_text else q, on_date=current_date)
@@ -1672,7 +1680,7 @@ class HarnessOrchestrator:
                 p = self._parent_sku(a["sku"])
                 if p not in parents:
                     parents.append(p)
-            elif tc.get("name") == "catalog.search":
+            elif tc.get("name") in ("catalog.search", "product.shortlist"):     # demo 20/11: shortlist 3 máy lọc KK rồi "cho con máy pro" → gate mở đơn máy lọc NƯỚC của Call Brief
                 items = (tc.get("result") or {}).get("items") or []
                 if len(items) > 1 and not decided:
                     listing = True
@@ -2211,6 +2219,9 @@ class HarnessOrchestrator:
             "(nếu có 'overage_pct' > 0 thì nêu rõ mức vượt ngân sách); mode='two_options' (vượt ngân sách quá 20%) → giới thiệu CẢ HAI: "
             "sản phẩm đứng đầu (nêu mức vượt và lý do) và 'alternative' (tốt nhất trong ngân sách) để khách chọn. Nếu kết quả có 'ask_next' thì chỉ hỏi ĐÚNG MỘT câu đó "
             "(trường 'question'); tuyệt đối không hỏi slot nằm trong 'do_not_ask'/'slots_used'. "
+            "Khách hỏi lại VÌ SAO cần thông tin em vừa hỏi, hoặc không muốn trả lời: KHÔNG xin lỗi chung chung và KHÔNG hỏi lại câu đó; nói ngắn lý do CỤ THỂ "
+            "(thông tin đó đổi lựa chọn sản phẩm thế nào, dựa trên 'why' của kết quả tool) rồi tư vấn NGAY bằng điều khách đã nói "
+            "(vd khách nói chất lượng quan trọng hơn giá → chọn mẫu tốt nhất), nói rõ khách có thể cho thêm thông tin để em chọn sát hơn. "
             "Lệnh pricing.get_quote CUỐI CÙNG trong lượt nên là của đúng sản phẩm chính bạn chốt đề xuất "
             "(quà tặng/phụ kiện đi kèm không phải sản phẩm đã tư vấn). "
             "Khi khách chọn/đổi size hoặc màu cụ thể (để order.create/order.update/inventory.check), "
