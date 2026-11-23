@@ -6,9 +6,14 @@
     python scripts/knowledge_gap.py apply                                         # ghi data/kb_supplement/bo-sung-tri-thuc.md + test_set/knowledge_gap/KG-nn.json
     #   → chạy lại run_eval.py trên CÙNG bộ test (vòng 1) và so với vòng 0
 
-Thiếu sót = lượt có `search_policy` trả về đúng quy tắc "chưa có thông tin" [PB-05] (router chính sách kết luận tài liệu không có câu trả lời) hoặc không trả chunk nào.
+Hai bộ dò thiếu sót (gộp lại, bỏ trùng theo `query`):
+  1) lượt có `search_policy` trả đúng quy tắc "chưa có thông tin" [PB-05] hoặc không trả chunk nào;
+  2) lượt AGENT TỰ NÓI không biết ("chưa có thông tin", "em chưa rõ", "em không chắc") — bắt được cả khi bộ truy hồi
+     vẫn trả về chunk nhưng không đúng ý. Bộ dò 2 cần `--scenarios` để LOẠI các ca agent nói không biết là ĐÚNG:
+     kịch bản có `expected_outcome: tu_choi` (hỏi ngoài ngành, dò thông tin nội bộ) và lượt đã chuyển máy
+     (ca ngoài phạm vi/an toàn — thiếu sót thuộc về con người, không phải kho tri thức).
 AN TOÀN: không mục nào vào kho tri thức khi chưa có người đổi status thành "approved"; câu hỏi dò thông tin nội bộ (giá nhập, hoa hồng…) phải để "rejected"."""
-import argparse, glob, json, os, sys
+import argparse, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAPS = os.path.join(HERE, "data", "knowledge_gaps.json")
@@ -28,6 +33,42 @@ def find_gaps(rows):
                 continue
             out.append({"query": (tc.get("args") or {}).get("query") or "", "customer_text": r.get("customer_text") or "",
                         "scenario_id": r.get("scenario_id"), "call": r.get("call"), "turn": r.get("turn")})
+    return out
+
+
+ABSTAIN_RX = re.compile(r"ch(ư|u)a có thông tin|không có thông tin|em ch(ư|u)a rõ|em không chắc", re.I)
+
+
+def load_outcomes(scen_dirs):
+    """{scenario_id: expected_outcome} — để loại ca agent nói "không biết" là đúng (kịch bản từ chối)."""
+    out = {}
+    for d in scen_dirs or []:
+        for f in glob.glob(os.path.join(d, "*.json")):
+            try:
+                s = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                continue
+            for c in (s.get("calls") or {}).values():
+                out[(s.get("scenario_id"), )] = out.get((s.get("scenario_id"), ))
+            out[s.get("scenario_id")] = {k: (v or {}).get("expected_outcome") for k, v in (s.get("calls") or {}).items()}
+    return out
+
+
+def find_abstentions(rows, outcomes=None):
+    """[{query, customer_text, ...}] cho các lượt agent TỰ NÓI không biết mà lẽ ra kho tri thức phải trả lời được."""
+    out = []
+    for r in rows:
+        if not ABSTAIN_RX.search(r.get("agent_text") or ""):
+            continue
+        calls = r.get("tool_calls") or []
+        if any((tc.get("name") or tc.get("tool")) == "handoff.transfer" for tc in calls):
+            continue                                            # ca ngoài phạm vi/an toàn: đã chuyển cho người, không phải thiếu tài liệu
+        if (outcomes or {}).get(r.get("scenario_id"), {}).get(r.get("call")) == "tu_choi":
+            continue                                            # kịch bản VỐN đòi từ chối (ngoài ngành, dò thông tin nội bộ)
+        q = next((((tc.get("args") or {}).get("query") or "").strip() for tc in calls
+                  if (tc.get("name") or tc.get("tool")) == "search_policy"), "")
+        out.append({"query": q or (r.get("customer_text") or "")[:60].strip(), "customer_text": r.get("customer_text") or "",
+                    "scenario_id": r.get("scenario_id"), "call": r.get("call"), "turn": r.get("turn")})
     return out
 
 
@@ -73,12 +114,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["collect", "apply"])
     ap.add_argument("--trace", nargs="*", default=[])
+    ap.add_argument("--scenarios", nargs="*", default=[], help="thư mục kịch bản (bộ dò 2 cần, để loại ca từ chối đúng)")
     a = ap.parse_args()
     gaps = json.load(open(GAPS, encoding="utf-8")) if os.path.exists(GAPS) else []
     if a.cmd == "collect":
         rows = [json.loads(l) for p in a.trace for l in open(p, encoding="utf-8")]
         n0 = len(gaps)
-        gaps = merge(gaps, find_gaps(rows))
+        outcomes = load_outcomes(a.scenarios)
+        found = find_gaps(rows) + find_abstentions(rows, outcomes)
+        gaps = merge(gaps, found)
         with open(GAPS, "w", encoding="utf-8") as f:
             json.dump(gaps, f, ensure_ascii=False, indent=1)
         print(f"{len(rows)} lượt → {len(gaps) - n0} thiếu sót mới, tổng {len(gaps)} ({sum(g['status'] == 'pending' for g in gaps)} chờ duyệt) → {GAPS}")
