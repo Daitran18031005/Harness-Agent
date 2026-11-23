@@ -31,5 +31,22 @@ Truy vấn "đổi trả" **offline ra đúng `[DT-01]`** nhưng **trong lần c
 
 1. ~~**Lỗi `Already borrowed`** (1/244 lần)~~ — **ĐÃ SỬA 23/11**: thêm khóa `_QWEN_USE` trong `src/memory/vector_rag.py` quanh mọi lần dùng tokenizer/model (`QwenEmbedBackend._embed`, `QwenRerankBackend.rank_scored`). Test `tests/test_zz_vector_rag_thread_safety.py`: 4 luồng cùng tách từ không còn chen nhau, kèm canh tĩnh để chỗ dùng tokenizer mới mà quên khóa thì fail. Chưa đo lại độ trễ: khóa làm hai luồng xếp hàng, nhưng trước đó chúng vốn đã tranh GPU.
 2. ~~**Thông số sản phẩm nằm hai nguồn**~~ — **ĐÃ SỬA 23/11**: `HarnessOrchestrator._attach_spec` gắn thẳng vào kết quả `catalog.search` đoạn tài liệu nhắc đúng tên model của sản phẩm (tối đa 2 đoạn). Quét TOÀN BỘ kho chính sách, **không lọc theo tên file**, nên tài liệu mới thêm sau này và kho bổ sung của Knowledge Gap đều được tính; khớp bằng chuỗi (từ định danh model: chữ hoa hoặc có chữ số), **0,19 ms mỗi lần**, không gọi model. Hai ca hỏng nay lấy đúng đoạn: `[SP-FAN-01]` (100 mức gió, 22 W) và `[SP-MB-01]` (phễu 21/24/27 mm). Test `tests/test_zz_attach_spec.py` (5 ca, có ca tài liệu mới và ca chỉ trùng từ chung thì không gắn). Chưa đo lại trên bộ 277.
-3. **Reranker xếp sai truy vấn ngắn**: đo Recall@3 của reranker vs TF-IDF trên bộ câu hỏi chính sách có đáp án (`scripts/eval_rag_all.py` đã có), chọn cái tốt hơn hoặc gộp điểm.
+3. ~~**Reranker xếp sai truy vấn ngắn**~~ — **ĐÃ ĐO 23/11, KHÔNG ĐỔI GÌ** (`scripts/eval_rag_all.py`, offline, không gọi LLM; số thô `runs/rag_cmp_1123/`). Reranker **tốt hơn TF-IDF ở mọi cột**, nên nghi ngờ ban đầu của tôi sai:
+
+| Cách tìm | Recall@3 (60 câu BTC) | Recall@3 câu teencode | 94 lời gọi thật (top-3 trúng) | ms p50 |
+|---|---:|---:|---:|---:|
+| TF-IDF | 72,9 % | 40,7 % | 45/94 (48 %) | 35 |
+| **Qwen3 reranker** | **86,4 %** | **81,4 %** | **61/94 (65 %)** | 200 |
+| router LLM + TF-IDF (bản 11/11) | 79,7 % | — | 52/92 (57 %) | — |
+
+**Nhưng tái lập được đúng ca KG-10**, và nguyên nhân không phải "truy vấn ngắn" mà là **ghép ngữ cảnh** (`POLICY_QUERY_CONTEXT`: hệ thống tìm bằng `"<từ khóa LLM> | <lời khách>"`):
+
+| Truy vấn | TF-IDF | Reranker |
+|---|---|---|
+| `đổi trả` (không ghép) | `[CL-01] [DT-01] [DT-06]` | `[DT-07] [QT-03] [CL-01]` |
+| `đổi trả \| "máy mới mua 12 ngày không lên nguồn"` | `[FAQ-02] [BH-01] [DT-01]` | **`[BH-01] [BH-02] [BS-19]`** ← mất hết đoạn đổi trả |
+
+Lời khách lấn át từ khóa: khách kể triệu chứng hỏng nên cả ba đoạn đều về bảo hành, `[DT-01]` (đổi mới 30 ngày) rơi khỏi top-3.
+
+**Thử cách sửa — không nhận:** chạy hai lần tìm rồi hợp top-2 của "từ khóa" với top-2 của "lời khách" trên đúng 94 lời gọi thật: **59/94 (62 %), kém bản đang dùng 61/94 (64 %)** và tốn gấp đôi thời gian. Nên **giữ nguyên**. Hướng còn mở cho M2: giữ ngữ cảnh nhưng ép mỗi truy vấn tìm trong đúng nhóm tài liệu mà từ khóa chỉ tới.
 4. **Bộ dò thiếu sót**: bỏ qua lượt mà agent nói "không có thông tin về X" trong khi vẫn trả lời được câu chính — giảm false positive như KG-38.
