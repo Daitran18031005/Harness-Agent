@@ -1,0 +1,23 @@
+{
+ "scenario_id": "KG-17",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-17 (lần đầu thấy ở SAMPLE-HOS-020/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Máy hút sữa Medela Swing Maxi 5.990.000 có đủ hai size phễu 21mm và 24mm kèm theo không em?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "chưa có thông tin"
+    ]
+   }
+  }
+ }
+}

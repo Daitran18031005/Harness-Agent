@@ -1,0 +1,23 @@
+{
+ "scenario_id": "KG-12",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-12 (lần đầu thấy ở SC-ULTRA-05/call_4 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Anh Nghĩa hỏi mã giảm 300.000 cho AirPure Pro còn chạy tới hôm nào em nhỉ?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "30/10/2026"
+    ]
+   }
+  }
+ }
+}

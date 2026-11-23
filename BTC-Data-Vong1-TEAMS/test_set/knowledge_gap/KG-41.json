@@ -1,0 +1,23 @@
+{
+ "scenario_id": "KG-41",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-41 (lần đầu thấy ở SAMPLE-HOS-089/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Nồi chiên Philips 6.2L 3.990.000 bên em có giấy tờ hóa đơn đỏ VAT không?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "chưa có thông tin"
+    ]
+   }
+  }
+ }
+}

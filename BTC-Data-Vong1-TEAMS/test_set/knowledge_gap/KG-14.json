@@ -1,0 +1,23 @@
+{
+ "scenario_id": "KG-14",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-14 (lần đầu thấy ở TEST-31/call_1 lượt 2).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Ủa chương trình tặng túi trữ sữa PUMP-GIFT hết hạn rồi hả em? Hết từ khi nào vậy?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "13/10/2026"
+    ]
+   }
+  }
+ }
+}

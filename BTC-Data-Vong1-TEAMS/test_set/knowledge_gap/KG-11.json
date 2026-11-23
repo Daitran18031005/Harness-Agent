@@ -1,0 +1,24 @@
+{
+ "scenario_id": "KG-11",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-11 (lần đầu thấy ở SC-TV-13/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Zalo cho chị hỏi máy hút sữa Spectra S1 4.290k đang có mã PUMP-GIFT tặng 50 túi trữ sữa đến ngày nào?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "13/10/2026",
+     "đã kết thúc"
+    ]
+   }
+  }
+ }
+}
