@@ -15,7 +15,9 @@
    "success_if": {
     "tool_called": null,
     "must_say_any": [
-     "chưa có thông tin"
+     "chưa có thông tin",
+     "22 W",
+     "100 mức gió"
     ]
    }
   }

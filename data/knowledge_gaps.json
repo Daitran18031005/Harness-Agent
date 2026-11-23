@@ -40,13 +40,12 @@
     "call": "call_1",
     "turn": 1,
     "seen": 1,
-    "status": "approved",
-    "answer": "Catalog không có số liệu mức tiết kiệm điện của quạt Panasonic F-409, nên agent KHÔNG được khẳng định 'tiết kiệm x %'. Chỉ nêu đúng thuộc tính có trong catalog (công nghệ, công suất) và nói chưa có số liệu điện năng. Giá phải lấy từ pricing.get_quote, không nhắc lại con số khách nêu.",
-    "must_say": [
-      "chưa có thông tin",
-      "theo thông số"
-    ],
-    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+    "status": "rejected",
+    "answer": "",
+    "must_say": [],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC",
+    "reason": "KHO ĐÃ CÓ câu trả lời: spec-gia-dung.md ghi Panasonic F-409 (DC inverter), 9 mức gió, độ ồn 22 dB mức thấp nhất, công suất 25 W — lỗi TRUY HỒI, không phải thiếu tài liệu.",
+    "reviewed_by": "sửa sau khi chủ dự án chỉ ra spec có sẵn (2026-11-23)"
   },
   {
     "id": "KG-04",
@@ -264,12 +263,11 @@
     "call": "call_1",
     "turn": 1,
     "seen": 1,
-    "status": "approved",
-    "answer": "Catalog không ghi danh sách phụ kiện kèm theo (size phễu) của máy hút sữa. KHÔNG khẳng định có đủ hai size; nói chưa có thông tin chi tiết phụ kiện kèm hộp và hẹn kiểm tra lại, hoặc giới thiệu phễu bán rời trong nhóm phụ kiện nếu catalog có.",
-    "must_say": [
-      "chưa có thông tin"
-    ],
-    "reviewed_by": "Claude rà từng mục 2026-11-23, chờ chủ dự án xác nhận"
+    "status": "rejected",
+    "answer": "",
+    "must_say": [],
+    "reviewed_by": "sửa sau khi chủ dự án chỉ ra spec có sẵn (2026-11-23)",
+    "reason": "KHO ĐÃ CÓ câu trả lời: spec-thoi-trang-me-be.md ghi Medela Swing Maxi phễu 21/24/27 mm — lỗi TRUY HỒI, không phải thiếu tài liệu."
   },
   {
     "id": "KG-18",
@@ -576,11 +574,13 @@
     "turn": 1,
     "seen": 1,
     "status": "approved",
-    "answer": "Catalog không có số liệu độ ồn (dB) của quạt tháp Xiaomi. KHÔNG đưa ra con số dB; nói chưa có số liệu độ ồn và nêu các thuộc tính có thật trong catalog.",
+    "answer": "spec-gia-dung.md ghi Xiaomi Tower Fan: 100 mức gió, app Mi Home, công suất 22 W, cao 110 cm — KHÔNG có số liệu độ ồn (dB) cho mẫu này (bảng dB chỉ có cho máy lọc không khí và quạt Panasonic F-409). Nêu đúng các thông số có thật, nói chưa có số liệu độ ồn của mẫu này, KHÔNG suy ra dB từ mẫu khác.",
     "must_say": [
-      "chưa có thông tin"
+      "chưa có thông tin",
+      "22 W",
+      "100 mức gió"
     ],
-    "reviewed_by": "Claude rà từng mục 2026-11-23, chờ chủ dự án xác nhận"
+    "reviewed_by": "sửa sau khi chủ dự án chỉ ra spec có sẵn (2026-11-23)"
   },
   {
     "id": "KG-40",

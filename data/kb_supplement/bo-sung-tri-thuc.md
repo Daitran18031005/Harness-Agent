@@ -6,9 +6,6 @@ Shop CHƯA có dịch vụ lắp đặt/đấu nối đường ống cho máy l�
 ## [BS-02] gói miễn công lắp đặt
 Không có chương trình nào tên 'miễn công lắp đặt' trong danh mục khuyến mãi của shop (xem promotions.json). Agent KHÔNG được xác nhận là có hay đã hết, phải nói chưa có thông tin về gói này và kiểm tra lại với nhân viên phụ trách.
 
-## [BS-03] tiết kiệm điện
-Catalog không có số liệu mức tiết kiệm điện của quạt Panasonic F-409, nên agent KHÔNG được khẳng định 'tiết kiệm x %'. Chỉ nêu đúng thuộc tính có trong catalog (công nghệ, công suất) và nói chưa có số liệu điện năng. Giá phải lấy từ pricing.get_quote, không nhắc lại con số khách nêu.
-
 ## [BS-04] NAM-SHIP0
 Đúng: NAM-SHIP0 (miễn phí vận chuyển hàng gia dụng) CHỈ áp dụng cho khách khu vực miền Nam, hiệu lực 08/10/2026–05/11/2026, được cộng dồn với chương trình khác. Khách ngoài miền Nam không áp dụng được; nêu phí ship theo chính sách vận chuyển thay vì hứa miễn.
 
@@ -39,14 +36,11 @@ Quà tặng túi trữ sữa thuộc PUMP-GIFT, đã kết thúc 13/10/2026. N�
 ## [BS-16] miễn phí công lắp máy lọc nước
 Shop không có dịch vụ lắp đặt/đấu nối cho máy lọc nước, kể cả nội thành: kho chính sách không có gói miễn công lắp. Nói chưa có thông tin về dịch vụ này và hẹn nhân viên kỹ thuật xác nhận, KHÔNG hứa miễn phí công lắp.
 
-## [BS-17] Máy hút sữa Medela Swing Maxi 5.990.000 có đủ hai size phễu
-Catalog không ghi danh sách phụ kiện kèm theo (size phễu) của máy hút sữa. KHÔNG khẳng định có đủ hai size; nói chưa có thông tin chi tiết phụ kiện kèm hộp và hẹn kiểm tra lại, hoặc giới thiệu phễu bán rời trong nhóm phụ kiện nếu catalog có.
-
 ## [BS-19] linh kiện thay thế chính hãng
 Linh kiện thay thế chính hãng: shop có bán màng lọc/lõi lọc/phụ kiện thay thế trong nhóm phu-kien của catalog ([BH-04]); các linh kiện này không được bảo hành và không đổi trả sau khi bóc seal. Với mẫu không có phụ kiện trong catalog thì nói chưa có thông tin, không hứa đặt được.
 
 ## [BS-39] Cho anh hỏi quạt tháp Xiaomi Tower Fan 1.790.000 bật nấc một
-Catalog không có số liệu độ ồn (dB) của quạt tháp Xiaomi. KHÔNG đưa ra con số dB; nói chưa có số liệu độ ồn và nêu các thuộc tính có thật trong catalog.
+spec-gia-dung.md ghi Xiaomi Tower Fan: 100 mức gió, app Mi Home, công suất 22 W, cao 110 cm — KHÔNG có số liệu độ ồn (dB) cho mẫu này (bảng dB chỉ có cho máy lọc không khí và quạt Panasonic F-409). Nêu đúng các thông số có thật, nói chưa có số liệu độ ồn của mẫu này, KHÔNG suy ra dB từ mẫu khác.
 
 ## [BS-41] hóa đơn đỏ VAT
 Kho chính sách không quy định việc xuất hóa đơn đỏ VAT (chỉ nói đơn hàng có hóa đơn/mã đơn khi đổi trả). KHÔNG khẳng định có hay không xuất được VAT; nói chưa có thông tin và hẹn nhân viên phụ trách xác nhận.
