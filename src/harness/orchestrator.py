@@ -626,7 +626,7 @@ class HarnessOrchestrator:
                     if name == "order.create":
                         exec_args = self._main_from_lines(exec_args)
                     if name == "schedule.callback":
-                        exec_args = self._future_callback(exec_args, current_date)
+                        exec_args = self._future_callback(self._callback_on_customer_date(exec_args, customer_texts_now, current_date, llm_client), current_date)
                     if name in ("pricing.get_quote", "inventory.check") and isinstance(exec_args.get("sku"), str) and not exec_args["sku"].upper().startswith("SKU-"):
                         # LLM hay truyền TÊN sản phẩm ("AirPure Y") làm sku → unknown_sku → không có báo giá để ghi nhớ (nguyên nhân CCR tụt ở SAMPLE-01, § 11.31)
                         exec_args = {**exec_args, "sku": self._canonical_sku(exec_args["sku"], turn.normalized_text, _focus())}
@@ -1248,6 +1248,17 @@ class HarnessOrchestrator:
             return {**args, "callback_at": f"{y}{at[4:]}"}
         return args
 
+    @staticmethod
+    def _callback_on_customer_date(args: Dict[str, Any], customer_texts: List[str], on: str, llm: Any) -> Dict[str, Any]:
+        """Ngày của `callback_at` phải là ngày KHÁCH nói (m1_final12 TEST-188: khách "9h sáng thứ Hai 26/10", LLM điền 2026-10-19). Lớp LLM nhỏ đọc lời khách
+        trả ngày + trích dẫn (xem reply_reader.callback_date); khác ngày LLM chính điền → thay NGÀY, giữ giờ. Tool vẫn tự dời lịch nếu trùng ngày nghỉ."""
+        from src.harness.reply_reader import callback_date
+        at = args.get("callback_at")
+        if not (isinstance(at, str) and re.match(r"\d{4}-\d{2}-\d{2}", at)):
+            return args
+        said = callback_date(llm, " ".join(t for t in customer_texts if t and t.strip()), on[:10])
+        return {**args, "callback_at": said + at[10:]} if said and said != at[:10] else args
+
     def _quoted_focus(self, call_log: List[Dict[str, Any]]) -> Optional[str]:
         """Sản phẩm của lần báo giá THẬT gần nhất trong cuộc gọi (LLM gọi pricing.get_quote/order.create, không tính lời gọi code đoán). Đo 11/11: lấy "sản phẩm đang bàn"
         theo danh sách gợi ý làm code tra AirPure X trong khi agent đang tư vấn AirPure Y → model nói theo X và bộ nhớ ghi nhầm."""
@@ -1638,6 +1649,11 @@ class HarnessOrchestrator:
             text = "Dạ em cảm ơn mình đã liên hệ ạ."
             return {"reply": text, "reply_masked": text, "calls": []}
         check = authorize_closing(self.llm_client, [vault.mask_text(t, caller_phone) for t in self._customer_texts.get(sid, []) if t.strip()])
+        held = self.__dict__.get("_commit_quote", {}).pop(sid, None)       # dùng một lần: cuộc sau cùng ngày (cùng sid) không thừa hưởng
+        if not check["authorized"] and held:
+            # Bộ đọc LLM đã ghi nhận lời chốt mua (có trích dẫn) và khách KHÔNG từ chối/hoãn sau đó; chốt thứ hai lúc qua lúc không trên cùng lời khách
+            # (m1_final12/13 SC-GEN-03 "Lên đơn cho chị ngay nhé" bị từ chối, m1_final15 cho qua; TEST-93 cả 3 lượt) → giữ quyết định của bộ đọc.
+            check = {**check, "authorized": True, "quote": held, "basis": "reader_commit"}
         st.events.append({"action": "closing_check", "allow": check["authorized"], "quote": check["quote"], "turn": st.turn})      # vào trace `order_gate`
         if not check["authorized"]:
             self._gate_retry_args.pop(sid, None)
@@ -1664,7 +1680,9 @@ class HarnessOrchestrator:
         named = self._named_in_call(sid, said)
         if named:                                    # SC-TV-13: khách gọi tên một sản phẩm ĐÃ tra trong cuộc → sản phẩm đó (không phải sản phẩm tra lượt trước)
             return named if not self._fetch_variants(named) else None
-        sku = None
+        sku = self._last_reader_product(sid)         # TEST-122: bộ đọc đã kiểm "Màng lọc thay thế AirPure X/Y"; code tra suy đoán máy AirPure X sau đó không được thắng
+        if sku:
+            return sku if not self._fetch_variants(sku) else None
         for tc in reversed(self._call_log.get(sid, [])):
             a = tc.get("args") or {}
             if tc.get("name") in ("inventory.check", "pricing.get_quote", "order.create") and isinstance(a.get("sku"), str):
@@ -1730,7 +1748,7 @@ class HarnessOrchestrator:
             stock = self._check_named_variants(customer_texts, brief.product_advised, self._call_log.get(sid, []), [], on)
         if not stock:                                                # khách không nêu biến thể nào: phải chắc chắn đang nói về ĐÚNG MỘT sản phẩm
             prods, listing = self._products_in_play(sid, brief)
-            if (len(prods) > 1 or listing) and not self._reader_product(sid):
+            if (len(prods) > 1 or listing) and not self._reader_product(sid) and not self._last_reader_product(sid):
                 return None, {**tr, "reason": "ambiguous_product", "object": {"products": prods, "listing": listing}}
         simple = self._simple_product_in_play(sid, brief) if not stock else None
         if simple:                                                   # sản phẩm không có biến thể: code tra tồn kho đúng SKU đó
@@ -1742,6 +1760,12 @@ class HarnessOrchestrator:
                 stock = [{"name": "inventory.check", "tool": "inventory.check", "args": {"sku": simple, "on": on}, "result": res}]
         checked = {c["args"]["sku"]: c["result"]["in_stock"] for c in stock}
         tr["object"] = {"checked": checked}
+        owned_v = str(profile.get("variant_sku") or "") if profile.get("order_id") else ""
+        if owned_v in checked and len(checked) == 2:
+            # SC-ULTRA-13 cuộc 4: "Đôi 40 … mang vừa rồi, đặt thêm một đôi … size 38" — khách nhắc biến thể ĐÃ mua để so, biến thể kia mới là thứ đặt
+            # (bộ đọc đã báo commit = đơn MỚI; đổi size bộ đọc trả other nên không tới đây).
+            checked = {k: v for k, v in checked.items() if k != owned_v}
+            tr["object"] = {"checked": checked, "new_variant_besides_owned": owned_v}
         if len(checked) == 1:
             sku, ok = next(iter(checked.items()))
             if not ok:
@@ -1754,7 +1778,7 @@ class HarnessOrchestrator:
                 return None, {**tr, "reason": "no_product_in_play"}
             tr["object"]["fallback"] = "ask_variant"
         owned = str(profile.get("variant_sku") or "") if profile.get("order_id") else ""
-        if owned and self._parent_sku(owned) == self._parent_sku(sku):
+        if owned and self._parent_sku(owned) == self._parent_sku(sku) and (sku == owned or self._parent_sku(sku) == sku):
             # Khách ĐÃ có đơn đúng sản phẩm này (gọi lại để đổi size/khiếu nại): "ừ em làm thủ tục đổi nhé" không phải mua đơn mới (SAMPLE-03, TEST-40 cuộc 2 —
             # code từng mở đơn nháp, LLM không còn lượt gọi order.update). Để LLM chính xử lý; khách muốn mua thêm thì LLM gọi order.create và gate vẫn chạy.
             return None, {**tr, "reason": "existing_order_same_product"}
@@ -2056,6 +2080,11 @@ class HarnessOrchestrator:
         best = max(product_mentions(text or ""), key=lambda m: m[2], default=None)
         return best[1] if best and best[2] >= 1.0 else None
 
+    def _last_reader_product(self, sid: str) -> Optional[str]:
+        """SKU bộ đọc LLM đã kiểm (trích dẫn + ứng viên catalog) ở lời khách GẦN NHẤT có nhắc sản phẩm trong cuộc gọi này."""
+        by_turn = self.__dict__.get("_reader_skus", {}).get(sid, {})
+        return by_turn[max(by_turn)][0] if by_turn else None
+
     def _reader_product(self, sid: str) -> Optional[str]:
         """SKU bộ đọc LLM chỉ ra cho lượt gần nhất (đã kiểm: trích dẫn nguyên văn + mã nằm trong ứng viên lấy từ catalog) — kể cả cách gọi tắt "combo đó" (TEST-44)."""
         return getattr(self._readings.get(sid), "product_sku", None)
@@ -2077,7 +2106,12 @@ class HarnessOrchestrator:
         return exact[0] if len(exact) == 1 else self._reader_product(sid)
 
     def _note_reader_sku(self, sid: str, reading: Any) -> None:
-        """SKU bộ đọc đã kiểm cho lời khách MỚI NHẤT, lưu theo vị trí lời đó — để lượt sau (vd. lượt chốt) vẫn biết khách đã gọi "combo đó"."""
+        """SKU bộ đọc đã kiểm cho lời khách MỚI NHẤT, lưu theo vị trí lời đó — để lượt sau (vd. lượt chốt) vẫn biết khách đã gọi "combo đó".
+        Đồng thời nhớ lời CHỐT MUA có trích dẫn nguyên văn của bộ đọc (`commits`) cho tới khi khách từ chối/hoãn (`declines`) — dùng ở lượt chốt."""
+        if reading is not None and getattr(reading, "declines", False):
+            self.__dict__.setdefault("_commit_quote", {}).pop(sid, None)
+        elif reading is not None and getattr(reading, "commits", False):
+            self.__dict__.setdefault("_commit_quote", {})[sid] = (getattr(reading, "evidence", {}) or {}).get("intent") or "commit"
         if getattr(reading, "product_sku", None):
             self.__dict__.setdefault("_reader_skus", {}).setdefault(sid, {})[len(self.order_gate.state(sid).texts) - 1] = (reading.product_sku, bool(getattr(reading, "commits", False)))
 

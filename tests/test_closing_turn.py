@@ -63,6 +63,29 @@ class ClosingTurnTest(unittest.TestCase):
         self.assertFalse([c for c in tc if c["name"] == "order.create"])
         self.assertNotIn("?", reply)
 
+    def test_reader_commit_held_creates_order_when_second_check_denies(self):
+        """m1_final12 TEST-93 / SC-GEN-03: bộ đọc đã ghi nhận lời chốt (có trích dẫn), chốt thứ hai ở lượt chốt từ chối → vẫn tạo đơn."""
+        from src.harness.reply_reader import ReplyReading
+        self._setup(order_gate=True)
+        self._run([self._create(AP_Y, 1, payment=None)])
+        b, close = self._close(orders_now=False)
+        sid = f"SESS-{b.customer_id}-{ON}"
+        self.orch._note_reader_sku(sid, ReplyReading(commits=True, evidence={"intent": "Lên đơn cho chị ngay nhé"}))
+        _, tc, _ = close()
+        self.assertEqual([c["result"]["status"] for c in tc if c["name"] == "order.create"], ["created"])
+
+    def test_decline_after_commit_cancels_held_commit(self):
+        """TEST-198: khách chốt rồi nói "khoan chốt vội" → bộ đọc trả decline → không tạo đơn ở lượt chốt."""
+        from src.harness.reply_reader import ReplyReading
+        self._setup(order_gate=True)
+        self._run([self._create(AP_Y, 1, payment=None)])
+        b, close = self._close(orders_now=False)
+        sid = f"SESS-{b.customer_id}-{ON}"
+        self.orch._note_reader_sku(sid, ReplyReading(commits=True, evidence={"intent": "lên đơn"}))
+        self.orch._note_reader_sku(sid, ReplyReading(stance="decline"))
+        _, tc, _ = close()
+        self.assertFalse([c for c in tc if c["name"] == "order.create"])
+
     def test_callback_in_the_past_rolls_to_next_occurrence(self):
         from src.harness.orchestrator import HarnessOrchestrator as H
         f = lambda at: H._future_callback({"callback_at": at}, "2026-10-15")["callback_at"]

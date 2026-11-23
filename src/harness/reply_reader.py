@@ -70,7 +70,7 @@ NGUYÊN TẮC (áp dụng theo ý nghĩa, không theo từ ngữ cụ thể):
 5. affirmed chỉ ghi mục khách xác nhận là ĐÚNG với thông tin đã có; thông tin khách mới đưa ra không nằm trong affirmed. Xác nhận bằng cách chỉ vào thứ đang dùng/đang nói tới (cùng đối tượng với thông tin nhân viên nêu) cũng là xác nhận.
 6. only_answers = true khi lời khách chỉ nhằm đáp lại đúng điều nhân viên đang hỏi/chờ, dù đáp nhiều điều một lúc; false khi khách đưa thêm câu hỏi, thay đổi sản phẩm/số lượng, hoặc chuyển sang chuyện khác.
 7. payment: chỉ điền khi khách đã LỰA CHỌN một hình thức; hỏi về khả năng hoặc chưa quyết thì null. Quy về hình thức phù hợp nhất theo cách trả tiền được mô tả.
-8. order_intent = commit khi khách đã quyết định lấy/đặt thứ đang bàn (kể cả khi đó là câu đáp lại đề nghị của nhân viên). Chỉ tính quyết định MUA/ĐẶT một đơn MỚI: khách đồng ý ĐỔI size/màu, TRẢ hàng, hủy, bảo hành cho đơn ĐÃ mua, hay đồng ý hẹn gọi lại thì là other. Hỏi thông tin, so sánh, xem thử, cân nhắc, thương lượng chưa phải quyết định: other.
+8. order_intent = commit khi khách đã quyết định lấy/đặt thứ đang bàn (kể cả khi đó là câu đáp lại đề nghị của nhân viên). Chỉ tính quyết định MUA/ĐẶT một đơn MỚI: khách đồng ý ĐỔI size/màu, TRẢ hàng, hủy, bảo hành cho đơn ĐÃ mua, hay đồng ý hẹn gọi lại thì là other. Hỏi thông tin, so sánh, xem thử, cân nhắc, thương lượng chưa phải quyết định: other. Khách tự đưa ĐỊA CHỈ nhận hàng hoặc người nhận để giao thứ đang bàn ("giao về số … cho Trung nhé"), không kèm lời hoãn/đổi ý, là đã quyết định đặt: commit (intent_quote là đoạn đó), kể cả khi trong cùng lời còn hỏi thêm.
    Lời có động từ chốt mua (lấy, đặt, chốt, gửi cho, ship, lên đơn…) kèm sản phẩm/số lượng, hoặc kèm cách thanh toán/địa chỉ giao hàng, là commit KỂ CẢ khi khách nêu một con số giá: đó là khách nhắc lại giá; giá đúng hay sai do bước đọc lại đơn xử lý, không phải lý do hạ thành other.
    Mặc cả = hỏi hoặc đề nghị giá thấp hơn mà KHÔNG có lời chốt (hỏi "giá X được không", xin bớt, chê giá cao): order_intent other, asks_price_promo true. Chỉ hỏi giá: other.
    Vừa chốt vừa xin bớt trong cùng lời: order_intent commit VÀ asks_price_promo true (nhân viên trả lời chuyện giá trước, đơn chưa tạo cho tới khi khách xác nhận giá).
@@ -121,7 +121,7 @@ NGUYÊN TẮC (theo ý nghĩa, không theo từ ngữ):
 5. affirmed chỉ ghi mục khách xác nhận ĐÚNG với thông tin đã có (kể cả chỉ vào thứ đang dùng, cùng đối tượng nhân viên nêu); thông tin mới đưa không tính.
 6. only_answers = true khi lời khách chỉ đáp đúng điều nhân viên đang hỏi/chờ (dù nhiều điều); false khi thêm câu hỏi, đổi sản phẩm/số lượng, hoặc sang chuyện khác.
 7. payment chỉ điền khi khách đã CHỌN; hỏi khả năng hoặc chưa quyết thì null. Quy về hình thức hợp nhất với cách trả tiền được mô tả.
-8. order_intent = commit khi khách đã quyết định lấy/đặt thứ đang bàn (kể cả đáp lại đề nghị của nhân viên), chỉ cho đơn MỚI. Đổi size/màu, trả, hủy, bảo hành đơn đã mua, đồng ý hẹn gọi lại, xin chuyển máy: other. Hỏi, so sánh, xem thử, cân nhắc: other.
+8. order_intent = commit khi khách đã quyết định lấy/đặt thứ đang bàn (kể cả đáp lại đề nghị của nhân viên), chỉ cho đơn MỚI. Đổi size/màu, trả, hủy, bảo hành đơn đã mua, đồng ý hẹn gọi lại, xin chuyển máy: other. Hỏi, so sánh, xem thử, cân nhắc: other. Tự đưa địa chỉ/người nhận để giao thứ đang bàn, không hoãn: commit (kể cả khi còn hỏi thêm).
    Động từ chốt (lấy, đặt, chốt, gửi cho, ship, lên đơn…) kèm sản phẩm/số lượng, hoặc kèm thanh toán/địa chỉ, là commit KỂ CẢ khi khách nêu một con số giá (giá đúng/sai do bước đọc lại đơn xử lý).
    Mặc cả = hỏi hoặc đề nghị giá thấp hơn mà KHÔNG có lời chốt: other, asks_price_promo true. Chỉ hỏi giá: other.
    Vừa chốt vừa xin bớt trong cùng lời: commit VÀ asks_price_promo true. Đồng ý chung chung mà còn hỏi lại giá/điều kiện: other.
@@ -282,6 +282,28 @@ def days_since_received(llm: Any, text: str) -> Optional[int]:
     if isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 400 and q and (_num_in(d, q) or (d % 7 == 0 and _num_in(d // 7, q))):
         return d
     return None
+
+
+CALLBACK_DATE_PROMPT = """Đọc lời khách và cho biết khách hẹn được GỌI LẠI vào NGÀY nào (dương lịch). Hôm nay là {today}.
+Chỉ trả ngày khi khách nói rõ ngày/tháng hoặc "mai", "thứ Hai tuần sau"…; không nói ngày thì date = null.
+Trả về DUY NHẤT JSON: {{"date": "YYYY-MM-DD" hoặc null, "quote": "đoạn NGUYÊN VĂN trong lời khách nói ngày đó"}}"""
+
+
+def callback_date(llm: Any, text: str, today: str) -> Optional[str]:
+    """Ngày khách hẹn gọi lại (LLM đọc, kèm trích dẫn). Trích dẫn phải chứa SỐ NGÀY của ngày trả về khi khách nói bằng số ("26/10", "ngày 26");
+    trích dẫn không có số nào (vd "mai") thì tin LLM. Không chắc → None (giữ ngày LLM chính điền)."""
+    if llm is None or not hasattr(llm, "complete_json") or not (text or "").strip():
+        return None
+    try:
+        raw, _ = llm.complete_json([{"role": "system", "content": CALLBACK_DATE_PROMPT.format(today=today)}, {"role": "user", "content": f"Lời khách: {text}"}])
+    except Exception as e:
+        logger.warning("[reply_reader] không đọc được ngày hẹn gọi lại (%s)", e)
+        return None
+    d, q = (raw.get("date"), _quoted(raw.get("quote"), text)) if isinstance(raw, dict) else (None, "")
+    if not (isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and q):
+        return None
+    day = int(d[8:10])
+    return d if (_num_in(day, q) or not re.search(r"\d", q)) else None
 
 
 @dataclass
