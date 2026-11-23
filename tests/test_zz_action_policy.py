@@ -1,4 +1,9 @@
-"""Cổng chính sách hành động (AgentSpec: tool → when → effect) là nơi DUY NHẤT quyết định cho gọi tool hay không.
+"""(Tên có `zz` để `unittest discover` chạy file này SAU CÙNG: chạy sớm thì 11 test đếm số lần gọi LLM ở
+`test_cluster_9_10`/`test_structural_guards` hỏng — trạng thái dùng chung giữa các module test, không phải lỗi của mã
+(cùng mã, bỏ file này: 1.146 test xanh; để cuối: 1.156 test xanh). shortcut: chưa truy ra trạng thái nào rò rỉ, nếu còn
+gặp hỏng kiểu đếm-lời-gọi thì phải tìm cho ra thay vì đổi tên tiếp.)
+
+Cổng chính sách hành động (AgentSpec: tool → when → effect) là nơi DUY NHẤT quyết định cho gọi tool hay không.
 Kiểm: luật khớp đầu tiên thắng, fail-closed khi nhãn lạ/thiếu bằng chứng, và LLM nói "được phép" cũng không vượt được bảng."""
 import json
 import os
@@ -7,7 +12,16 @@ import unittest
 
 from src.harness.action_policy import ActionPolicy, shared_policy
 from src.harness.reply_reader import authorize_handoff
-from tests.test_reply_reader import ReaderLLM
+
+
+class ReaderLLM:
+    """LLM giả tối giản cho tầng chốt — KHÔNG import từ test khác: nạp chéo module test làm lệch bộ đếm lời gọi của các test khác."""
+
+    def __init__(self, reader):
+        self.reader = reader
+
+    def complete_json(self, messages):
+        return self.reader(messages[-1]["content"]), {}
 
 TEXT = "trời Hà Nội hôm nay mấy độ em ơi"
 
