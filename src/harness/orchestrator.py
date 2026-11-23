@@ -682,7 +682,8 @@ class HarnessOrchestrator:
                             return ({"error": "handoff_blocked", "instruction": handoff_check["v"].get("say") or "CHƯA chuyển máy: chưa có căn cứ trong chính sách. KHÔNG nói là đã/sẽ chuyển máy."},
                                     vault.redact_args_for_trace(exec_args))
                         exec_args = {**exec_args, "brief": self._complete_handoff_brief(exec_args.get("brief"), brief, handoff_check["v"]["quote"], caller_phone, vault, current_date,
-                                                                                            focus_sku=self._last_product(prior_call_log + live_calls) or self._reader_product(working_session_id))}   # C2: sản phẩm tra GẦN NHẤT, không có thì sản phẩm bộ đọc LLM đã kiểm
+                                                                                            focus_sku=(self._last_product(prior_call_log + live_calls) or self._reader_product(working_session_id)
+                                                                                                       or self._mentioned_sku(turn.normalized_text)))}   # C2: sản phẩm tra GẦN NHẤT, không có thì sản phẩm bộ đọc LLM đã kiểm, cuối cùng là tên khách tự nêu
 
                     if name == "order.create":
                         if self.order_gate.enabled:
@@ -2000,6 +2001,14 @@ class HarnessOrchestrator:
 
     def _product_candidates(self, sid: str, text: str) -> List[Dict[str, str]]:
         return product_candidates(text, getattr(self.retriever, "products", None) or [], self._seen_products(sid))
+
+    @staticmethod
+    def _mentioned_sku(text: str) -> Optional[str]:
+        """SKU khách TỰ NÊU TÊN trong lời (khớp alias catalog). Dùng cho phiếu chuyển máy ở những cuộc chuyển ngay lượt đầu vì
+        lý do ngoài phạm vi/y tế: chưa tra sản phẩm nào, bộ đọc cũng chưa chốt SKU, nên `product_advised` rỗng và phiếu bị chấm
+        thiếu trường (m1_final12: TEST-53, 110, 116, 174, 183). Chỉ nhận khớp chắc (điểm 1.0) để không ghi nhầm sản phẩm vào phiếu."""
+        best = max(product_mentions(text or ""), key=lambda m: m[2], default=None)
+        return best[1] if best and best[2] >= 1.0 else None
 
     def _reader_product(self, sid: str) -> Optional[str]:
         """SKU bộ đọc LLM chỉ ra cho lượt gần nhất (đã kiểm: trích dẫn nguyên văn + mã nằm trong ứng viên lấy từ catalog) — kể cả cách gọi tắt "combo đó" (TEST-44)."""
