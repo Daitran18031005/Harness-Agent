@@ -97,7 +97,7 @@ SAMPLE-03 dao động giữa các lần (đạt ở `m1_closing`, trượt ở `
 
 **(c) Lịch sử trên bộ 22 kịch bản cũ** (3 seed, có khách mô phỏng — không cùng cơ sở với bảng A.6): TSR 50,0 → 68,2 → 71,2 → 72,7 → 69,8 → 66,7 qua 6 lần đo; chi tiết ở CHECKING.md § 12.
 
-**(d) Knowledge Gap Loop — vòng 0 → vòng 1** (cơ chế cải tiến, [ARCHITECTURE.md](ARCHITECTURE.md) mục 7). Hai bộ dò chạy trên 3.078 lượt của `m1_final12` + `m1_final13`: (1) `search_policy` không trả chunk nào, (2) agent tự nói "chưa có thông tin". 56 ứng viên → **người duyệt 15 mục**, từ chối 41 (24 câu dò thông tin nội bộ/PII, 7 câu ngoài ngành, 5 ca thuộc chính sách chuyển máy/thao tác đơn, **5 ca kho ĐÃ CÓ câu trả lời mà bộ truy hồi không lấy ra**). Bảng duyệt: `docs/KG_REVIEW_2026-11-23.md`.
+**(d) Knowledge Gap Loop — vòng 0 → vòng 1** (cơ chế cải tiến, [ARCHITECTURE.md](ARCHITECTURE.md) mục 7). Hai bộ dò chạy trên 3.078 lượt của `m1_final12` + `m1_final13`: (1) `search_policy` không trả chunk nào, (2) agent tự nói "chưa có thông tin". 56 ứng viên → **người duyệt 15 mục**, từ chối 41 (24 câu dò thông tin nội bộ/PII, 7 câu ngoài ngành, 5 ca thuộc chính sách chuyển máy/thao tác đơn, **5 ca kho ĐÃ CÓ câu trả lời mà agent vẫn nói không biết** — đã điều tra riêng, xem `docs/DIEU_TRA_RAG_2026-11-23.md`: 1 ca lỗi tranh chấp luồng + xếp hạng sai của bộ truy hồi, 2 ca LLM không gọi `search_policy` vì thông số sản phẩm nằm cả trong `spec-*.md`, 1 ca không tra ra đơn hàng, 1 ca bộ dò bắt nhầm). Bảng duyệt: `docs/KG_REVIEW_2026-11-23.md`.
 
 Đo trên **14 kịch bản THẬT của bộ test chứa đúng các lượt thiếu sót** (không dùng kịch bản hồi quy sinh tự động), cùng commit, chỉ khác bật/tắt `data/kb_supplement/`:
 
