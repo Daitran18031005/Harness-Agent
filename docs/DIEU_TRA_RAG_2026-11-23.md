@@ -50,3 +50,20 @@ Lời khách lấn át từ khóa: khách kể triệu chứng hỏng nên cả 
 
 **Thử cách sửa — không nhận:** chạy hai lần tìm rồi hợp top-2 của "từ khóa" với top-2 của "lời khách" trên đúng 94 lời gọi thật: **59/94 (62 %), kém bản đang dùng 61/94 (64 %)** và tốn gấp đôi thời gian. Nên **giữ nguyên**. Hướng còn mở cho M2: giữ ngữ cảnh nhưng ép mỗi truy vấn tìm trong đúng nhóm tài liệu mà từ khóa chỉ tới.
 4. **Bộ dò thiếu sót**: bỏ qua lượt mà agent nói "không có thông tin về X" trong khi vẫn trả lời được câu chính — giảm false positive như KG-38.
+
+## Phụ lục — thử gộp nhiều dạng truy vấn (23/11, offline, 94 lời gọi thật)
+
+Câu hỏi: ghép ngữ cảnh làm lạc chủ đề, vậy gộp nhiều dạng truy vấn có cứu được không? Đo trên đúng 94 lời gọi `search_policy` thật, reranker Qwen3, trúng = top-3 chứa đoạn vàng:
+
+| Cách | Trúng | Ghi chú |
+|---|---:|---|
+| 1. chỉ từ khóa LLM | 43/94 (45 %) | |
+| 2. chỉ lời khách | 54/94 (57 %) | |
+| **3. ghép "từ khóa \| lời khách" (đang dùng)** | **61/94 (64 %)** | |
+| 4. RRF(từ khóa, lời khách) | 51/94 (54 %) | kém hẳn |
+| 5. RRF(ghép, từ khóa) trọng số 1,0/0,5 | 61/94 (64 %) | hòa |
+| 6. ghép (top-3) + bù 2 đoạn của truy vấn chỉ-từ-khóa | 63/94 (67 %) | hơn 2 ca, nhưng 5 đoạn/lần và **thêm một lần xếp hạng ≈ 200 ms** |
+
+Khớp với tài liệu: gộp hạng (RRF) qua nhiều cách viết lại **không chắc hơn** một truy vấn tốt (ICR, arXiv 2509.05100), còn nối cả lịch sử hội thoại là cách mong manh nhất khi chủ đề đổi (TREC CAsT 2020).
+
+**Quyết định: giữ nguyên cách 3.** Cách 6 chỉ hơn 2/94 ca mà phải trả thêm ~200 ms cho mỗi lần tra chính sách — `search_policy` nằm trước token đầu tiên ở ~10 % số lượt, nên đó là rủi ro trực tiếp cho TTFT p95 (đang 2,73 s, ngưỡng 3 s). Và cách 6 **không cứu được chính ca KG-10**: truy vấn chỉ-từ-khóa `"đổi trả"` với reranker cũng không ra `[DT-01]`.
