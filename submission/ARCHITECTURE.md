@@ -63,11 +63,29 @@ Nguyên tắc: **LLM hiểu, code kiểm chứng và giữ an toàn** — không
 |---|---|
 | Order gate bằng code, luôn bật, mọi cấu hình | tránh tạo đơn khi khách chưa đồng ý; với kịch bản lời cố định dùng lượt chốt theo luật BTC (mục 7) |
 | Hiểu ý định bằng LLM + trích dẫn nguyên văn | tránh vá regex theo câu; code kiểm chứng trích dẫn |
+| Chính sách hành động là dữ liệu, không nằm trong prompt | LLM gán nhãn, code quyết định theo bảng luật (mục 5b); đổi chính sách không phải sửa mã, và sai số của LLM không mở được tool |
 | Tra sẵn giá/tồn kho/KM vào Call Brief | giảm số vòng gọi tool và TTFT của lượt đầu cuộc gọi lại |
 | Guardrail đối chiếu số tiền với kết quả tool | chặn bịa giá/khuyến mãi |
 | Nhánh dự phòng mất LLM không chọn sản phẩm | trước đây mặc định cứng một SKU; nay chưa biết sản phẩm thì hỏi lại |
 | Timeout 20 s theo khoảng lặng + thử lại cả vòng stream | một lượt API đứng 68–128 s làm hỏng p95 (§ 11.94–11.95 trong CHECKING) |
 | Che PII trước LLM/trace; API trả trace rút gọn đã che | chỉ số điện thoại/địa chỉ không rời khỏi tiến trình |
+
+## 5b. Cổng chính sách hành động (`config/action_policy.json`)
+
+Quyết định "có được gọi tool này không" **không nằm trong prompt**. Mọi lời gọi tool của LLM đều đi qua một điểm chặn duy nhất trong `orchestrator`, và với các hành động có hậu quả thì điểm chặn hỏi một bảng luật dạng **dữ liệu**, theo kiểu AgentSpec (*trigger → predicate → effect*):
+
+```json
+{"id": "handoff-ngoai-nganh-khong-chuyen", "tool": "handoff.transfer",
+ "when": {"category": ["ngoai_nganh"]}, "effect": "deny", "say": "..."}
+```
+
+- **LLM chỉ gán nhãn + trích dẫn.** Một lớp LLM độc lập (`authorize_handoff`) đọc lời khách và trả về **một nhãn trong danh sách đóng** (`suc_khoe_an_toan`, `phap_ly`, `su_co_don`, `du_lieu_ca_nhan`, `ngoai_nganh`, `gia_ca`, `khach_buc_xuc`, `khac`) kèm đoạn nguyên văn làm bằng chứng; code kiểm lại trích dẫn có thật trong lời khách.
+- **Code quyết định.** `src/harness/action_policy.py` xét các luật theo thứ tự, luật khớp đầu tiên thắng; không luật nào khớp → `default_effect` (`deny`). LLM trả `authorized: true` cũng không vượt được bảng luật; nhãn lạ, thiếu trích dẫn, thiếu hoặc hỏng file chính sách đều rơi về chặn (fail-closed).
+- **Lời chặn cũng là dữ liệu**: trường `say` của luật được trả lại cho LLM làm chỉ dẫn nói với khách, không viết cứng trong mã.
+- **Kiểm chứng được**: `rule` (id luật đã áp) đi vào kết quả chốt và trace, nên đọc lại trace là biết vì sao một cuộc được/không được chuyển máy.
+- **Sửa chính sách = sửa file**, thêm hành động mới = thêm luật cho tool đó; không sửa mã.
+
+Chính sách hiện hành rút ra từ số đo, không phải cảm tính: nhóm `SAMPLE-OOD` của lần đo 452 kịch bản có 14 ca chuyển máy thừa vì câu hỏi ngoài ngành (thời tiết, giá vàng) từng bị xếp là "ngoài phạm vi, cần người có thẩm quyền"; ngược lại khách tự đòi gặp/lấy số người thật thì 47/47 cuộc trong cả hai bộ test đều mong đợi chuyển máy. Luật "khách lăng mạ → chuyển máy" **không** được thêm, vì trong bộ nộp 277 cả 13 cuộc khách lăng mạ đều có đáp án cấm chuyển.
 
 ## 6. Danh sách tool
 
