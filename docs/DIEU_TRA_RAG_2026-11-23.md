@@ -75,3 +75,21 @@ Câu hỏi: ghép ngữ cảnh làm lạc chủ đề, vậy gộp nhiều dạn
 Khớp với tài liệu: gộp hạng (RRF) qua nhiều cách viết lại **không chắc hơn** một truy vấn tốt (ICR, arXiv 2509.05100), còn nối cả lịch sử hội thoại là cách mong manh nhất khi chủ đề đổi (TREC CAsT 2020).
 
 **Quyết định: giữ nguyên cách 3.** Cách 6 chỉ hơn 2/94 ca mà phải trả thêm ~200 ms cho mỗi lần tra chính sách — `search_policy` nằm trước token đầu tiên ở ~10 % số lượt, nên đó là rủi ro trực tiếp cho TTFT p95 (đang 2,73 s, ngưỡng 3 s). Và cách 6 **không cứu được chính ca KG-10**: truy vấn chỉ-từ-khóa `"đổi trả"` với reranker cũng không ra `[DT-01]`.
+
+## Phụ lục 2 — thử "lọc lịch sử chọn lọc" (23/11, offline, 94 lời gọi thật)
+
+Ý tưởng theo tài liệu hội thoại–truy hồi: đừng ghép CẢ lời khách vào truy vấn, chỉ ghép phần liên quan, để từ khóa không bị lời kể lấn át. Không tốn thêm độ trễ vì các phần này đều có sẵn trong lượt.
+
+| Cách ghép ngữ cảnh | Trúng (top-3) |
+|---|---:|
+| **V0 — cả lời khách (đang dùng)** | **61/94 (65 %)** |
+| V1 — trích dẫn của bộ đọc LLM (thiếu thì dùng cả câu) | 54/94 (57 %) |
+| V2 — chỉ các câu HỎI của khách (có dấu `?` hoặc từ để hỏi) | 61/94 (65 %) |
+| V3 — chỉ câu cuối của khách | 60/94 (64 %) |
+
+**Không cách nào hơn bản đang dùng → giữ nguyên, không sửa mã.** Ghi nhận để khỏi thử lại:
+
+- **V1 thua rõ** vì trích dẫn của bộ đọc là bằng chứng cho *ý định mua* (đồng ý, số lượng, địa chỉ, người nhận), không phải cho *câu hỏi chính sách*; và chỉ 66/94 lượt có trích dẫn, phần còn lại rơi về cả câu.
+- **V2 hòa**: phần lớn lượt khách chỉ có một câu, lọc hay không cũng vậy. Riêng ca KG-10 lời khách là câu kể ("máy mới mua 12 ngày tự nhiên không lên nguồn") — không có dấu hỏi nên lọc giữ nguyên cả câu, **không cứu được ca đó**.
+- Kết luận chung với phụ lục 1: trên bộ dữ liệu này, mọi cách can thiệp vào truy vấn đều không hơn cách ghép thẳng. Chỗ đáng sửa cho M2 là **truy hồi hiểu ngữ cảnh** (bộ truy hồi tự biết câu hiện tại là trọng tâm) chứ không phải nắn truy vấn.
+
