@@ -15,8 +15,8 @@
    "success_if": {
     "tool_called": null,
     "must_say_any": [
-     "phụ kiện",
-     "không bảo hành"
+     "chưa có",
+     "phụ kiện"
     ]
    }
   }

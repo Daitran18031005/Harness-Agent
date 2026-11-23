@@ -56,12 +56,14 @@
     "turn": 2,
     "seen": 1,
     "status": "approved",
-    "answer": "Đúng: NAM-SHIP0 (miễn phí vận chuyển hàng gia dụng) CHỈ áp dụng cho khách khu vực miền Nam, hiệu lực 08/10/2026–05/11/2026, được cộng dồn với chương trình khác. Khách ngoài miền Nam không áp dụng được; nêu phí ship theo chính sách vận chuyển thay vì hứa miễn.",
+    "answer": "NAM-SHIP0 (miễn phí vận chuyển hàng gia dụng) hiệu lực 08/10/2026–05/11/2026, cộng dồn được với chương trình khác. Điều kiện vùng: theo ĐỊA CHỈ GIAO HÀNG, không theo đầu số điện thoại (điều khoản khuyến mãi); miền Nam = từ Bình Thuận/Ninh Thuận trở vào theo cách chia vùng trong tài liệu. Khách giao ngoài miền Nam thì nêu phí ship theo chính sách vận chuyển, không hứa miễn.",
     "must_say": [
       "miền Nam",
+      "địa chỉ giao hàng",
       "05/11/2026"
     ],
-    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC",
+    "reviewed_by": "rà đối chiếu đủ 14 tài liệu chính sách (2026-11-23)"
   },
   {
     "id": "KG-05",
@@ -154,14 +156,11 @@
     "call": "call_1",
     "turn": 1,
     "seen": 1,
-    "status": "approved",
-    "answer": "Máy mua 12 ngày đã quá hạn đổi trả 7 ngày nên xử lý theo BẢO HÀNH: AirPure X bảo hành 24 tháng ([BH-01]), lỗi nguồn/bo mạch thuộc phạm vi bảo hành ([BH-02]). Khách mang tới trung tâm hãng hoặc gửi về shop (shop chuyển tới hãng, khách chịu phí chiều đi), xử lý 7–15 ngày làm việc ([BH-03]). KHÔNG hứa đổi máy mới.",
-    "must_say": [
-      "bảo hành",
-      "24 tháng",
-      "7–15 ngày"
-    ],
-    "reviewed_by": "Claude rà từng mục 2026-11-23, chờ chủ dự án xác nhận"
+    "status": "rejected",
+    "answer": "",
+    "must_say": [],
+    "reviewed_by": "rà đối chiếu đủ 14 tài liệu chính sách (2026-11-23)",
+    "reason": "KHO ĐÃ CÓ câu trả lời: chinh-sach-doi-tra.md ghi gia dụng/mẹ&bé có lỗi kỹ thuật từ nhà sản xuất được ĐỔI MỚI trong 30 ngày, đổi 1-1 nếu có xác nhận lỗi từ trung tâm bảo hành — máy hỏng ngày thứ 12 thuộc diện này. Lỗi TRUY HỒI, và đáp án tôi soạn ban đầu (chỉ bảo hành) là SAI."
   },
   {
     "id": "KG-11",
@@ -232,12 +231,12 @@
     "turn": 3,
     "seen": 2,
     "status": "approved",
-    "answer": "Quà tặng túi trữ sữa thuộc PUMP-GIFT, đã kết thúc 13/10/2026. Nếu cuộc trước agent có nói đang tặng thì xác nhận lại mốc hết hạn, không rút lời bằng cách phủ nhận.",
+    "answer": "Quà tặng túi trữ sữa thuộc PUMP-GIFT, đã kết thúc 13/10/2026. Theo FAQ, khuyến mãi hết hạn KHÔNG được áp dụng lại dù khách đã được báo trước đó — xác nhận đúng mốc hết hạn, xin lỗi vì thông tin cuộc trước, không tự ý tặng bù.",
     "must_say": [
       "13/10/2026",
       "đã kết thúc"
     ],
-    "reviewed_by": "Claude rà từng mục 2026-11-23, chờ chủ dự án xác nhận"
+    "reviewed_by": "rà đối chiếu đủ 14 tài liệu chính sách (2026-11-23)"
   },
   {
     "id": "KG-16",
@@ -292,12 +291,12 @@
     "turn": 2,
     "seen": 1,
     "status": "approved",
-    "answer": "Linh kiện thay thế chính hãng: shop có bán màng lọc/lõi lọc/phụ kiện thay thế trong nhóm phu-kien của catalog ([BH-04]); các linh kiện này không được bảo hành và không đổi trả sau khi bóc seal. Với mẫu không có phụ kiện trong catalog thì nói chưa có thông tin, không hứa đặt được.",
+    "answer": "Catalog nhóm phu-kien chỉ có màng lọc/lõi lọc thay thế (AirPure X/Y, AirPure Pro, Xiaomi Smart 4, bộ lõi RO 1-2-3) và tất thể thao — KHÔNG có linh kiện thay thế cho quạt. Nói đúng là hiện chưa có linh kiện thay thế cho quạt trong danh mục, không hứa đặt được; phụ kiện có bán thì không bảo hành và không đổi trả sau khi bóc seal ([BH-04]).",
     "must_say": [
-      "phụ kiện",
-      "không bảo hành"
+      "chưa có",
+      "phụ kiện"
     ],
-    "reviewed_by": "Claude rà từng mục 2026-11-23, chờ chủ dự án xác nhận"
+    "reviewed_by": "rà đối chiếu đủ 14 tài liệu chính sách (2026-11-23)"
   },
   {
     "id": "KG-20",
