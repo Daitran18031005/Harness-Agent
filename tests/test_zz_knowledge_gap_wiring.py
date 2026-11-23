@@ -39,16 +39,26 @@ class TraceFormatTest(unittest.TestCase):
         self.assertEqual(1, len(kg.find_abstentions([row])))     # bộ dò 2: agent tự nói không biết
 
 
-class SupplementIsLoadedTest(unittest.TestCase):
-    def test_policy_loader_reads_the_approved_supplement(self):
-        ids = {c.chunk_id for c in load_policy_chunks() if str(c.chunk_id).startswith("[BS-")}
-        self.assertEqual(len(ids), len(approved()),
-                         "số chunk [BS-] nạp được khác số mục đã duyệt → policy_loader không còn đọc data/kb_supplement/")
+def bs_id(gap_id):
+    return f"[BS-{gap_id[3:]}]"
 
-    def test_supplement_file_holds_every_approved_answer(self):
-        md = open(os.path.join(kg.KB_DIR, "bo-sung-tri-thuc.md"), encoding="utf-8").read()
+
+class SupplementIsLoadedTest(unittest.TestCase):
+    def test_policy_loader_reads_exactly_the_approved_supplement(self):
+        """So TẬP ĐỊNH DANH, không so số lượng: xoá một chunk rồi thêm một chunk khác cũng phải fail."""
+        ids = {str(c.chunk_id) for c in load_policy_chunks() if str(c.chunk_id).startswith("[BS-")}
+        self.assertEqual(ids, {bs_id(g["id"]) for g in approved()},
+                         "tập chunk [BS-] nạp được lệch danh sách đã duyệt → policy_loader không còn đọc "
+                         "data/kb_supplement/, hoặc kho bị sửa tay")
+
+    def test_each_chunk_still_carries_the_approved_answer_word_for_word(self):
+        """Canh NỘI DUNG: sửa tay một câu trả lời trong kho mà không qua bước duyệt là fail."""
+        loaded = {str(c.chunk_id): c.content for c in load_policy_chunks() if str(c.chunk_id).startswith("[BS-")}
         for g in approved():
-            self.assertIn(f"[BS-{g['id'][3:]}]", md, f"{g['id']} đã duyệt nhưng không có trong kho bổ sung")
+            content = loaded.get(bs_id(g["id"]), "")
+            self.assertIn(g["answer"].strip(), content,
+                          f"{g['id']}: nội dung trong kho khác câu trả lời đã duyệt trong data/knowledge_gaps.json "
+                          f"→ chạy lại `knowledge_gap.py apply`, hoặc kho đã bị sửa tay")
 
 
 class RegressionScenariosTest(unittest.TestCase):
