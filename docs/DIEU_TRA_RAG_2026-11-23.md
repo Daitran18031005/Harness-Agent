@@ -29,7 +29,7 @@ Truy vấn "đổi trả" **offline ra đúng `[DT-01]`** nhưng **trong lần c
 
 ## Việc nên làm (theo tác động, chưa làm)
 
-1. **Lỗi `Already borrowed`** (1/244 lần): bộ truy hồi bị gọi từ nhiều luồng cùng lúc (`PARALLEL_REQUIRED_TOOLS`, bộ đọc chạy song song) trong khi tokenizer/backend không an toàn luồng. Cần một khóa quanh lời gọi xếp hạng, hoặc một bản sao cho mỗi luồng. Rẻ, không đổi hành vi.
+1. ~~**Lỗi `Already borrowed`** (1/244 lần)~~ — **ĐÃ SỬA 23/11**: thêm khóa `_QWEN_USE` trong `src/memory/vector_rag.py` quanh mọi lần dùng tokenizer/model (`QwenEmbedBackend._embed`, `QwenRerankBackend.rank_scored`). Test `tests/test_zz_vector_rag_thread_safety.py`: 4 luồng cùng tách từ không còn chen nhau, kèm canh tĩnh để chỗ dùng tokenizer mới mà quên khóa thì fail. Chưa đo lại độ trễ: khóa làm hai luồng xếp hàng, nhưng trước đó chúng vốn đã tranh GPU.
 2. **Thông số sản phẩm nằm hai nguồn**: hoặc đưa thông số `spec-*.md` vào kết quả `catalog.search`, hoặc nói rõ trong prompt rằng câu hỏi thông số phải tra cả `search_policy`. Đây là nguyên nhân của 2/5 ca.
 3. **Reranker xếp sai truy vấn ngắn**: đo Recall@3 của reranker vs TF-IDF trên bộ câu hỏi chính sách có đáp án (`scripts/eval_rag_all.py` đã có), chọn cái tốt hơn hoặc gộp điểm.
 4. **Bộ dò thiếu sót**: bỏ qua lượt mà agent nói "không có thông tin về X" trong khi vẫn trả lời được câu chính — giảm false positive như KG-38.

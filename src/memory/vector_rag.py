@@ -114,6 +114,8 @@ _EMB_CACHE = {}  # vector tài liệu theo nội dung, dùng chung mọi kho ch�
 
 
 _QWEN_LOCK = __import__("threading").Lock()   # luồng nạp sẵn và lần tra đầu không nạp cùng một model hai lần
+_QWEN_USE = __import__("threading").Lock()    # tokenizer nhanh (Rust) của transformers KHÔNG an toàn luồng: hai luồng cùng tách từ → RuntimeError
+                                              # "Already borrowed", lời gọi tra cứu mất hẳn kết quả (gặp 1/244 lần ở m1_final13, SC-GEN-07).
 
 
 def _qwen(name: str):
@@ -152,7 +154,7 @@ class QwenEmbedBackend(VectorBackend):
     def _embed(self, texts: List[str]):
         import torch
         tok, model = _qwen("emb")
-        with torch.no_grad():
+        with _QWEN_USE, torch.no_grad():
             batch = tok(texts, padding=True, truncation=True, max_length=512, return_tensors="pt").to(model.device)
             vec = model(**batch).last_hidden_state[:, -1].float().cpu()
         return torch.nn.functional.normalize(vec, dim=-1)
@@ -212,9 +214,10 @@ class QwenRerankBackend(VectorBackend):
         if not pool:
             return []
         tok, model = _qwen("rerank")
-        yes, no = tok.convert_tokens_to_ids("yes"), tok.convert_tokens_to_ids("no")
         texts = [self.PREFIX + f"<Instruct>: {self.INSTRUCT}\n<Query>: {query}\n<Document>: {c.content}" + self.SUFFIX for c in pool]
-        enc = tok(texts, truncation=True, max_length=1024)["input_ids"]
+        with _QWEN_USE:
+            yes, no = tok.convert_tokens_to_ids("yes"), tok.convert_tokens_to_ids("no")
+            enc = tok(texts, truncation=True, max_length=1024)["input_ids"]
         # 18/11: gom theo độ dài (một đoạn dài làm cả lô đệm tới ~550 token: 300 → 175 ms) và chỉ tính lm_head ở token cuối (−50 ms)
         order, groups = sorted(range(len(enc)), key=lambda i: len(enc[i])), [[]]
         for i in order:
@@ -222,7 +225,7 @@ class QwenRerankBackend(VectorBackend):
                 groups.append([])
             groups[-1].append(i)
         p = [0.0] * len(enc)
-        with torch.inference_mode():
+        with _QWEN_USE, torch.inference_mode():
             for g in groups:
                 batch = tok.pad({"input_ids": [enc[i] for i in g]}, return_tensors="pt").to(model.device)   # đệm trái (padding_side="left") → vị trí cuối là token thật
                 logits = model.lm_head(model.model(**batch).last_hidden_state[:, -1])[:, [no, yes]]
