@@ -3,8 +3,9 @@
     python scripts/render_phone_audio.py --spec phone+codec            # cả 196 hội thoại -> asr/phone/
     python scripts/render_phone_audio.py --spec phone --ids T01,D01 --out-dir asr/phone_demo
 
-Công thức lấy từ `src/channels/audio_sim.py` (đúng đường đi của cuộc gọi: trộn tiếng ồn trước, rồi kênh điện thoại):
-`phone` = lọc 300–3400 Hz, hạ 8 kHz, nâng lại 16 kHz · `phone+codec` = thêm nén G.711 µ-law 8-bit.
+Công thức lấy từ `src/channels/audio_sim.py` (trộn tiếng ồn trước, rồi kênh điện thoại; thứ tự hợp lý nhưng KHÔNG phải mô hình kênh đã kiểm chứng):
+`phone` = lọc 300–3400 Hz, hạ 8 kHz, nâng lại 16 kHz · `phone+codec` = thêm nén G.711 µ-law 8-bit ·
+`phone+opus@12+loss@5` = Opus băng hẹp 12 kbit/s kèm 5 % gói mất (xấp xỉ cuộc gọi VoIP, KHÔNG phải AMR-NB).
 Đây là MÔ PHỎNG, không thay thế ghi âm tổng đài thật — xem phần giới hạn trong docs/ASR_WER_2026-11-22.md.
 """
 import argparse

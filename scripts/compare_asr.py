@@ -7,7 +7,8 @@ So sánh các backend/biến thể ASR trên CÙNG bộ file, không tốn API O
     python scripts/compare_asr.py --manifest asr/audio_real/manifest.json            # thêm file nhóm tự thu (khi có)
 
 Mỗi backend/biến thể chạy trong MỘT TIẾN TRÌNH RIÊNG để đo RAM (peak working set) và thời gian nạp model công bằng.
-Công thức nhiễu (xem src/channels/audio_sim.py): white|babble|street|cafe @SNR dB, phone (300–3400 Hz, 8 kHz), codec (µ-law 8-bit).
+Công thức nhiễu (xem src/channels/audio_sim.py): white|babble|street|cafe @SNR dB, phone (300–3400 Hz, 8 kHz), codec (G.711 µ-law 8-bit),
+  opus@<kbps> (Opus băng hẹp 8 kHz — xấp xỉ cuộc gọi VoIP, KHÔNG phải AMR-NB), loss@<%> (mất gói 20 ms, chỉ dùng với opus).
 TẤT CẢ NHIỄU LÀ TỔNG HỢP, không thay thế ghi âm thật. Nguồn tiếng nói luôn là audio TTS sạch, giọng Bắc, n = 4 file (D01–D04).
 
 Chỉ số (mọi WER/CER là micro-average = tổng lỗi / tổng số từ chuẩn, giống `reference_eval.wer_cer` của BTC):

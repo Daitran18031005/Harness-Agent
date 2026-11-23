@@ -272,6 +272,18 @@ Kênh điện thoại chỉ làm WER tăng **0,6 điểm**, nén thêm 0,1 đi�
 
 **Không được đọc bảng này thành "hệ thống bền với điện thoại".** Đo công suất phổ 12 hội thoại sạch cho thấy giọng VieNeu-TTS **vốn đã gần như băng hẹp**: trung bình chỉ **1,1 % công suất nằm trên 3400 Hz** (46,0 % dưới 300 Hz, 52,9 % trong dải thoại), nên bộ lọc băng điện thoại gần như **không có gì để cắt** — mức +0,6 điểm phản ánh đặc tính của giọng TTS, không phải khả năng chịu kênh truyền. Phép mô phỏng cũng chỉ gồm lọc băng vuông góc + lượng tử µ-law (đo được 37,97 dB SNR lượng tử, khớp lý thuyết 8 bit nên gần như vô hại); **không có AMR-NB của mạng di động, mất gói, AGC, khử tiếng vọng hay đáp tuyến micro tai nghe**, và µ-law ở đây chuẩn hóa theo đỉnh từng file nên lạc quan hơn G.711 thật. Để so sánh: [TeleASR-Amharic (arXiv 2610.26448)](https://arxiv.org/pdf/2610.26448) đo WER đi từ 40,6 % (studio) lên **79,4 %** khi có băng hẹp 2G **kèm mất gói**. Giới hạn chi tiết: `docs/ASR_WER_2026-11-22.md`.
 
+**Phụ lục (tiếp) — codec VoIP và mất gói, `runs/asr_voip_2026-11-23`:** vì G.711 gần như vô hại, nhóm đo thêm hai yếu tố mà tài liệu chỉ ra là chỗ gây thiệt hại thật. AMR-NB của mạng 2G/3G **không chạy được** (máy không có ffmpeg/sox, PyAV chỉ có bộ giải mã), nên dùng **Opus băng hẹp 8 kHz** — bộ mã thật của cuộc gọi qua ứng dụng, cùng hạng tốc độ bit; đã kiểm `opus@6/8/12/24` cho đúng 5,61 / 7,24 / 10,74 / 24,10 kbit/s.
+
+| điều kiện (192 hội thoại) | WER thô | CER thô | entity số tiền (n=340) | entity SĐT (n=27) |
+|---|---:|---:|---:|---:|
+| sạch (mốc) | 9,0 % | 4,0 % | 97,1 % | 77,8 % |
+| `phone+opus@12` | 10,0 % | 4,8 % | 97,1 % | 77,8 % |
+| `phone+opus@12+loss@5` | 10,3 % | 5,1 % | 97,1 % | 77,8 % |
+| `phone+opus@6` | 11,1 % | 5,8 % | 97,1 % | 77,8 % |
+| `phone+opus@8+loss@10` | 11,5 % | 6,1 % | 97,1 % | 74,1 % |
+
+Ba điều rút ra: codec tốc độ thấp tốn nhiều hơn băng thông (+2,1 điểm so với +0,7 của G.711); **mất gói là chỗ đầu tiên làm hỏng entity** — ở 10 % gói mất, entity SĐT tụt 77,8 → 74,1 %, tức bắt đầu có số điện thoại sai; nhưng tổng mức tụt xấu nhất vẫn ~2,5 điểm, còn xa mức 14–27 % mà tài liệu báo trên cuộc gọi thật, nên **phần thiếu nằm ở lời nói tự phát của người thật**, không ở kênh truyền. Opus **không phải** AMR-NB và cơ chế che mất gói là xấp xỉ do nhóm viết, không phải PLC của libopus.
+
 Nhãn entity của 147 hội thoại `SAMPLE-*` được bù bằng `scripts/fill_entities.py` từ `facts_established`/`ground_truth_facts` của chính kịch bản, theo luật **chỉ gắn khi dạng đọc thành lời của con số có thật trong lời thoại lượt đó** (có test: `tests/test_fill_entities.py`); nhãn có sẵn không bị ghi đè. Vì vậy cỡ mẫu entity tăng 159 → 366 và **không so trực tiếp được với số entity của các lần đo trước**; WER thì không đổi — trên đúng 62 file của lần đo trước, WER vẫn 8,75 % ↔ 8,75 %.
 
 Giới hạn: audio là TTS (VieNeu-TTS-v3-Turbo), nhiễu và kênh điện thoại đều là mô phỏng (xem phụ lục trên), chưa có ghi âm tổng đài thật; luật ITN/entity viết sau khi xem D01–D04 nên số entity trên 4 file đó là trong-tập.
