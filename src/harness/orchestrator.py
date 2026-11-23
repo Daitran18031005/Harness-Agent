@@ -700,6 +700,8 @@ class HarnessOrchestrator:
                     final_args = exec_args
                     if name == "order.create":
                         result = self._basket_confirm_flag(result, pb_final, exec_args.get("payment"))
+                    if name == "catalog.search" and isinstance(result, dict) and "error" not in result:
+                        result = self._attach_spec(result)         # thông số ở spec-*.md, LLM không tự tra (xem _attach_spec)
                     if name == "pricing.get_quote" and "error" not in result:
                         result = self._attach_basket_total(result, exec_args)
                         result = self._explain_ineligible(result)
@@ -1937,6 +1939,47 @@ class HarnessOrchestrator:
                    "requires_owned_sku": "chỉ áp dụng cho khách đã mua sản phẩm điều kiện của chương trình", "once_per_customer": "mỗi khách chỉ được dùng một lần",
                    "min_order": "đơn chưa đạt giá trị tối thiểu của chương trình",
                    "not_cheapest_item_or_tie_use_quote_order": "chỉ áp cho máy rẻ hơn khi mua kèm máy khác (báo giá cả giỏ bằng pricing.quote_order)"}
+
+    _POLICY_CHUNKS: List[Any] = []      # mọi đoạn tài liệu công khai, nạp một lần mỗi tiến trình
+
+    @classmethod
+    def _policy_chunks(cls) -> List[Any]:
+        if not cls._POLICY_CHUNKS:
+            from src.memory.policy_loader import load_policy_chunks
+            cls._POLICY_CHUNKS = [c for c in load_policy_chunks() if c.access == "public"]
+        return cls._POLICY_CHUNKS
+
+    @staticmethod
+    def _model_tokens(name: str) -> List[str]:
+        """Từ định danh model trong tên sản phẩm: chữ hoa (thương hiệu) hoặc có số/gạch (mã máy); bỏ danh từ chung tiếng Việt."""
+        return [w for w in re.findall(r"[\w.\-]+", name or "") if (w[:1].isupper() or any(ch.isdigit() for ch in w)) and len(w) > 1]
+
+    @classmethod
+    def _attach_spec(cls, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Thông số sản phẩm nằm ở HAI nguồn: catalog (`attributes`) và tài liệu trong kho chính sách. LLM coi câu hỏi thông số là
+        việc của catalog nên không gọi search_policy và nói "chưa có thông tin" dù kho có (m1_final13: SC-TV-19 độ ồn quạt,
+        SAMPLE-HOS-020 size phễu). Code gắn thẳng đoạn tài liệu NHẮC ĐÚNG TÊN MODEL của sản phẩm vào kết quả catalog.search.
+        Quét toàn bộ kho (kể cả tài liệu mới thêm sau này và kho bổ sung của Knowledge Gap), khớp bằng chuỗi — không gọi model."""
+        items = result.get("items")
+        if not isinstance(items, list) or not items:
+            return result
+        scored: Dict[str, tuple] = {}
+        for it in items[:3]:
+            toks = cls._model_tokens(str((it or {}).get("name") or ""))
+            if not toks:
+                continue
+            for c in cls._policy_chunks():
+                low = c.content.lower()
+                hit = [t for t in toks if t.lower() in low]
+                # đủ tin là nói về ĐÚNG model này: 2 từ định danh, hoặc 1 từ có chữ số (mã máy như F-409, S1)
+                if not (len(hit) >= 2 or any(any(ch.isdigit() for ch in t) for t in hit)):
+                    continue
+                score = len(hit) + sum(1 for t in hit if any(ch.isdigit() for ch in t))   # mã máy nặng hơn tên thương hiệu
+                if score > scored.get(c.chunk_id, (0,))[0]:
+                    scored[c.chunk_id] = (score, c)
+        specs = [{"chunk_id": c.chunk_id, "doc_name": c.doc_name, "content": c.content}
+                 for _, c in sorted(scored.values(), key=lambda x: -x[0])]
+        return {**result, "spec": specs[:2]} if specs else result
 
     def _explain_ineligible(self, result: Dict[str, Any]) -> Dict[str, Any]:
         """Lý do KM không áp của tool là mã nội bộ ("exclude_variant_size"); LLM từng đọc nguyên mã cho khách (TEST-08). Code đổi sang câu có giá trị cụ thể."""
