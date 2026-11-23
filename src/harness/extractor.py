@@ -85,7 +85,7 @@ _PRICE_ROLES = [  # (từ khóa, field) — từ khóa GẦN số nhất (đứn
     (re.compile(r"phí đổi|phí hoàn|phụ thu", re.I), "exchange_fee_vnd"),
     (re.compile(r"còn|chỉ|đồng giá|giá", re.I), "price_vnd"),
 ]
-_OLD_POLICY = re.compile(r"chính sách cũ|bản cũ|quy định cũ|trước đây", re.I)        # câu giải thích chính sách CŨ không phải claim hiện hành
+_OLD_POLICY = re.compile(r"chính sách cũ|bản cũ|quy định cũ", re.I)   # KHÔNG gồm 'trước đây' ("hôm trước đây" là lời kể thường)        # câu giải thích chính sách CŨ không phải claim hiện hành
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _REFUSED_AMOUNT = re.compile(r"(?:xuống|bớt|du di|giảm)\s+(?:\S+\s+){0,2}$", re.I)   # "không thể điều chỉnh giá xuống mức X": X là giá KHÁCH đề nghị
 _REFUSAL = re.compile(r"không thể|không được|chưa thể|không hỗ trợ", re.I)
@@ -222,7 +222,10 @@ def _amount_role(clause: str, start: int, roles: Dict[int, str], value: int) -> 
 
 def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
                    call_date: Optional[str] = None, focus_sku: Optional[str] = None) -> List[Dict[str, Any]]:
-    text = " ".join(x for x in _SENTENCE_SPLIT.split(text or "") if not _OLD_POLICY.search(x))
+    sentences = _SENTENCE_SPLIT.split(text or "")
+    if len(sentences) > 1:      # văn bản ASR không có dấu câu = một "câu" duy nhất: không được bỏ cả đoạn
+        text = " ".join(x for x in sentences if not _OLD_POLICY.search(x))
+    text = text or ""
     claims: List[Dict[str, Any]] = []
     seen = set()
 

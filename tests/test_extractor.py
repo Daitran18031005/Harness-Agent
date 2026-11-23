@@ -182,6 +182,11 @@ class FalseClaimRegressionTest(unittest.TestCase):
         self.assertIn(("exchange_fee_vnd", 0), cl)
         self.assertNotIn(("exchange_fee_vnd", 20000), cl)
 
+    def test_van_ban_asr_khong_dau_cau_khong_bi_bo(self):   # T08 (ASR): "hôm trước đây" không được làm mất cả đoạn
+        cl = fields(extract_claims("chị hỏi xe hôm trước đây em kiểm tra hôm nay còn hàng giá 6.790.000 bảo hành 12 tháng", []))
+        self.assertIn(("price_vnd", 6790000), cl)
+        self.assertIn(("in_stock", True), cl)
+
     def test_se_co_hang_tro_lai(self):            # TEST-12
         cl = fields(extract_claims("Sản phẩm sẽ có hàng trở lại vào ngày 19 tháng 10. Anh gọi lại sau khi sản phẩm có sẵn nhé.", [], call_date="2026-10-15"))
         self.assertIn(("in_stock", False), cl)

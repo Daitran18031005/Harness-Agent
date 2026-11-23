@@ -4,6 +4,8 @@
 > Quét tự động: `python scripts/scan_btc_data.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample` và `python scripts/validate_scenarios.py --no-existing --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample`.
 > Lỗi của **bộ kịch bản nhóm tự viết** (generated_m1, custom_test_45) không nằm ở đây — xem `BTC-Data-Vong1-TEAMS/test_set/team_eval/README.md`.
 
+> **Cập nhật 2026-11-23 (văn bản `BTC-tra-loi-thac-mac-11-2026.docx` + gói v2):** mục **3 đóng** (`validate_scenarios.py` là công cụ nội bộ BTC, README cũ ghi nhầm); mục **4 đóng** (BTC không phát audio D01–D04, đội tự TTS/thu; WER xếp hạng chỉ trên audio private của BTC); mục **5 đã có** trong schema 11/2026 (`order.create(lines, basket_skus)`, `pricing.quote_order`). **Chưa được trả lời:** 1, 6–9 và câu hỏi Hallucination Rate nhiều sản phẩm (`BAO_CAO_HR_GUI_BTC.md`) — hàm `hallucination_rate` trong v2 không đổi.
+
 ## A. Lỗi trong dữ liệu / công cụ BTC
 
 | # | Vị trí | Vấn đề + bằng chứng | Tác động | Đề xuất (chờ duyệt) |
