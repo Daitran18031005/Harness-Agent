@@ -27,11 +27,11 @@ from src.tools.mcp_gateway import MCPToolGateway
 from src.memory.service import MemoryService
 from src.memory.episodic import EpisodeRecord
 from src.agents.specialists import A2AAgentNetwork, product_name
-from src.harness.guardrail import GuardrailAndFallback, GuardrailDecision
+from src.harness.guardrail import GuardrailAndFallback, GuardrailDecision, correct_warranty_claims
 from src.llm.client import with_variant_enum, LLMRoundLimit
 from src.privacy.pii_vault import PiiVault
 from src.harness.money import extract_amounts
-from src.harness.basket import price_basket, order_args, cod_exceeds, cod_needs_confirmation, correct_basket_totals, COD_LIMIT_VND
+from src.harness.basket import price_basket, order_args, cod_exceeds, cod_needs_confirmation, correct_basket_totals, correct_self_multiplied_totals, COD_LIMIT_VND
 from src.harness.extractor import extract_claims, extract_questions
 from src.catalog import ProductRetriever, ClarificationPolicy
 from src.harness.fact_usage import fact_mentioned, used_by_agent
@@ -631,6 +631,9 @@ class HarnessOrchestrator:
                         # LLM hay truyền TÊN sản phẩm ("AirPure Y") làm sku → unknown_sku → không có báo giá để ghi nhớ (nguyên nhân CCR tụt ở SAMPLE-01, § 11.31)
                         exec_args = {**exec_args, "sku": self._canonical_sku(exec_args["sku"], turn.normalized_text, _focus())}
 
+                    if name == "pricing.get_quote" and isinstance(exec_args.get("sku"), str):
+                        exec_args = {**exec_args, "sku": self._variant_in_call(exec_args["sku"], prior_call_log + pre_stock + live_calls)}
+
                     if name in ("pricing.quote_order", "order.create") and isinstance(exec_args.get("lines"), list):
                         exec_args = {**exec_args, "lines": [{**l, "sku": self._canonical_sku(l.get("sku"), turn.normalized_text, None)} if isinstance(l, dict) else l
                                                             for l in exec_args["lines"]]}
@@ -858,6 +861,10 @@ class HarnessOrchestrator:
                 llm_text, llm_tool_calls = self._bind_price_to_product(llm_text, llm_tool_calls, _tool_executor, live_calls)
                 llm_text = self._say_moved_callback(llm_text, llm_tool_calls)                  # lịch hẹn bị dời khỏi ngày nghỉ: báo khách NGÀY THẬT (TEST-29/103/121)
                 llm_text = correct_basket_totals(llm_text, prior_call_log + llm_tool_calls)      # tổng nhiều máy do price_basket tính; LLM nhân giá × qty thì code sửa lại số
+                _rec: List[Dict[str, Any]] = []
+                llm_text = correct_self_multiplied_totals(llm_text, prior_call_log + llm_tool_calls, self._quote_fn(_rec), current_date, caller_phone)   # LLM tra 1 máy rồi tự nhân → tổng giỏ từ pricing.quote_order
+                llm_tool_calls += [{**c, "by": "code"} for c in _rec]
+                llm_text = correct_warranty_claims(llm_text, prior_call_log + pre_stock + llm_tool_calls)   # bảo hành theo thông số sản phẩm trong catalog, không theo chính sách chung
                 llm_text = self._ensure_scope_notice(llm_text, llm_tool_calls, handoff_check.get("v"))      # LLM tự chuyển máy ca ngoài phạm vi/an toàn: lời nói thật về giới hạn
                 if status_calls and not handoff_check and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls):
                     handoff_check["v"] = authorize_handoff(llm_client, turn.llm_text, last_agent, self._order_facts(status_calls, current_date))
@@ -2401,6 +2408,17 @@ class HarnessOrchestrator:
         """SKU cha của 1 variant (quy ước {base}-{size}-{MAU}, VD SKU-SN-CAS-39-DEN -> SKU-SN-CAS); SKU cha giữ nguyên."""
         m = cls._VARIANT_RE.match(sku or "")
         return m.group(1) if m else sku
+
+    @classmethod
+    def _variant_in_call(cls, sku: str, calls: List[Dict[str, Any]]) -> str:
+        """Báo giá trên SKU CHA trong khi cuộc gọi đã tra đúng MỘT biến thể (size/màu) của nó → dùng biến thể đó. Giá SKU cha là giá size thường, có KM mà size
+        khách hỏi bị loại (m1_final12 TEST-08: code báo size 43 = 1.740.000, RUN-10 không áp; LLM tra lại SKU-SN-RUN2 → 1.521.000 có RUN-10 rồi đọc cho khách).
+        Nhiều biến thể đã tra (khách so size) → không đoán, giữ nguyên."""
+        if cls._parent_sku(sku) != sku:
+            return sku
+        seen = {(c.get("args") or {}).get("sku") for c in calls if c.get("name") in ("pricing.get_quote", "inventory.check")}
+        variants = {s for s in seen if isinstance(s, str) and s != sku and cls._parent_sku(s) == sku}
+        return variants.pop() if len(variants) == 1 else sku
 
     _PRODUCT_INFO: Dict[str, Dict[str, str]] = {}
 

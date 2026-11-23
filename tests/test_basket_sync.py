@@ -207,3 +207,40 @@ class OrderSyncTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SelfMultipliedTotalTest(unittest.TestCase):
+    """Tái hiện m1_final12 r1 SC-GEN-02 call_1 lượt 1: LLM tra get_quote qty=1 (7.690.000) rồi tự nhân "2 máy ... 15.380.000"."""
+    TRACE_TEXT = ("Máy lọc không khí AirPure Pro hiện có giá cuối là 7.690.000 VNĐ cho mỗi máy. "
+                  "Với 2 máy, tổng giá sẽ là 15.380.000 VNĐ.")
+
+    def setUp(self):
+        build_components()
+
+    def calls(self):
+        return [{"name": "pricing.get_quote", "args": {"sku": PRO, "on": ON, "qty": 1}, "result": mock_call("pricing.get_quote", {"sku": PRO, "on": ON, "qty": 1})}]
+
+    def test_self_multiplied_total_replaced_by_quote_order_total(self):
+        from src.harness.basket import correct_self_multiplied_totals
+        out = correct_self_multiplied_totals(self.TRACE_TEXT, self.calls(), mock_call, ON)
+        self.assertIn("11.685.000", out)
+        self.assertNotIn("15.380.000", out)
+        self.assertIn("7.690.000", out)              # giá một máy đúng tool, giữ nguyên
+
+    def test_total_equal_to_tool_number_or_same_price_basket_untouched(self):
+        from src.harness.basket import correct_self_multiplied_totals
+        self.assertEqual(correct_self_multiplied_totals("giá 7.690.000", self.calls(), mock_call, ON), "giá 7.690.000")
+        shoe = [{"name": "pricing.get_quote", "args": {"sku": SHOE, "on": ON, "qty": 1}, "result": mock_call("pricing.get_quote", {"sku": SHOE, "on": ON, "qty": 1})}]
+        p = shoe[0]["result"]["final_price_vnd"]
+        text = f"2 đôi là {p * 2:,}đ".replace(",", ".")
+        self.assertEqual(correct_self_multiplied_totals(text, shoe, mock_call, ON), text)   # không có KM máy thứ 2: tổng tool = giá × 2, không đổi
+
+    def test_orchestrator_end_to_end(self):
+        c = build_components(); orch = c["orchestrator"]
+        t = c["normalizer"].normalize("anh muốn mua 2 máy AirPure Pro", InputChannel.HOTLINE, "0911265844")
+        b = c["brief"].build(c["resolver"].resolve(t, memory=c["memory"]), ON)
+        orch.llm_client = FakeLLM({"calls": [("pricing.get_quote", {"sku": PRO, "qty": 1})], "text": self.TRACE_TEXT})
+        final, calls, _ = orch.process_turn(t, b, current_date=ON)
+        self.assertIn("11.685.000", final)
+        self.assertNotIn("15.380.000", final)
+        self.assertIn("pricing.quote_order", [x.get("name") for x in calls])     # lời gọi code tự chạy có trong trace

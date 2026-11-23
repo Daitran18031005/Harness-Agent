@@ -263,3 +263,27 @@ class GuardrailAndFallback:
             action_type=proposal.get("action_type", "speak"),
             violation_type="stock_claim_mismatch" if stock_fixed is not None else None
         )
+
+
+_WARRANTY = re.compile(r"(bảo hành[^.!?\d]{0,30}?)(\d{1,3})(\s*)(tháng|năm)", re.I)
+
+
+def correct_warranty_claims(text: str, calls: List[Dict[str, Any]]) -> str:
+    """Số tháng bảo hành agent nói phải khớp `attributes.warranty_months` của sản phẩm trong kết quả tool (catalog) của cuộc gọi; thông số sản phẩm
+    ưu tiên hơn chính sách chung (m1_final12 TEST-50: catalog ghi 24 tháng, agent đọc 12 tháng theo tài liệu chung). Chỉ sửa khi mọi sản phẩm đã tra
+    có CÙNG một số tháng (nhiều sản phẩm khác nhau → không biết câu nói về máy nào, giữ nguyên)."""
+    months = set()
+    for c in calls:
+        r = c.get("result") or {}
+        for it in (r.get("items") or []) if isinstance(r, dict) else []:
+            w = (it.get("attributes") or {}).get("warranty_months") if isinstance(it, dict) else None
+            if isinstance(w, int):
+                months.add(w)
+    if len(months) != 1:
+        return text
+    right = months.pop()
+
+    def fix(m):
+        said = int(m.group(2)) * (12 if m.group(4).lower() == "năm" else 1)
+        return m.group(0) if said == right else f"{m.group(1)}{right}{m.group(3)}tháng"
+    return _WARRANTY.sub(fix, text)

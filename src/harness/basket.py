@@ -74,3 +74,32 @@ def correct_basket_totals(text: str, calls: List[Dict[str, Any]]) -> str:
         for wrong in {int(r.get("final_price_vnd") or 0) * qty} - {right, 0}:
             text = replace_amount(text, wrong, right)
     return text
+
+
+def correct_self_multiplied_totals(text: str, calls: List[Dict[str, Any]], call: Callable[[str, Dict[str, Any]], Dict[str, Any]],
+                                   on: str, customer_phone: Optional[str] = None, max_qty: int = 5) -> str:
+    """LLM tra giá MỘT máy (`pricing.get_quote` qty=1) rồi tự nhân `final_price_vnd × q` để báo tổng q máy (SC-GEN-02: 2 × 7.690.000 bỏ sót AIR-2ND-50).
+    Số tiền nào bằng đúng giá×q (q = 2..max_qty) mà KHÔNG có trong kết quả tool nào của cuộc gọi → code báo giá giỏ [sku × q] bằng `price_basket`
+    (pricing.quote_order) rồi thay bằng `total_vnd` của tool. Không đoán ý khách: chỉ dựa vào con số agent nói và kết quả tool."""
+    from src.harness.money import extract_amounts, numbers_in
+    known = set()
+    for c in calls:
+        known |= numbers_in(c.get("result"))
+    singles = {}
+    for c in calls:
+        r, a = c.get("result") or {}, c.get("args") or {}
+        if (c.get("name") == "pricing.get_quote" and "error" not in r and int(a.get("qty") or 1) == 1 and not a.get("basket_skus")
+                and isinstance(r.get("final_price_vnd"), int) and isinstance(a.get("sku"), str)):
+            singles[r["final_price_vnd"]] = a["sku"]
+    for value, _approx in extract_amounts(text):
+        if value in known:
+            continue
+        for price, sku in singles.items():
+            q = value // price if price else 0
+            if 2 <= q <= max_qty and price * q == value:
+                pb = price_basket(call, [{"sku": sku, "qty": q}], on, customer_phone)
+                if "error" not in pb and pb["total_vnd"] != value:
+                    text = replace_amount(text, value, pb["total_vnd"])
+                break
+    return text
+
