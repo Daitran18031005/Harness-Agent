@@ -58,7 +58,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | Ngưỡng: HR giá ≤ 5 % | ❌ | 13,9 % theo script (giải thích "giá đúng của SP khác đáp án" ở §4; thư hỏi BTC `docs/BAO_CAO_HR_GUI_BTC.md` — đã gửi/có trả lời chưa?). |
 | Trace theo `schemas/trace_log.schema.json` + chấm bằng `reference_eval.py` | ✅ | Chạy lại 23/11 trên `runs/m1_final12/cmp/r1/full.jsonl` + `scen_all`: chạy sạch, ra đúng số nộp (TSR 87,4 · RQR 0,4 · CCR 69,1 · TTFT p95 2.742 ms) → định dạng hợp lệ cho bộ test ẩn. |
 | Phân tích ≥ 10 ca sai | ✅ | §5 là 27 ca trượt ổn định của `m1_final12`; §11 (23/11) phân loại xong ba nhóm HOS/OOD/SEC bằng `scripts/classify_hard_groups.py`. |
-| Mục 1–8 báo cáo | 🟡 | Vẫn số `m1_final2`; chỉ §0 là số nộp. Đồng bộ lại để giám khảo không thấy hai bộ số mâu thuẫn. |
+| Mục 1–8 báo cáo | ✅ | Đồng bộ 23/11: §1 bảng A.6 + TSR theo nhóm, §3 độ trễ, §4 HR, §5 ca sai, §6 chi phí, §7 tác động, §8 giới hạn đều là số `m1_final12`; §10 ASR (241 file + phụ lục kênh điện thoại), §11 bộ 452. Số `m1_final2` chỉ còn ở §2 (lịch sử). |
 
 ## C.5 Cải tiến
 
@@ -67,7 +67,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 | ≥ 2 nguồn feedback | ✅ | Kết quả cuộc gọi + điểm chấm tự động (+ khách nhắc lại). |
 | ≥ 1 cơ chế (Knowledge Gap Loop) có code | ✅ | `scripts/knowledge_gap.py`. |
 | Người duyệt trước khi áp dụng | 🟡 | 9 mục trong `data/knowledge_gaps.json` đều `pending` — **bạn cần duyệt**. |
-| Vòng 0 → vòng 1 trên cùng bộ test, có số chênh lệch | ❌ | Báo cáo §2(d): "chưa đo vòng 1". Đây là lỗ hổng lớn nhất của tiêu chí 5 (13 %). Có thể đo trên tập con có câu hỏi thiếu tài liệu để tiết kiệm. |
+| Vòng 0 → vòng 1 trên cùng bộ test, có số chênh lệch | 🟡 | Đã đo 23/11 trên **tập con 14 kịch bản thật** chứa các lượt thiếu sót: TSR 64,3 % → **92,9 %**, 4 cuộc sửa được, 0 cuộc hỏng thêm, chi 8.234 VND (báo cáo §2(d)). Còn: chạy vòng 0 trên **cả bộ 277** (một lượt tắt `kb_supplement`, ≈ 60.000 VND) để đúng chữ "cùng bộ test". |
 
 ## C.6 Sản phẩm & demo
 
@@ -81,7 +81,7 @@ Nguồn: đề PDF + `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md`, code trên nhánh 
 
 | Hạng mục | Trạng thái | Còn thiếu |
 |---|---|---|
-| Repo + README + script khởi tạo dữ liệu | 🟡 | Có README/`seed_demo_db.py`; nhánh `dialogs-va-do-tre` chưa gộp `main`; 10 file `SAMPLE-H01–H10.json` chưa track. Thử cài sạch theo README. |
+| Repo + README + script khởi tạo dữ liệu | 🟡 | Có README/`seed_demo_db.py`; nhánh `ci-tests` đi trước `main` **136 commit** (main không đi trước), 14 commit chưa push; 115 file `SAMPLE-H*` đã track. Thử cài sạch theo README. |
 | Dataset + mô tả | ✅ | `submission/DATASET.md` cập nhật 22/11: audio, transcript hai phía, bảng hạn chế. |
 | Tài liệu kiến trúc | 🟡 | `submission/ARCHITECTURE.md` (11/11) — cập nhật các thay đổi TTFT 13–20/11. |
 | Báo cáo đánh giá | 🟡 | Đồng bộ 23/11: mục 1–8 nay là số `m1_final12`, mục 5 dựng lại từ 27 ca trượt ổn định, thêm mục 10 (WER) và 11 (bảng 452). Còn: KG vòng 1. (Phân loại ba nhóm HOS/OOD/SEC: xong 23/11, §11.) |

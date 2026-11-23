@@ -97,7 +97,22 @@ SAMPLE-03 dao động giữa các lần (đạt ở `m1_closing`, trượt ở `
 
 **(c) Lịch sử trên bộ 22 kịch bản cũ** (3 seed, có khách mô phỏng — không cùng cơ sở với bảng A.6): TSR 50,0 → 68,2 → 71,2 → 72,7 → 69,8 → 66,7 qua 6 lần đo; chi tiết ở CHECKING.md § 12.
 
-**(d) Knowledge Gap Loop** (cơ chế cải tiến, [ARCHITECTURE.md](ARCHITECTURE.md) mục 7): vòng 0 gom được 9 câu hỏi kho chính sách không trả lời được; **đang chờ người duyệt, chưa đo vòng 1**.
+**(d) Knowledge Gap Loop — vòng 0 → vòng 1** (cơ chế cải tiến, [ARCHITECTURE.md](ARCHITECTURE.md) mục 7). Hai bộ dò chạy trên 3.078 lượt của `m1_final12` + `m1_final13`: (1) `search_policy` không trả chunk nào, (2) agent tự nói "chưa có thông tin". 56 ứng viên → **người duyệt 15 mục**, từ chối 41 (24 câu dò thông tin nội bộ/PII, 7 câu ngoài ngành, 5 ca thuộc chính sách chuyển máy/thao tác đơn, **5 ca kho ĐÃ CÓ câu trả lời mà bộ truy hồi không lấy ra**). Bảng duyệt: `docs/KG_REVIEW_2026-11-23.md`.
+
+Đo trên **14 kịch bản THẬT của bộ test chứa đúng các lượt thiếu sót** (không dùng kịch bản hồi quy sinh tự động), cùng commit, chỉ khác bật/tắt `data/kb_supplement/`:
+
+| Chỉ số | Vòng 0 (kho gốc 99 chunk) | Vòng 1 (kho + 15 chunk `[BS-nn]`) |
+|---|---:|---:|
+| **TSR** | **64,3 %** (9/14) | **92,9 %** (13/14) |
+| RQR | 0,0 % | 3,0 % |
+| CCR | 77,3 % | 68,2 % |
+| HR giá & KM | 33,3 % | 33,3 % |
+| Guardrail | 1 ca | 1 ca |
+| TTFT p95 | 2,52 s | 2,71 s |
+
+Bốn cuộc chuyển từ trượt sang đạt nhờ đúng tri thức vừa bổ sung: `SAMPLE-HOS-002` (công lắp máy lọc nước), `SAMPLE-HOS-005` (độ ồn quạt), `SC-ULTRA-07` (hướng dẫn thao tác xe đẩy), `TEST-31` (mốc hết hạn PUMP-GIFT). Không cuộc nào hỏng thêm. Cuộc còn trượt `SAMPLE-HOS-089` (hóa đơn đỏ VAT) trượt vì lý do khác, không phải thiếu tri thức. Chi phí hai vòng: **8.234 VND**.
+
+**Giới hạn:** đây là **tập con 14 kịch bản**, không phải cả bộ 277 — n nhỏ nên RQR/CCR/TTFT chênh lệch trong bảng không có ý nghĩa thống kê (mỗi lượt lệch đã đổi vài phần trăm); chỉ con số TSR +28,6 điểm với 4/4 ca đúng chủ đề đã bổ sung là đáng tin. Vòng 0/vòng 1 trên **cùng cả bộ 277** chưa chạy (cần thêm một lượt tắt kho, ≈ 60.000 VND).
 
 Các sửa sau `runs/m1_final2` (mục 5) đã được đo lại trên cả bộ 277 ở `m1_final12` (3 lượt): TSR 76,5 → 87,7 %, RQR 3,3 → 0,7 %, guardrail 10 ca nhưng chỉ còn một loại (chuyển máy thừa). Riêng lỗi phiếu chuyển máy thiếu trường **vẫn còn 5 cuộc** (mục 5, ca #3).
 
