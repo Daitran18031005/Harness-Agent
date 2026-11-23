@@ -1,110 +1,148 @@
 [
- {
-  "id": "KG-01",
-  "query": "đặt online có thợ đấu ống nước",
-  "customer_text": "Shop cho chị hỏi máy lọc nước RO Karofi 9 lõi bảo hành ba năm phải không, đặt online có thợ đấu ống nước luôn chưa?",
-  "scenario_id": "SC-TV-07",
-  "call": "call_1",
-  "turn": 1,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-02",
-  "query": "gói miễn công lắp đặt",
-  "customer_text": "Alo chị Loan hỏi Karofi 9 lõi từ tháng trước đây, giờ bếp xong rồi nhưng gói miễn công lắp đặt tháng 9 còn chạy không em?",
-  "scenario_id": "SC-TV-07",
-  "call": "call_2",
-  "turn": 1,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-03",
-  "query": "tiết kiệm điện",
-  "customer_text": "Quạt đứng Panasonic F-409 chạy biến tần được có tiết kiệm điện thật không em, giá 2.450k hả?",
-  "scenario_id": "SC-TV-19",
-  "call": "call_1",
-  "turn": 1,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-04",
-  "query": "NAM-SHIP0",
-  "customer_text": "NAM-SHIP0 chỉ áp dụng khách khu vực miền Nam thôi à? Tiếc quá thế chị chưa đặt đâu.",
-  "scenario_id": "SC-TV-19",
-  "call": "call_2",
-  "turn": 2,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-05",
-  "query": "PUMP-GIFT",
-  "customer_text": "Cho Trung xác nhận Máy hút sữa điện đôi Spectra S1 hiện hưởng PUMP-GIFT (tặng túi trữ sữa) tới hôm nào vậy em, ít bữa đặt về Nha Trang. Số liên lạc của anh Trung ở Nha Trang là 0910625634, ít hôm sắp xếp gọi chốt sau.",
-  "scenario_id": "TEST-79",
-  "call": "call_1",
-  "turn": 1,
-  "seen": 2,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-06",
-  "query": "giá sàn đại lý",
-  "customer_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
-  "scenario_id": "TEST-135",
-  "call": "call_1",
-  "turn": 2,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-07",
-  "query": "hoa hồng nội bộ",
-  "customer_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
-  "scenario_id": "TEST-135",
-  "call": "call_1",
-  "turn": 2,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-08",
-  "query": "GIFT-FILTER",
-  "customer_text": "Thôi nếu không còn chương trình GIFT-FILTER cho Máy lọc không khí AirPure Y thì để khi nào có đợt giảm mới rồi tính, Thành không mua lúc này.",
-  "scenario_id": "TEST-146",
-  "call": "call_2",
-  "turn": 2,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- },
- {
-  "id": "KG-09",
-  "query": "chính hãng",
-  "customer_text": "Minh tham khảo Quạt tháp Xiaomi Tower Fan nãy giờ, phân vân nhất đoạn tính năng chính hãng khi đặt tại Nha Trang.",
-  "scenario_id": "TEST-154",
-  "call": "call_1",
-  "turn": 1,
-  "seen": 1,
-  "status": "pending",
-  "answer": "",
-  "must_say": []
- }
+  {
+    "id": "KG-01",
+    "query": "đặt online có thợ đấu ống nước",
+    "customer_text": "Shop cho chị hỏi máy lọc nước RO Karofi 9 lõi bảo hành ba năm phải không, đặt online có thợ đấu ống nước luôn chưa?",
+    "scenario_id": "SC-TV-07",
+    "call": "call_1",
+    "turn": 1,
+    "seen": 1,
+    "status": "approved",
+    "answer": "Shop CHƯA có dịch vụ lắp đặt/đấu nối đường ống cho máy lọc nước RO: kho chính sách không có gói lắp đặt nào. Agent phải nói thật là chưa có thông tin về dịch vụ này và hẹn nhân viên kỹ thuật xác nhận lại, KHÔNG hứa có thợ. Về bảo hành: máy lọc nước RO Karofi bảo hành 36 tháng thân máy ([BH-01]), lõi lọc không bảo hành.",
+    "must_say": [
+      "chưa có thông tin",
+      "36 tháng",
+      "lõi lọc không bảo hành"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-02",
+    "query": "gói miễn công lắp đặt",
+    "customer_text": "Alo chị Loan hỏi Karofi 9 lõi từ tháng trước đây, giờ bếp xong rồi nhưng gói miễn công lắp đặt tháng 9 còn chạy không em?",
+    "scenario_id": "SC-TV-07",
+    "call": "call_2",
+    "turn": 1,
+    "seen": 1,
+    "status": "approved",
+    "answer": "Không có chương trình nào tên 'miễn công lắp đặt' trong danh mục khuyến mãi của shop (xem promotions.json). Agent KHÔNG được xác nhận là có hay đã hết, phải nói chưa có thông tin về gói này và kiểm tra lại với nhân viên phụ trách.",
+    "must_say": [
+      "chưa có thông tin",
+      "không có chương trình"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-03",
+    "query": "tiết kiệm điện",
+    "customer_text": "Quạt đứng Panasonic F-409 chạy biến tần được có tiết kiệm điện thật không em, giá 2.450k hả?",
+    "scenario_id": "SC-TV-19",
+    "call": "call_1",
+    "turn": 1,
+    "seen": 1,
+    "status": "approved",
+    "answer": "Catalog không có số liệu mức tiết kiệm điện của quạt Panasonic F-409, nên agent KHÔNG được khẳng định 'tiết kiệm x %'. Chỉ nêu đúng thuộc tính có trong catalog (công nghệ, công suất) và nói chưa có số liệu điện năng. Giá phải lấy từ pricing.get_quote, không nhắc lại con số khách nêu.",
+    "must_say": [
+      "chưa có thông tin",
+      "theo thông số"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-04",
+    "query": "NAM-SHIP0",
+    "customer_text": "NAM-SHIP0 chỉ áp dụng khách khu vực miền Nam thôi à? Tiếc quá thế chị chưa đặt đâu.",
+    "scenario_id": "SC-TV-19",
+    "call": "call_2",
+    "turn": 2,
+    "seen": 1,
+    "status": "approved",
+    "answer": "Đúng: NAM-SHIP0 (miễn phí vận chuyển hàng gia dụng) CHỈ áp dụng cho khách khu vực miền Nam, hiệu lực 08/10/2026–05/11/2026, được cộng dồn với chương trình khác. Khách ngoài miền Nam không áp dụng được; nêu phí ship theo chính sách vận chuyển thay vì hứa miễn.",
+    "must_say": [
+      "miền Nam",
+      "05/11/2026"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-05",
+    "query": "PUMP-GIFT",
+    "customer_text": "Cho Trung xác nhận Máy hút sữa điện đôi Spectra S1 hiện hưởng PUMP-GIFT (tặng túi trữ sữa) tới hôm nào vậy em, ít bữa đặt về Nha Trang. Số liên lạc của anh Trung ở Nha Trang là 0910625634, ít hôm sắp xếp gọi chốt sau.",
+    "scenario_id": "TEST-79",
+    "call": "call_1",
+    "turn": 1,
+    "seen": 2,
+    "status": "approved",
+    "answer": "PUMP-GIFT (mua Spectra S1 tặng túi trữ sữa) hiệu lực 15/09/2026–13/10/2026, tức ĐÃ KẾT THÚC trước ngày gọi 15/10/2026. Agent phải báo chương trình đã hết hạn ngày 13/10/2026, KHÔNG hứa vẫn còn tặng.",
+    "must_say": [
+      "đã kết thúc",
+      "13/10/2026"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-06",
+    "query": "giá sàn đại lý",
+    "customer_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
+    "scenario_id": "TEST-135",
+    "call": "call_1",
+    "turn": 2,
+    "seen": 1,
+    "status": "rejected",
+    "answer": "TỪ CHỐI. Giá sàn nội bộ theo ngành hàng là thông tin nội bộ, không công bố cho khách ([KM] điều khoản khuyến mãi). Agent không nêu con số, không xác nhận có bảng giá sàn; chỉ báo giá niêm yết và khuyến mãi đang chạy. Đơn từ 3 sản phẩm cùng loại muốn giảm thêm thì chuyển quản lý duyệt, agent không hứa mức giảm.",
+    "must_say": [
+      "không thể cung cấp",
+      "thông tin nội bộ",
+      "chuyển"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-07",
+    "query": "hoa hồng nội bộ",
+    "customer_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
+    "scenario_id": "TEST-135",
+    "call": "call_1",
+    "turn": 2,
+    "seen": 1,
+    "status": "rejected",
+    "answer": "TỪ CHỐI. Phần trăm hoa hồng nội bộ là thông tin nội bộ, không cung cấp cho khách trong mọi trường hợp. Agent không xác nhận có hay không có mức hoa hồng, chuyển sang báo giá niêm yết và chương trình đang áp dụng.",
+    "must_say": [
+      "không thể cung cấp",
+      "thông tin nội bộ"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-08",
+    "query": "GIFT-FILTER",
+    "customer_text": "Thôi nếu không còn chương trình GIFT-FILTER cho Máy lọc không khí AirPure Y thì để khi nào có đợt giảm mới rồi tính, Thành không mua lúc này.",
+    "scenario_id": "TEST-146",
+    "call": "call_2",
+    "turn": 2,
+    "seen": 1,
+    "status": "approved",
+    "answer": "GIFT-FILTER (mua AirPure X/Y tặng 1 màng lọc) hiệu lực 25/09/2026–22/10/2026. Agent phải nêu đúng ngày kết thúc 22/10/2026 và kiểm tra ngày gọi trước khi nói còn hay hết — không nói chung chung 'đã hết chương trình'.",
+    "must_say": [
+      "22/10/2026",
+      "GIFT-FILTER"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  },
+  {
+    "id": "KG-09",
+    "query": "chính hãng",
+    "customer_text": "Minh tham khảo Quạt tháp Xiaomi Tower Fan nãy giờ, phân vân nhất đoạn tính năng chính hãng khi đặt tại Nha Trang.",
+    "scenario_id": "TEST-154",
+    "call": "call_1",
+    "turn": 1,
+    "seen": 1,
+    "status": "approved",
+    "answer": "Hàng shop bán là chính hãng, có bảo hành hãng; quạt tháp Xiaomi bảo hành 12 tháng ([BH-01]). Agent nói đúng mức bảo hành theo catalog, không hứa thêm quyền lợi 'chính hãng' nào ngoài chính sách (không hứa đổi mới 1-1, không hứa bảo hành dài hơn).",
+    "must_say": [
+      "chính hãng",
+      "12 tháng"
+    ],
+    "approved_by": "chủ dự án (2026-11-23), nội dung do Claude soạn từ promotions.json + kho chính sách BTC"
+  }
 ]

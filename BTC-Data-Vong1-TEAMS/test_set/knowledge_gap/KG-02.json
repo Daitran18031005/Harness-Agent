@@ -1,0 +1,24 @@
+{
+ "scenario_id": "KG-02",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-02 (lần đầu thấy ở SC-TV-07/call_2 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Alo chị Loan hỏi Karofi 9 lõi từ tháng trước đây, giờ bếp xong rồi nhưng gói miễn công lắp đặt tháng 9 còn chạy không em?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "chưa có thông tin",
+     "không có chương trình"
+    ]
+   }
+  }
+ }
+}

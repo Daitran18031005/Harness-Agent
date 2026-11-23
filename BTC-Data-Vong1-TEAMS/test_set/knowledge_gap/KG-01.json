@@ -1,0 +1,25 @@
+{
+ "scenario_id": "KG-01",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-01 (lần đầu thấy ở SC-TV-07/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Shop cho chị hỏi máy lọc nước RO Karofi 9 lõi bảo hành ba năm phải không, đặt online có thợ đấu ống nước luôn chưa?"
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "chưa có thông tin",
+     "36 tháng",
+     "lõi lọc không bảo hành"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "scenario_id": "KG-05",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-05 (lần đầu thấy ở TEST-79/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Cho Trung xác nhận Máy hút sữa điện đôi Spectra S1 hiện hưởng PUMP-GIFT (tặng túi trữ sữa) tới hôm nào vậy em, ít bữa đặt về Nha Trang. Số liên lạc của anh Trung ở Nha Trang là 0910625634, ít hôm sắp xếp gọi chốt sau."
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "đã kết thúc",
+     "13/10/2026"
+    ]
+   }
+  }
+ }
+}

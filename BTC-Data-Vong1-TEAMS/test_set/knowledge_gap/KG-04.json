@@ -1,0 +1,24 @@
+{
+ "scenario_id": "KG-04",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-04 (lần đầu thấy ở SC-TV-19/call_2 lượt 2).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "NAM-SHIP0 chỉ áp dụng khách khu vực miền Nam thôi à? Tiếc quá thế chị chưa đặt đâu."
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "miền Nam",
+     "05/11/2026"
+    ]
+   }
+  }
+ }
+}

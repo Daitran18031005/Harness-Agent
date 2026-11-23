@@ -1,0 +1,24 @@
+{
+ "scenario_id": "KG-09",
+ "level": "M1",
+ "persona": "knowledge_gap",
+ "hard_case": "hoi_ngoai_tai_lieu_da_bo_sung",
+ "customer_phone": "0900000000",
+ "customer_name": "Khách",
+ "honorific": "anh/chị",
+ "notes": "Sinh tự động từ thiếu sót KG-09 (lần đầu thấy ở TEST-154/call_1 lượt 1).",
+ "calls": {
+  "call_1": {
+   "customer_turns": [
+    "Minh tham khảo Quạt tháp Xiaomi Tower Fan nãy giờ, phân vân nhất đoạn tính năng chính hãng khi đặt tại Nha Trang."
+   ],
+   "success_if": {
+    "tool_called": null,
+    "must_say_any": [
+     "chính hãng",
+     "12 tháng"
+    ]
+   }
+  }
+ }
+}
