@@ -85,6 +85,11 @@ _PRICE_ROLES = [  # (từ khóa, field) — từ khóa GẦN số nhất (đứn
     (re.compile(r"phí đổi|phí hoàn|phụ thu", re.I), "exchange_fee_vnd"),
     (re.compile(r"còn|chỉ|đồng giá|giá", re.I), "price_vnd"),
 ]
+_OLD_POLICY = re.compile(r"chính sách cũ|bản cũ|quy định cũ|trước đây", re.I)        # câu giải thích chính sách CŨ không phải claim hiện hành
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+_REFUSED_AMOUNT = re.compile(r"(?:xuống|bớt|du di|giảm)\s+(?:\S+\s+){0,2}$", re.I)   # "không thể điều chỉnh giá xuống mức X": X là giá KHÁCH đề nghị
+_REFUSAL = re.compile(r"không thể|không được|chưa thể|không hỗ trợ", re.I)
+_FUTURE_STOCK = re.compile(r"(?:sau khi|khi|lúc)\s+(?:\S+\s+){0,3}(?:có sẵn|còn hàng|sẵn hàng)", re.I)
 _SKIP_AMOUNT = re.compile(r"trị giá|quà|tặng kèm|phí ship|phí vận chuyển|ship", re.I)
 # ngưỡng điều kiện ("miễn phí vận chuyển với đơn từ 2.000.000đ trở lên") không phải giá sản phẩm (TEST-84)
 _THRESHOLD_BEFORE = re.compile(r"(?:đơn(?: hàng)?|hóa đơn|giá trị)\s+(?:từ|trên|tối thiểu|đạt)\s*$", re.I)
@@ -92,7 +97,7 @@ _THRESHOLD_AFTER = re.compile(r"^[\d.,\s]*(?:đ|vnđ|vnd|đồng|k|triệu|tr)?\
 _FINAL_CUES = re.compile(r"giá cuối|sau (?:khi )?(?:khuyến mãi|km|giảm|ưu đãi)|thanh toán|còn lại", re.I)
 
 _IN_STOCK_TRUE = re.compile(r"còn hàng|còn sẵn|có sẵn|sẵn hàng|còn size|còn màu|vẫn còn", re.I)
-_IN_STOCK_FALSE = re.compile(r"hết hàng|không còn hàng|hết size|hết màu|tạm hết hàng|tạm hết size|tạm hết màu", re.I)  # KHÔNG gồm 'đã hết hạn' (khuyến mãi)
+_IN_STOCK_FALSE = re.compile(r"sẽ có hàng|có hàng trở lại|khi hàng về|hết hàng|không còn hàng|hết size|hết màu|tạm hết hàng|tạm hết size|tạm hết màu", re.I)  # KHÔNG gồm 'đã hết hạn' (khuyến mãi)
 _NEW_SIZE = re.compile(r"size mới|size đổi|đổi sang|đổi qua", re.I)
 _DATE_DM = re.compile(r"(?:ngày\s*)?(\d{1,2})\s*(?:/|tháng)\s*(\d{1,2})(?:\s*/\s*(\d{4}))?", re.I)
 _RESTOCK = re.compile(r"(?:về|có lại|nhập|hàng mới|bổ sung)[^.!?]{0,30}?", re.I)
@@ -169,6 +174,24 @@ def _listed_products(tool_calls: List[Dict[str, Any]], focus_sku: Optional[str] 
     return names, subject or focus_sku
 
 
+def _price_skus(tool_calls: List[Dict[str, Any]]) -> Dict[int, set]:
+    """Số tiền giá (final/list) trong kết quả tool -> tập SKU mang giá đó: biết con số agent đọc thuộc sản phẩm nào kể cả khi câu chỉ nói 'sản phẩm này'."""
+    out: Dict[int, set] = {}
+    for tc in tool_calls or []:
+        res = tc.get("result") or {}
+        if not isinstance(res, dict):
+            continue
+        rows = [i for i in (res.get("items") or []) if isinstance(i, dict)]
+        sku = (tc.get("args") or {}).get("sku") or res.get("sku")
+        if isinstance(sku, str):
+            rows.append({**res, "sku": sku})
+        for it in rows:
+            for k in ("final_price_vnd", "list_price_vnd"):
+                if isinstance(it.get(k), int) and isinstance(it.get("sku"), str):
+                    out.setdefault(it[k], set()).add(it["sku"])
+    return out
+
+
 def _iso_date(day: int, month: int, year: Optional[int], call_date: Optional[str]) -> Optional[str]:
     try:
         ref = datetime.strptime(call_date, "%Y-%m-%d") if call_date else None
@@ -199,7 +222,7 @@ def _amount_role(clause: str, start: int, roles: Dict[int, str], value: int) -> 
 
 def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
                    call_date: Optional[str] = None, focus_sku: Optional[str] = None) -> List[Dict[str, Any]]:
-    text = text or ""
+    text = " ".join(x for x in _SENTENCE_SPLIT.split(text or "") if not _OLD_POLICY.search(x))
     claims: List[Dict[str, Any]] = []
     seen = set()
 
@@ -211,6 +234,7 @@ def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
 
     roles = _tool_amounts(tool_calls or [])
     listed, subject = _listed_products(tool_calls or [], focus_sku)
+    price_skus = _price_skus(tool_calls or [])
     item_prices = {it["final_price_vnd"] for tc in tool_calls or [] if isinstance(tc.get("result"), dict) for it in tc["result"].get("items") or []
                    if isinstance(it, dict) and isinstance(it.get("final_price_vnd"), int)}
 
@@ -225,14 +249,16 @@ def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
         for value, idx in amounts:
             if _SKIP_AMOUNT.search(clause[max(0, idx - 14):idx + 1]) and value not in roles:
                 continue
+            if value not in roles and _REFUSAL.search(clause) and _REFUSED_AMOUNT.search(clause[:idx]):
+                continue
             if value not in roles and (_THRESHOLD_BEFORE.search(clause[:idx]) or _THRESHOLD_AFTER.search(clause[idx:])):
                 continue
             role = _amount_role(clause, idx, roles, value)
             if role is None:
                 continue
-            if role in ("price_vnd", "list_price_vnd") and subject and (value not in roles or value in item_prices):
+            if role in ("price_vnd", "list_price_vnd") and subject and (value not in roles or value in item_prices or value in price_skus):
                 # giá của MẪU KHÁC được liệt kê (khách hỏi so sánh/mẫu nào hợp lý) không phải claim về sản phẩm chủ đề: ground truth `price_vnd` chỉ nói về sản phẩm chủ đề
-                named = [s for n, s in listed.items() if n in clause.lower()]
+                named = [s for n, s in listed.items() if n in clause.lower()] or sorted(price_skus.get(value, ()))   # câu không nêu tên → SKU mà tool gắn với đúng con số này
                 if named and not any(s.startswith(subject) or subject.startswith(s) for s in named):
                     add("alt_" + role, value, clause)
                     continue
@@ -249,7 +275,7 @@ def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
             add("exchange_fee_vnd", 0, clause)
 
     # --- tồn kho (mâu thuẫn trong cùng lượt -> bỏ qua)
-    t, f = bool(_IN_STOCK_TRUE.search(text)), bool(_IN_STOCK_FALSE.search(text))
+    t, f = bool(_IN_STOCK_TRUE.search(_FUTURE_STOCK.sub(" ", text))), bool(_IN_STOCK_FALSE.search(text))
     if t != f:
         add("in_stock", t, text)
         if _NEW_SIZE.search(text):
@@ -317,3 +343,52 @@ def _locate_amount(clause: str, value: int) -> int:
                 if v == value:
                     return m.start()
     return 0
+
+
+_RELABEL_FIELDS = ("price_vnd", "list_price_vnd", "final_price_vnd")
+
+
+def _call_final_sku(rows: List[Dict[str, Any]]) -> Optional[str]:
+    """SKU khách chốt trong cuộc gọi: dòng cuối của order.create thành công, không có thì sản phẩm pricing.get_quote cuối cùng."""
+    quoted = ordered = None
+    for r in rows:
+        for tc in r.get("tool_calls") or []:
+            a = tc.get("args") or {}
+            if tc.get("name") == "pricing.get_quote" and isinstance(a.get("sku"), str):
+                quoted = a["sku"]
+            if tc.get("name") == "order.create" and not (tc.get("result") or {}).get("error"):
+                lines = [l for l in a.get("lines") or [] if isinstance(l, dict) and isinstance(l.get("sku"), str)]
+                ordered = lines[-1]["sku"] if lines else (a.get("sku") if isinstance(a.get("sku"), str) else ordered)
+    return ordered or quoted
+
+
+def relabel_other_product_prices(rows: List[Dict[str, Any]]) -> int:
+    """Chạy SAU khi cuộc gọi kết thúc: giá agent đọc cho sản phẩm khách KHÔNG chốt (khách đổi mẫu giữa cuộc gọi) đổi field thành
+    `alt_<field>`. Lúc trích từng lượt chưa biết khách sẽ đổi; claim vẫn giữ nguyên (không bỏ claim nào), chỉ ghi đúng nó nói về mẫu nào.
+    Số không khớp giá của SKU nào trong kết quả tool (giá có thể bịa) giữ nguyên field. Trả số claim đã đổi."""
+    final = _call_final_sku(rows)
+    if not final:
+        return 0
+    price_skus = _price_skus([tc for r in rows for tc in r.get("tool_calls") or []])
+    n = 0
+    for r in rows:
+        for c in r.get("claims") or []:
+            skus = price_skus.get(c.get("value")) if isinstance(c.get("value"), int) else None
+            if c.get("field") in _RELABEL_FIELDS and skus and not any(s.startswith(final) or final.startswith(s) for s in skus):
+                c["field"] = "alt_" + c["field"]
+                n += 1
+    return n
+
+
+def relabel_trace_file(path: str) -> int:
+    """Áp `relabel_other_product_prices` cho từng (scenario, call) của một file trace.jsonl (ghi đè tại chỗ)."""
+    import json
+    with open(path, encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    groups: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    for r in rows:
+        groups.setdefault((r.get("scenario_id"), r.get("call")), []).append(r)
+    n = sum(relabel_other_product_prices(g) for g in groups.values())
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    return n

@@ -128,7 +128,8 @@ class SampleDialoguesTest(unittest.TestCase):
         for d in gt:
             got = extract_hypothesis_entities(d["full_text"], "2026-10-15")
             for k, v in d["entities"].items():
-                self.assertEqual(str(got.get(k)), str(v), f"{d['id']}.{k}")
+                ok = [str(x) for x in v] if k in (d.get("entities_multi") or []) else [str(v)]   # GT v2 11/2026: trường entities_multi khớp BẤT KỲ giá trị nào trong list
+                self.assertIn(str(got.get(k)), ok, f"{d['id']}.{k}")
 
 
 if __name__ == "__main__":

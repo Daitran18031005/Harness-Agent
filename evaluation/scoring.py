@@ -28,7 +28,9 @@ def score(ref, scenarios: dict, trace_path: str, baseline_path: str = None) -> d
         tsr = full["task_success_rate"]["value"]
         rep["comparison"] = {
             "rqr_relative_reduction_pct": round((rq_b - rq_s) / rq_b * 100, 1) if rq_b else None,
-            "meets_rqr_threshold_40pct": bool(rq_b and (rq_b - rq_s) / rq_b >= 0.40),
+            # như reference_eval v2 (BTC 11/2026): baseline RQR = 0 → hệ thống cũng 0 thì không áp dụng (None, BGK xét CCR), > 0 thì không đạt
+            "meets_rqr_threshold_40pct": (bool((rq_b - rq_s) / rq_b >= 0.40) if rq_b else (None if not rq_s else False)),
+            "rqr_note": None if rq_b else "Baseline có RQR = 0 → ngưỡng giảm 40% không áp dụng; BGK đánh giá bằng CCR.",
             "meets_tsr_70pct": bool(tsr is not None and tsr >= 70),
             "meets_hr_price_5pct": bool(hr is not None and hr <= 5),
         }

@@ -104,7 +104,8 @@ def build(root: str, scen_sample: str, scen_gen: str, out_dir: str) -> dict:
     rqr_red = [e["all"]["rqr_relative_reduction_pct"] for e in per_seed.values() if e["all"].get("rqr_relative_reduction_pct") is not None]
     verdict = {"seeds": len(seeds), "turns_per_seed": per_seed[seeds[0]]["all"].get("n_turns"),
                "rqr_reduction_pct_mean": round(statistics.mean(rqr_red), 1) if rqr_red else None,
-               "meets_rqr_40pct": bool(rqr_red) and statistics.mean(rqr_red) >= 40,
+               "meets_rqr_40pct": (statistics.mean(rqr_red) >= 40 if rqr_red      # baseline RQR = 0 mọi seed: hệ thống cũng 0 → không áp dụng (None), > 0 → không đạt (BTC 11/2026)
+                                   else (None if not (agg.get("rqr") or {}).get("mean") else False)),
                "meets_tsr_70pct": bool(agg.get("tsr")) and agg["tsr"]["mean"] >= 70,
                "meets_hr_price_5pct": bool(agg.get("hr_price_promo")) and agg["hr_price_promo"]["mean"] <= 5,
                "better_than_baseline_tsr": bool(agg.get("tsr") and agg.get("base_tsr")) and agg["tsr"]["mean"] > agg["base_tsr"]["mean"],
@@ -123,7 +124,7 @@ def render(rep: dict) -> str:
              "| Chỉ số | full (mean ± std) | baseline (mean ± std) |", "|---|---:|---:|"]
     lines += [f"| {name} | {cell(k)} | {cell(b)} |" for name, k, b in rows]
     lines += ["", f"- TTFT p95 (full): {cell('ttft_p95_ms')} ms (mục tiêu ≤ {v['ttft_p95_target_ms']} ms); cuộc gọi tới chốt: {cell('calls_to_close')}; lượt/cuộc: {cell('avg_turns_per_call')}; vi phạm guardrail: {cell('guardrail_violations')}",
-              f"- RQR giảm so với baseline: {v['rqr_reduction_pct_mean']}% (ngưỡng ≥ 40%) → {'ĐẠT' if v['meets_rqr_40pct'] else 'CHƯA ĐẠT'}",
+              f"- RQR giảm so với baseline: {v['rqr_reduction_pct_mean']}% (ngưỡng ≥ 40%) → {'KHÔNG ÁP DỤNG (baseline RQR = 0, BGK xét CCR)' if v['meets_rqr_40pct'] is None else 'ĐẠT' if v['meets_rqr_40pct'] else 'CHƯA ĐẠT'}",
               f"- TSR ≥ 70%: {'ĐẠT' if v['meets_tsr_70pct'] else 'CHƯA ĐẠT'} · HR giá/KM ≤ 5%: {'ĐẠT' if v['meets_hr_price_5pct'] else 'CHƯA ĐẠT'} · TSR hơn baseline: {'có' if v['better_than_baseline_tsr'] else 'không'}",
               "", "## Theo từng seed (full)", "", "| seed | TSR | TSR mẫu BTC | TSR sinh (tương tác) | RQR | CCR | HR giá/KM |", "|---|---:|---:|---:|---:|---:|---:|"]
     for r, e in sorted(rep["per_seed"].items()):

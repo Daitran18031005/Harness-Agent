@@ -91,7 +91,7 @@ _ROLE_RULES = [
     ("min_free_ship_vnd", re.compile(r"\b(?:đơn|hóa đơn|đơn hàng)\s+(?:từ|trên)\s+" + _AMT + r"[^.?]{0,25}?\bmiễn phí\b")),
     ("bulky_fee_vnd", re.compile(r"\b(?:cồng kềnh|hàng lớn)\b[^.?]{0,45}?\b(?:phụ thu|phí|thu)\s+" + _AMT)),
 ]
-_ROOM = re.compile(r"\bphòng\s+(?:khoảng\s+|rộng\s+|tầm\s+)?(\d{1,3})\s*(?:mét|m2|m²)\b")
+_ROOM = re.compile(r"\bphòng\s+(?:(?:ngủ|khách|bếp|làm việc)\s+)?(?:khoảng\s+|rộng\s+|tầm\s+)?(\d{1,3})\s*(?:mét|m2|m²)\b")
 
 
 def _amount(text: str) -> int:

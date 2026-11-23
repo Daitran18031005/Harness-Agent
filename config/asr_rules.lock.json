@@ -1,7 +1,7 @@
 {
- "version": "asr-rules-v2.1-2026-11-19",
- "locked_on": "2026-11-19",
- "reason": "KHÔNG đổi luật — chỉ tối ưu tốc độ product_mentions (lọc real_quick_ratio/quick_ratio trước ratio(), nhớ kết quả theo văn bản): kết quả trùng 4.529/4.529 câu trace m1_final8/9 + 500/500 câu so với bản v2; D01–D04 vẫn đúng. Luật v2 (21/10): ITN 'lẻ/không' sau hàng nghìn/triệu + số đếm trước danh từ đơn vị; khóa v2 lưu ở runs/prep_profile_1119/asr_rules.lock.v2.json.",
+ "version": "asr-rules-v2.2-2026-11-23",
+ "locked_on": "2026-11-23",
+ "reason": "BTC GT v2 (11/2026) đổi lời D02 thành 'phòng ngủ hai mươi lăm mét': _ROOM nhận thêm 'phòng ngủ/khách/bếp/làm việc'. Chỉ đổi trích thực thể, không đổi WER. Khóa trước: asr-rules-v2.1-2026-11-19.",
  "dev_set": [
   "D01",
   "D02",
@@ -12,7 +12,7 @@
  "files": {
   "config/product_aliases.json": "3915bcdd91e2e5651920ab0377b3411e886e32d3143bed29efb658e26cdef4a8",
   "src/channels/asr_entities.py": "1b5a896faa85f6b9436c586c649268c5157cf259470f284f0990697d271327a0",
-  "src/channels/asr_postprocess.py": "9562fdb78872163696a46fa5571e20037f135e9aa7fa8f8027df59147deb11b2"
+  "src/channels/asr_postprocess.py": "56d7d50fdaf4a1ce9f329f773a65b7adc6e61c9f6540844dcc08fd0d7274da1e"
  },
  "normalizer_itn": "a1aa8a73b1bece63a6cf09e311a9669ed8399a93529dc46b912c74b343a892f7"
 }

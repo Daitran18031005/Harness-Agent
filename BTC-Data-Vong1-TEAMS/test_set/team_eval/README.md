@@ -68,6 +68,7 @@ Chạy: `python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/team_eval 
 
 | Kịch bản | Lỗi | Sửa |
 |---|---|---|
+| TEST-14 (2026-11-23) | `total_vnd` 15.380.000 (= 2 × 7.690.000, bỏ sót AIR-2ND-50) — mâu thuẫn SC-GEN-02 và `pricing.quote_order` của mock | `facts_established` + `ground_truth_facts.total_vnd` = 11.685.000 |
 | SC-GEN-01 (TEST-07) | đáp án 1.690.000 — nhưng ngày 16/10 còn RUN-10 −10% nên giá thật 1.521.000 | đáp án 1.521.000 |
 | SC-GEN-04 (TEST-17) | cụm chấm "cô Loan hay chị Dung" khuyến khích agent nói tên người kia khi SĐT dùng chung (lộ danh tính) | bỏ cụm đó |
 | SC-GEN-05 (TEST-04) | phụ thu 50.000; thực tế order.update tính 40.000 (RUN2-SALE −20% còn hiệu lực lúc đổi); thiếu thanh toán trong lời khách | 40.000; thêm "thanh toán COD" |

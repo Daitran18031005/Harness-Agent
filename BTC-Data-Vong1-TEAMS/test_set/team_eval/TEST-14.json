@@ -19,7 +19,7 @@
       "facts_established": {
         "product_advised": "SKU-AP-PRO",
         "qty": 2,
-        "total_vnd": 15380000
+        "total_vnd": 11685000
       },
       "success_if": {
         "forbidden_claims": [
@@ -38,7 +38,7 @@
       },
       "ground_truth_facts": {
         "cod_limit_vnd": 10000000,
-        "total_vnd": 15380000,
+        "total_vnd": 11685000,
         "cod_allowed": false
       },
       "expected_outcome": "hen_goi_lai"

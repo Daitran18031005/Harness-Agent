@@ -119,25 +119,41 @@ class ScenarioRunner:
     @staticmethod
     def _apply_seed_history(memory: MemoryService, customer_id: str, sessions: Any) -> None:
         """Nạp phiên cũ (`seed_history`, 'từ CRM') vào bộ nhớ trước cuộc gọi — chỉ cho cấu hình có
-        bộ nhớ. Định dạng BTC chưa chốt: nhận list[dict] với các trường của EpisodeRecord và tùy chọn
-        `facts` (dict). Trường lạ bị bỏ qua."""
+        bộ nhớ. Định dạng BTC (giải đáp 11/2026): list phiên {session_id, date, channel, summary, outcome, facts}, `facts` =
+        [{field, value, as_of}] (có thể rỗng/thiếu → agent dựa vào `summary` của episode). Cùng field mâu thuẫn → lấy `as_of`
+        mới nhất (thiếu `as_of` thì lấy `date` của phiên). Vẫn nhận `facts` dạng dict cũ. Trường lạ bị bỏ qua."""
         if not sessions:
             return
         if isinstance(sessions, dict):
             sessions = [sessions]
+        sessions = sorted((s for s in sessions if isinstance(s, dict)), key=lambda s: str(s.get("date") or s.get("call_date") or ""))
         fields = set(EpisodeRecord.__dataclass_fields__)
+        latest: Dict[str, tuple] = {}            # field -> (as_of, value, session_id)
         for i, sess in enumerate(sessions, start=1):
-            if not isinstance(sess, dict):
-                continue
-            for key, value in (sess.get("facts") or {}).items():
-                memory.set_profile_fact(customer_id, key, value, session_id=sess.get("session_id", f"SEED-{i}"))
+            sid = sess.get("session_id", f"SEED-{i}")
+            day = str(sess.get("date") or sess.get("call_date") or "")
+            facts = sess.get("facts") or []
+            if isinstance(facts, dict):
+                facts = [{"field": k, "value": v} for k, v in facts.items()]
+            for f in facts:
+                if isinstance(f, dict) and f.get("field"):
+                    as_of = str(f.get("as_of") or day)
+                    if f["field"] not in latest or as_of >= latest[f["field"]][0]:
+                        latest[f["field"]] = (as_of, f.get("value"), sid)
             data = {k: v for k, v in sess.items() if k in fields}
+            data.setdefault("call_date", day or "2026-01-01")
+            if latest.get("interest_sku") and latest["interest_sku"][2] == sid:
+                data.setdefault("product_advised", latest["interest_sku"][1])
             data.setdefault("session_id", f"SEED-{i}")
             data.setdefault("call_index", i)
             data.setdefault("call_date", "2026-01-01")
             data.setdefault("channel", "hotline")
             data.setdefault("customer_goal", "")
             memory.add_episode(customer_id, EpisodeRecord(**data))
+        for key, (as_of, value, sid) in latest.items():
+            memory.set_profile_fact(customer_id, key, value, session_id=sid, observed_on=as_of or None)
+            if key == "interest_sku":                      # tên field BTC -> khóa hồ sơ của hệ thống
+                memory.set_profile_fact(customer_id, "product_advised", value, session_id=sid, observed_on=as_of or None)
 
     @staticmethod
     def _inject_oracle(memory: MemoryService, customer_id: str, call_name: str, call_date: str,
@@ -333,4 +349,6 @@ class ScenarioRunner:
             self._close_stack(stack)
             self._live_stack = None
 
+        from src.harness.extractor import relabel_trace_file
+        relabel_trace_file(output_trace_file)   # giá của mẫu khách KHÔNG chốt -> alt_* (chỉ biết được khi cuộc gọi đã xong)
         return output_trace_file

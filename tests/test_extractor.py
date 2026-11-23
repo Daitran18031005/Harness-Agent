@@ -169,5 +169,35 @@ class PriceDeltaTest(unittest.TestCase):
         self.assertIn(("variant_price_delta_vnd", 50000), cl)
 
 
+class FalseClaimRegressionTest(unittest.TestCase):
+    """Ca thật m1_final12 (23/11): số/ý KHÔNG phải claim hiện hành của agent."""
+
+    def test_gia_khach_de_nghi_bi_tu_choi(self):   # TEST-184
+        cl = fields(extract_claims("Giá máy hiện tại là 5.490.000đ và em không thể điều chỉnh giá xuống mức 3.950.000đ được.", []))
+        self.assertIn(("price_vnd", 5490000), cl)
+        self.assertNotIn(("price_vnd", 3950000), cl)
+
+    def test_cau_chinh_sach_cu(self):             # TEST-193
+        cl = fields(extract_claims("Đổi size lần đầu miễn phí ạ. Nếu đơn tạo trước 01/10 thì chính sách cũ áp dụng, phí đổi size là 20.000đ.", []))
+        self.assertIn(("exchange_fee_vnd", 0), cl)
+        self.assertNotIn(("exchange_fee_vnd", 20000), cl)
+
+    def test_se_co_hang_tro_lai(self):            # TEST-12
+        cl = fields(extract_claims("Sản phẩm sẽ có hàng trở lại vào ngày 19 tháng 10. Anh gọi lại sau khi sản phẩm có sẵn nhé.", [], call_date="2026-10-15"))
+        self.assertIn(("in_stock", False), cl)
+        self.assertNotIn(("in_stock", True), cl)
+
+
+class RelabelOtherProductTest(unittest.TestCase):
+    def test_khach_doi_mau_giua_cuoc_goi(self):
+        from src.harness.extractor import relabel_other_product_prices
+        q = lambda sku, p: {"name": "pricing.get_quote", "args": {"sku": sku}, "result": {"final_price_vnd": p, "list_price_vnd": p}}
+        rows = [{"tool_calls": [q("SKU-FAN-DC1", 2450000)], "claims": [{"field": "price_vnd", "value": 2450000}, {"field": "price_vnd", "value": 999000}]},
+                {"tool_calls": [q("SKU-FAN-SEN", 590000), {"name": "order.create", "args": {"sku": "SKU-FAN-SEN"}, "result": {"status": "created"}}],
+                 "claims": [{"field": "price_vnd", "value": 590000}]}]
+        self.assertEqual(relabel_other_product_prices(rows), 1)
+        self.assertEqual([c["field"] for r in rows for c in r["claims"]], ["alt_price_vnd", "price_vnd", "price_vnd"])  # số không có căn cứ tool (999.000) giữ nguyên để HR bắt
+
+
 if __name__ == "__main__":
     unittest.main()
