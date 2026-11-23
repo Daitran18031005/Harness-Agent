@@ -36,3 +36,24 @@ class AbstentionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TriageTest(unittest.TestCase):
+    """Xếp thứ tự duyệt: chủ đề gặp nhiều lần trước, rồi lượt thuộc cuộc bị chấm trượt. KHÔNG loại mục nào."""
+
+    def g(self, gid, seen=1, failed=False, status="pending"):
+        return {"id": gid, "seen": seen, "from_failed": failed, "status": status}
+
+    def test_order_is_seen_then_failed_call_and_nothing_is_dropped(self):
+        from knowledge_gap import triage
+        gaps = [self.g("KG-01"), self.g("KG-02", failed=True), self.g("KG-03", seen=3), self.g("KG-04", status="approved")]
+        out = triage(gaps)
+        self.assertEqual(["KG-03", "KG-02", "KG-01", "KG-04"], [g["id"] for g in out])
+        self.assertEqual(len(gaps), len(out))
+
+    def test_failed_call_flag_survives_a_merge_of_duplicates(self):
+        from knowledge_gap import merge
+        rows = [{"query": "gói lắp đặt", "customer_text": "x", "scenario_id": "S", "call": "call_1", "turn": 1, "from_failed": False},
+                {"query": "Gói lắp đặt", "customer_text": "x", "scenario_id": "S", "call": "call_2", "turn": 1, "from_failed": True}]
+        out = merge([], rows)
+        self.assertEqual((1, 2, True), (len(out), out[0]["seen"], out[0]["from_failed"]))

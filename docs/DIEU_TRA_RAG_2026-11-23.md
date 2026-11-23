@@ -49,7 +49,15 @@ Truy vấn "đổi trả" **offline ra đúng `[DT-01]`** nhưng **trong lần c
 Lời khách lấn át từ khóa: khách kể triệu chứng hỏng nên cả ba đoạn đều về bảo hành, `[DT-01]` (đổi mới 30 ngày) rơi khỏi top-3.
 
 **Thử cách sửa — không nhận:** chạy hai lần tìm rồi hợp top-2 của "từ khóa" với top-2 của "lời khách" trên đúng 94 lời gọi thật: **59/94 (62 %), kém bản đang dùng 61/94 (64 %)** và tốn gấp đôi thời gian. Nên **giữ nguyên**. Hướng còn mở cho M2: giữ ngữ cảnh nhưng ép mỗi truy vấn tìm trong đúng nhóm tài liệu mà từ khóa chỉ tới.
-4. **Bộ dò thiếu sót**: bỏ qua lượt mà agent nói "không có thông tin về X" trong khi vẫn trả lời được câu chính — giảm false positive như KG-38.
+4. ~~**Bộ dò thiếu sót bắt nhầm**~~ — **ĐÃ XỬ LÝ 23/11, nhưng KHÔNG lọc cứng**. Thử đúng ý tưởng "giữ mục nào thuộc cuộc bị chấm TRƯỢT hoặc gặp ≥ 2 lần", đo trên 47 ứng viên đã có quyết định tay:
+
+| Cách | Còn lại | Trong đó đáng duyệt | Rác bỏ được |
+|---|---:|---:|---:|
+| không lọc (hiện tại) | 47 | 9 | 0 |
+| lọc cứng (trượt HOẶC seen ≥ 2) | 31 | **5** (mất 4) | 12/38 |
+| chỉ `seen ≥ 2` | 4 | 3 | 37/38 (nhưng sót 6 mục tốt) |
+
+Lọc cứng **làm mất 4/9 mục đáng duyệt** mà chỉ bỏ được 12 rác: vì ba nhóm HOS/OOD/SEC trượt rất nhiều do **luật chấm của chính nhóm** (218 cuộc trượt), nên tín hiệu "cuộc trượt" giữ lại toàn rác; ngược lại nhiều thiếu sót thật nằm trong cuộc vẫn chốt đơn thành công. Nên chuyển sang **xếp thứ tự duyệt** (`knowledge_gap.triage`): `seen` giảm dần, rồi tới lượt thuộc cuộc bị chấm trượt — người duyệt đọc từ trên xuống và dừng khi thấy toàn rác, **không mục nào bị bỏ**. Đúng tinh thần triage của [active learning cho RAG](https://arxiv.org/pdf/2502.09073).
 
 ## Phụ lục — thử gộp nhiều dạng truy vấn (23/11, offline, 94 lời gọi thật)
 
