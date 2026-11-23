@@ -706,9 +706,11 @@ class HarnessOrchestrator:
                         result = self._basket_confirm_flag(result, pb_final, exec_args.get("payment"))
                     if name == "catalog.search" and isinstance(result, dict) and "error" not in result:
                         result = self._attach_spec(result)         # thông số ở spec-*.md, LLM không tự tra (xem _attach_spec)
+                        result = self._attach_combos(result)
                     if name == "pricing.get_quote" and "error" not in result:
                         result = self._attach_basket_total(result, exec_args)
                         result = self._explain_ineligible(result)
+                        result = self._attach_promo_end(result)
                     if name in ("order.create", "order.update") and "error" not in result:
                         self._precomp.pop(working_session_id, None)      # đơn đã đổi giá/KM/tồn kho: kết quả tra sẵn hết giá trị
 
@@ -1988,6 +1990,43 @@ class HarnessOrchestrator:
         specs = [{"chunk_id": c.chunk_id, "doc_name": c.doc_name, "content": c.content}
                  for _, c in sorted(scored.values(), key=lambda x: -x[0])]
         return {**result, "spec": specs[:2]} if specs else result
+
+    def _attach_combos(self, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Combo của catalog nằm ở danh mục riêng (`gia-dung/combo`, `attributes.bundle_of`); khách hỏi "có combo nào rẻ hơn mua lẻ không" mà LLM chỉ tìm trong
+        danh mục máy nên trả lời "không có combo" (m1_final12 TEST-44: có SKU-BDL-AIR = AirPure Y + 2 màng lọc). Mỗi sản phẩm trong kết quả catalog.search được gắn
+        các combo có chứa nó (sku, tên, giá niêm yết, tiết kiệm) — đọc thẳng catalog, không gọi model."""
+        items = result.get("items")
+        products = getattr(self.retriever, "products", None) or []
+        if not isinstance(items, list) or not items or not products:
+            return result
+        out = []
+        for it in items:
+            sku = it.get("sku") if isinstance(it, dict) else None
+            combos = [{"sku": p.get("sku"), "name": p.get("name"), "list_price_vnd": p.get("list_price_vnd"), "saving_vnd": (p.get("attributes") or {}).get("saving_vnd")}
+                      for p in products if sku and sku != p.get("sku") and sku in ((p.get("attributes") or {}).get("bundle_of") or [])]
+            out.append({**it, "combos_containing": combos} if combos else it)
+        return {**result, "items": out}
+
+    _PROMO_END: Dict[str, str] = {}
+
+    @classmethod
+    def _attach_promo_end(cls, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Ngày kết thúc (`end`, catalog/promotions.json của BTC) cho từng KM đang áp: kết quả get_quote của mock không có ngày, khách hỏi "mã còn tới hôm nào"
+        thì agent nói "chưa có thông tin" (m1_final12 SC-ULTRA-05 call_4: AIR-OCT hết 30/10). Không có mã trong file → để nguyên."""
+        if not cls._PROMO_END:
+            from src.catalog.retriever import DEFAULT_PRODUCTS_PATH
+            path = os.path.join(os.path.dirname(DEFAULT_PRODUCTS_PATH), "promotions.json")
+            try:
+                data = json.load(open(path, encoding="utf-8"))
+            except (OSError, ValueError):
+                return result
+            rows = data.get("promotions", data) if isinstance(data, dict) else data
+            cls._PROMO_END = {p["promo_code"]: p["end"] for p in rows if isinstance(p, dict) and p.get("promo_code") and p.get("end")}
+        promos = result.get("applied_promos")
+        if not isinstance(promos, list):
+            return result
+        return {**result, "applied_promos": [{**p, "end": cls._PROMO_END[p.get("promo_code")]} if isinstance(p, dict) and p.get("promo_code") in cls._PROMO_END else p
+                                             for p in promos]}
 
     def _explain_ineligible(self, result: Dict[str, Any]) -> Dict[str, Any]:
         """Lý do KM không áp của tool là mã nội bộ ("exclude_variant_size"); LLM từng đọc nguyên mã cho khách (TEST-08). Code đổi sang câu có giá trị cụ thể."""
