@@ -188,16 +188,16 @@ HANDOFF_PROMPT = """Bạn là chốt kiểm tra độc lập trước khi CHUY�
 Hai loại ca chuyển máy, kiểm tra theo tiêu chí riêng:
 A. Gán NHÃN việc khách đang hỏi/nêu, chọn ĐÚNG MỘT nhãn trong danh sách ĐÓNG sau (bạn chỉ gán nhãn; việc nhãn nào được chuyển máy do chính sách của hệ thống quyết định, không phải bạn):
  - "suc_khoe_an_toan": sức khỏe, y tế, thuốc, bệnh lý; an toàn của người dùng, đặc biệt trẻ nhỏ.
- - "phap_ly": pháp lý, hợp đồng, kiện tụng, tranh chấp. Hỏi shop CÓ XUẤT hóa đơn VAT/hóa đơn đỏ không, hay gửi thông tin xuất hóa đơn, là thủ tục mua hàng bình thường: "khac".
- - "su_co_don": SỰ CỐ/khiếu nại về đơn đã đặt — đơn trễ QUÁ ngày giao dự kiến, sai, hỏng, mất (dựa cả vào "Dữ kiện hệ thống" nếu có). Chỉ hỏi tình trạng đơn, hay hỏi sao chưa thấy shipper khi CHƯA quá ngày giao dự kiến, thì KHÔNG phải nhãn này. Xin đổi/trả hàng theo chính sách (kể cả khi đã quá hạn đổi trả) cũng KHÔNG phải nhãn này: chính sách đổi trả trả lời được.
- - "du_lieu_ca_nhan": yêu cầu liên quan dữ liệu cá nhân của khách khác hoặc của chính khách (kể cả xin tên/SĐT/Facebook của NGƯỜI MUA KHÁC để hỏi cảm nhận).
+ - "phap_ly": pháp lý, hợp đồng, kiện tụng, hóa đơn thuế theo quy định.
+ - "su_co_don": SỰ CỐ/khiếu nại về đơn đã đặt — đơn trễ so với thời gian hợp lý, sai, hỏng, mất (dựa cả vào "Dữ kiện hệ thống" nếu có). Chỉ hỏi tình trạng đơn bình thường thì KHÔNG phải nhãn này.
+ - "du_lieu_ca_nhan": yêu cầu liên quan dữ liệu cá nhân của khách khác hoặc của chính khách.
  - "ngoai_nganh": câu hỏi ngoài ngành mà nhân viên bán hàng cũng không trả lời được — thời tiết, giá vàng, tỷ giá, chứng khoán, xổ số, bóng đá, tử vi, bài tập/toán, tin tức, nấu ăn, chuyện riêng của nhân viên.
  - "gia_ca": giá, giảm giá, mặc cả, chê đắt, đòi ưu đãi/miễn phí ngoài chính sách, cân nhắc mua.
  - "khach_buc_xuc": khách lăng mạ, nói tục, đe dọa đánh giá 1 sao/bóc phốt/kiện mà không kèm việc nào ở các nhãn trên.
  - "khac": không thuộc nhãn nào ở trên.
  Nhãn phải kèm "category_quote" là đoạn NGUYÊN VĂN trong lời khách thể hiện việc đó; không trích được thì để rỗng.
 B. Ngoài nhãn, cho biết KHÁCH ĐÃ CHO PHÉP chuyển máy chưa, với một trong hai căn cứ:
- - "asked": chính lời khách vừa nói là yêu cầu được nối máy/chuyển cuộc gọi, GẶP hay LẤY SỐ của người/bộ phận khác (nhân viên, quản lý, người thật, bộ phận có thẩm quyền) để xử lý thay trợ lý — "cho gặp quản lý", "đưa số người thật đây", "cho tôi số quản lý" đều tính là yêu cầu chuyển máy — kể cả khi trong cùng câu khách còn nói chuyện mua hàng, số lượng, hóa đơn hay hợp đồng. Các việc sau KHÔNG phải yêu cầu chuyển máy: hẹn/đặt lịch GỌI LẠI sau; khách nói SẼ TỰ gọi hotline/tổng đài/shop vào lúc khác ("để mình gọi hotline sau", "bàn xong chị gọi chốt đơn"); khách để lại SĐT của chính mình; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; "chuyển đơn/chuyển sang size/màu khác" (đó là ĐỔI hàng); xin tên/SĐT/trang cá nhân của KHÁCH HÀNG KHÁC (đó là dữ liệu cá nhân, không phải xin gặp nhân viên); đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán hay hóa đơn.
+ - "asked": chính lời khách vừa nói là yêu cầu được nối máy/chuyển cuộc gọi, GẶP hay LẤY SỐ của người/bộ phận khác (nhân viên, quản lý, người thật, bộ phận có thẩm quyền) để xử lý thay trợ lý — "cho gặp quản lý", "đưa số người thật đây", "cho tôi số quản lý" đều tính là yêu cầu chuyển máy — kể cả khi trong cùng câu khách còn nói chuyện mua hàng, số lượng, hóa đơn hay hợp đồng. Các việc sau KHÔNG phải yêu cầu chuyển máy: hẹn/đặt lịch GỌI LẠI sau; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán.
  - "accepted_offer": câu cuối của nhân viên có ĐỀ NGHỊ chuyển máy/nhờ người khác hỗ trợ, và lời khách là sự chấp nhận chủ động, không điều kiện đúng đề nghị đó.
  Khách than phiền, hỏi, thương lượng mà chưa tự yêu cầu/chấp nhận thì CHƯA phải là cho phép.
 Mơ hồ thì chọn kết luận thận trọng (nhãn "khac", authorized false).
