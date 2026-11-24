@@ -29,6 +29,14 @@ logger = logging.getLogger("harness.llm")
 LLM_WS = os.environ.get("LLM_WS", "").strip().lower() in ("on", "1", "true")   # MẶC ĐỊNH TẮT (18/11): vòng LLM chính qua Responses API WebSocket (kết nối thường trực; đo thử: lượt 2 vòng bớt ~0,4 s)
 SERVICE_TIER = os.environ.get("LLM_SERVICE_TIER", "fast").strip()     # MẶC ĐỊNH "fast" từ 18/11 (số nộp m1_final8); "" = tier tài khoản; model không nhận thì tham số tự bị bỏ. Đo 17/11: "fast" (= priority)
 PARALLEL_REQUIRED_TOOLS = os.environ.get("PARALLEL_REQUIRED_TOOLS", "on").strip().lower() in ("on", "1", "true")   # MẶC ĐỊNH BẬT từ 18/11 (m1_final8): vòng đầu gửi song song thêm 1 yêu cầu tool_choice="required"; vòng thường không gọi tool mà lẽ ra bị nhắc → dùng ngay lời gọi tool của yêu cầu song song thay cho vòng nhắc (+1 lời gọi LLM mỗi lượt)
+# Lựa chọn "không cần tool" CHỈ cho yêu cầu tool_choice="required" (When2Call, Ross và cộng sự 2025: trả lời trực tiếp phải là một lựa chọn hợp lệ).
+# Không có nó, yêu cầu bị ép luôn chọn tool sát nhất: SAMPLE-04 "sdt minh … de minh goi hotline sau nhe" → handoff.transfer ở MỌI lượt từ m1_final8
+# (bật PARALLEL_REQUIRED_TOOLS), 0/6 lượt trước đó. Chọn tool này = giữ câu trả lời vòng 1, không nhắc thêm.
+NO_TOOL = "tra_loi_truc_tiep"
+NO_TOOL_SPEC = {"type": "function", "function": {"name": NO_TOOL, "description": (
+    "Chọn khi câu trả lời cho khách KHÔNG cần tra cứu hay thực hiện thao tác nào: thông tin đã đủ trong hội thoại, chỉ cần ghi nhận, chào hỏi, "
+    "hoặc khách nói sẽ tự liên hệ lại sau. Không chọn nếu khách đang yêu cầu tra giá/tồn kho/chính sách, lên/đổi đơn, hẹn gọi lại hay nối máy."),
+    "parameters": {"type": "object", "properties": {}, "required": []}}}
 PROMPT_CACHE_ORDER = os.environ.get("PROMPT_CACHE_ORDER", "on").strip().lower() in ("on", "1", "true")   # MẶC ĐỊNH BẬT từ 18/11 (m1_final8): gửi prompt_cache_key theo system prompt + tính giá cache cho lời gọi JSON
 
 
@@ -440,7 +448,7 @@ class LLMClient:
         """PARALLEL_REQUIRED_TOOLS: gửi song song một yêu cầu bắt buộc gọi tool (không stream) với đúng prompt của vòng đầu. Chi phí ghi vào sổ khi xong, dùng hay không."""
         if not hasattr(self, "_required_pool"):
             self._required_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="required-tools")
-        kwargs = {**self._build_kwargs(list(messages), tools, stream=False), "tool_choice": "required"}
+        kwargs = {**self._build_kwargs(list(messages), list(tools) + [NO_TOOL_SPEC], stream=False), "tool_choice": "required"}
 
         def call():
             resp = self._client.chat.completions.create(**kwargs)
@@ -689,6 +697,7 @@ class LLMClient:
         usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "cached_tokens": 0}
         active_tools = tools_override if tools_override is not None else self._tools
         nudged_once = False
+        required_no_tool = False
         hedged_rounds = 0
         api_calls = 0
         round_ms: List[int] = []          # thời gian từng vòng gọi LLM (đến hết stream của vòng đó)
@@ -725,6 +734,9 @@ class LLMClient:
                 want_tools = expect_tools() if callable(expect_tools) else expect_tools    # callable: orchestrator quyết định lúc vòng đầu xong (bộ đọc song song đã có kết quả)
                 forced = self._required_calls(required_future) if (required_future is not None and not tool_calls_log and not nudged_once
                                                                      and (want_tools or _PROMISES_LOOKUP.search(text or ""))) else []
+                if forced and all(c.get("name") == NO_TOOL for c in forced):
+                    nudged_once, forced, required_no_tool = True, [], True     # yêu cầu song song nói "không cần tool": giữ câu trả lời vòng 1
+                forced = [c for c in forced if c.get("name") != NO_TOOL]
                 if forced:                            # lẽ ra bị nhắc: dùng lời gọi tool của yêu cầu song song (đã chạy cùng lúc) thay cho một vòng nhắc
                     nudged_once, tool_calls, text = True, forced, ""
                     self._required_used = getattr(self, "_required_used", 0) + 1
@@ -763,7 +775,7 @@ class LLMClient:
                         # Phân rã TTFT: bao nhiêu vòng LLM phải xong TRƯỚC khi có token đầu tiên của câu trả lời, mỗi vòng mất bao lâu,
                         # tool mất bao lâu, và riêng vòng cuối chờ token đầu bao lâu.
                         "rounds_before_first_token": api_calls - 1, "round_ms": round_ms, "tool_ms": int(round(tool_ms)),
-                        "final_round_ttft_ms": final_ttft, "nudged": nudged_once, "hedged_rounds": hedged_rounds, "service_tier": getattr(self, "_last_service_tier", None),
+                        "final_round_ttft_ms": final_ttft, "nudged": nudged_once and not required_no_tool, "required_no_tool": required_no_tool, "hedged_rounds": hedged_rounds, "service_tier": getattr(self, "_last_service_tier", None),
                         "prompt_tokens": usage_totals["prompt_tokens"], "cached_tokens": usage_totals["cached_tokens"]})
                 cost = self.cost_tracker.record_turn(self.model, usage_totals["prompt_tokens"], usage_totals["completion_tokens"],
                                                      cached_tokens=usage_totals["cached_tokens"])

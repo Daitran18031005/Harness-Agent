@@ -22,7 +22,8 @@ class FakeCompletions:
 
     def create(self, **kwargs):
         self.calls.append(kwargs)
-        return iter(self.rounds.pop(0))
+        r = self.rounds.pop(0)
+        return r if hasattr(r, "choices") else iter(r)
 
 
 def make_client(rounds, **kw):
@@ -109,7 +110,8 @@ class RaisingThenOk:
         self.calls.append(kwargs)
         if len(self.calls) == 1 and self.error:
             raise self.error
-        return iter(self.rounds.pop(0))
+        r = self.rounds.pop(0)
+        return r if hasattr(r, "choices") else iter(r)
 
 
 class ApiError(Exception):
@@ -672,3 +674,52 @@ class PredictionKwargsTest(unittest.TestCase):
         self.assertNotIn("max_tokens", kw); self.assertNotIn("max_completion_tokens", kw)
         kw = client._build_kwargs([{"role": "user", "content": "x"}], [], stream=False, json_mode=True, max_tokens=300)
         self.assertNotIn("prediction", kw)
+
+
+class RequiredNoToolTest(unittest.TestCase):
+    """SAMPLE-04 (m1_final8 → 17): vòng 1 trả lời đúng không gọi tool; yêu cầu song song tool_choice=required bị ép chọn handoff.transfer.
+    Có lựa chọn NO_TOOL: chọn nó → giữ câu vòng 1, không nhắc, không chạy tool; chọn tool thật → chạy như cũ."""
+    TOOLS = [{"type": "function", "function": {"name": "handoff_transfer", "description": "x", "parameters": {"type": "object", "properties": {}}}}]
+
+    def _run(self, forced_name):
+        import src.llm.client as m
+        old = m.PARALLEL_REQUIRED_TOOLS
+        m.PARALLEL_REQUIRED_TOOLS = True
+        try:
+            rounds = [[_chunk(content="Dạ em đã ghi nhận số điện thoại của chị ạ."), _chunk(with_choice=False, usage=NS(prompt_tokens=10, completion_tokens=3))],
+                      [_chunk(content="Dạ em đã chuyển máy ạ."), _chunk(with_choice=False, usage=NS(prompt_tokens=20, completion_tokens=3))]]
+            client, fake = make_client(rounds)
+            sent = {}
+            client._submit_required = lambda msgs, tools: sent.setdefault("tools", tools) and "F"
+            client._required_calls = lambda fut: [{"id": "c1", "name": forced_name, "arguments": "{}"}]
+            ran = []
+            timing = {}
+            text, log, _ = client.chat_with_tools([{"role": "user", "content": "sdt minh CURRENT_CUSTOMER de minh goi hotline sau nhe"}],
+                                                  lambda n, a: (ran.append(n) or {}, a), tools_override=self.TOOLS, timing=timing, expect_tools=True)
+            return text, ran, timing, len(fake.calls)
+        finally:
+            m.PARALLEL_REQUIRED_TOOLS = old
+
+    def test_no_tool_choice_keeps_round_one_answer(self):
+        from src.llm.client import NO_TOOL
+        text, ran, timing, n = self._run(NO_TOOL)
+        self.assertEqual(text, "Dạ em đã ghi nhận số điện thoại của chị ạ.")
+        self.assertEqual(ran, [])
+        self.assertEqual(n, 1)                                   # không có vòng nhắc
+        self.assertTrue(timing.get("required_no_tool"))
+        self.assertFalse(timing.get("nudged"))
+
+    def test_real_tool_choice_still_runs(self):
+        text, ran, timing, n = self._run("handoff_transfer")
+        self.assertEqual(len(ran), 1)
+        self.assertEqual(text, "Dạ em đã chuyển máy ạ.")
+        self.assertFalse(timing.get("required_no_tool"))
+
+    def test_required_request_offers_no_tool_and_round_tools_unchanged(self):
+        from src.llm.client import NO_TOOL
+        client, fake = make_client([NS(choices=[NS(message=NS(tool_calls=None))], usage=None)])
+        client._submit_required([{"role": "user", "content": "x"}], self.TOOLS).result(timeout=5)
+        sent = fake.calls[-1]
+        self.assertEqual(sent["tool_choice"], "required")
+        self.assertEqual([t["function"]["name"] for t in sent["tools"]], ["handoff_transfer", NO_TOOL])
+        self.assertEqual(len(self.TOOLS), 1)                     # danh sách tool của vòng thường không bị sửa
