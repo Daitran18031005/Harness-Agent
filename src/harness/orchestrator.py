@@ -883,8 +883,9 @@ class HarnessOrchestrator:
                         and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls)):
                     # C3 (SC-ULTRA-09): khách xin nối máy nhưng LLM chính lại lên đơn → chốt chuyển máy độc lập; được phép thì CODE chuyển và thay câu trả lời
                     # chốt chỉ đọc ĐOẠN TRÍCH khách xin chuyển (nguyên văn, đã kiểm chứng): câu dài lẫn chuyện mua hàng làm chốt bỏ sót yêu cầu (đo 0/3 → 4/4)
-                    # TOÀN BỘ lời khách (không chỉ đoạn trích của bộ đọc): đoạn cụt "gọi tổng đài" của "lúc nào chốt thì gọi tổng đài" bị chốt coi là xin chuyển (m1_final16: 7 cuộc)
-                    handoff_check["v"] = authorize_handoff(llm_client, turn.llm_text, "")
+                    # ĐOẠN TRÍCH của bộ đọc (không phải toàn bộ lời khách): m1_final18 thử toàn bộ lời → SC-ULTRA-09 cuộc 3 ("lấy 3 máy… nối máy thầy gặp…")
+                    # bị bỏ sót 2/3 lượt, đúng như đo cũ (0/3 → 4/4). Nhóm "để lại số / tự gọi lại" được chặn ở prompt bộ đọc.
+                    handoff_check["v"] = authorize_handoff(llm_client, reading.evidence.get("transfer") or turn.llm_text, "")
                     if handoff_check["v"]["authorized"] and handoff_check["v"]["basis"] == "asked":      # chỉ khi KHÁCH TỰ xin chuyển (TEST-204: "nhớ cho nhân viên gọi xác minh" từng bị coi là chấp nhận đề nghị)
                         sent = len(live_calls)
                         res, _ = _tool_executor("handoff.transfer", {"brief": {}})
