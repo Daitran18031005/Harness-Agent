@@ -92,7 +92,7 @@ _REFUSAL = re.compile(r"không thể|không được|chưa thể|không hỗ tr�
 _FUTURE_STOCK = re.compile(r"(?:sau khi|khi|lúc)\s+(?:\S+\s+){0,3}(?:có sẵn|còn hàng|sẵn hàng)", re.I)
 _SKIP_AMOUNT = re.compile(r"trị giá|quà|tặng kèm|phí ship|phí vận chuyển|ship", re.I)
 # ngưỡng điều kiện ("miễn phí vận chuyển với đơn từ 2.000.000đ trở lên") không phải giá sản phẩm (TEST-84)
-_THRESHOLD_BEFORE = re.compile(r"(?:đơn(?: hàng)?|hóa đơn|giá trị)\s+(?:từ|trên|tối thiểu|đạt)\s*$", re.I)
+_THRESHOLD_BEFORE = re.compile(r"(?:(?:đơn(?: hàng)?|hóa đơn|giá trị)\s+(?:có giá\s+)?(?:từ|trên|tối thiểu|đạt)|giá\s+(?:dưới|trên|từ|tầm dưới))\s*$", re.I)   # ngưỡng/ngân sách ("giá dưới 5.000.000đ", "đơn có giá trên 2.000.000") không phải giá báo
 _THRESHOLD_AFTER = re.compile(r"^[\d.,\s]*(?:đ|vnđ|vnd|đồng|k|triệu|tr)?\s*trở lên", re.I)
 _FINAL_CUES = re.compile(r"giá cuối|sau (?:khi )?(?:khuyến mãi|km|giảm|ưu đãi)|thanh toán|còn lại", re.I)
 

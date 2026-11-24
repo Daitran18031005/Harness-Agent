@@ -206,3 +206,13 @@ class RelabelOtherProductTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThresholdNotPriceTest(unittest.TestCase):
+    """m1_final16 r3: SAMPLE-H05 "giá dưới 5.000.000đ", TEST-215 "đơn hàng có giá trên 2.000.000", SAMPLE-HOS-092 "giá trên 3.000.000đ" bị trích thành price_vnd."""
+    def test_thresholds_are_not_price_claims(self):
+        for t in ("em đã tìm được một số mẫu phù hợp với diện tích phòng 22 mét vuông và giá dưới 5.000.000đ",
+                  "nhân viên gọi xác nhận đối với những đơn hàng có giá trên 2.000.000đ",
+                  "chỉ áp dụng cho các sản phẩm gia dụng có giá trên 3.000.000đ"):
+            self.assertNotIn("price_vnd", [f for f, _ in fields(extract_claims(t, []))], t)
+        self.assertIn(("price_vnd", 5200000), fields(extract_claims("Dạ máy giá 5.200.000đ ạ.", [])))
