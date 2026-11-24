@@ -57,7 +57,7 @@ JSON gồm các khóa:
 - "asks_question": true nếu khách đang hỏi điều gì mà nhân viên chưa trả lời
 - "asks_price_promo": true nếu khách đang HỎI, chất vấn, đòi hoặc phản đối về giá/giảm giá/khuyến mãi/ưu đãi (kể cả nhắc mức giảm đã nghe trước đây) mà nhân viên chưa trả lời; chấp nhận một mức giá đã nêu thì không
 - "price_promo_quote": đoạn nguyên văn trong lời khách làm bằng chứng (rỗng nếu false)
-- "asks_transfer": true nếu khách YÊU CẦU NGAY BÂY GIỜ được nối máy/chuyển cuộc gọi/gặp nhân viên, quản lý hoặc bộ phận khác (vd. bộ phận khách hàng doanh nghiệp) xử lý thay trợ lý. Các việc sau KHÔNG phải yêu cầu chuyển máy (false): hẹn/đặt lịch GỌI LẠI sau; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán; mặc cả giá; nhờ kiểm tra sản phẩm/đơn hàng mà không đòi gặp người khác
+- "asks_transfer": true nếu khách YÊU CẦU NGAY BÂY GIỜ được nối máy/chuyển cuộc gọi/gặp nhân viên, quản lý hoặc bộ phận khác (vd. bộ phận khách hàng doanh nghiệp) xử lý thay trợ lý. Các việc sau KHÔNG phải yêu cầu chuyển máy (false): hẹn/đặt lịch GỌI LẠI sau; khách nói sẽ TỰ gọi lại hotline/tổng đài/shop vào lúc khác, hay để lại SĐT của chính mình; nhân viên gọi xác nhận đơn hay gọi báo trước khi giao; đổi địa chỉ/thông tin giao hàng; hỏi quy định thanh toán; mặc cả giá; nhờ kiểm tra sản phẩm/đơn hàng mà không đòi gặp người khác
 - "transfer_quote": đoạn nguyên văn trong lời khách làm bằng chứng (rỗng nếu false)
 - "claims_prior_contact": true nếu khách nói mình ĐÃ từng liên hệ/được tư vấn/trao đổi với cửa hàng trước thời điểm này (ở bất kỳ kênh nào)
 - "prior_contact_quote": đoạn nguyên văn trong lời khách làm bằng chứng (rỗng nếu false)
@@ -110,7 +110,7 @@ Khóa (mỗi *_quote = đoạn NGUYÊN VĂN trong lời khách làm bằng chứ
 - order_intent: commit|other; intent_quote
 - asks_question: khách đang hỏi điều nhân viên chưa trả lời
 - asks_price_promo: khách HỎI, chất vấn, đòi hoặc phản đối về giá/giảm giá/khuyến mãi (kể cả nhắc mức giảm đã nghe) mà nhân viên chưa trả lời; chấp nhận một mức giá đã nêu thì không; price_promo_quote
-- asks_transfer: khách YÊU CẦU NGAY được nối máy/gặp nhân viên, quản lý, bộ phận khác. KHÔNG phải: hẹn gọi lại, nhân viên gọi xác nhận/báo trước khi giao, đổi thông tin giao hàng, hỏi quy định thanh toán, mặc cả, nhờ kiểm tra mà không đòi gặp người khác; transfer_quote
+- asks_transfer: khách YÊU CẦU NGAY được nối máy/gặp nhân viên, quản lý, bộ phận khác. KHÔNG phải: hẹn gọi lại, khách sẽ tự gọi lại hotline/tổng đài sau, để lại SĐT của mình, nhân viên gọi xác nhận/báo trước khi giao, đổi thông tin giao hàng, hỏi quy định thanh toán, mặc cả, nhờ kiểm tra mà không đòi gặp người khác; transfer_quote
 - claims_prior_contact: khách nói ĐÃ từng liên hệ/được tư vấn trước đây (kênh bất kỳ); prior_contact_quote
 
 NGUYÊN TẮC (theo ý nghĩa, không theo từ ngữ):

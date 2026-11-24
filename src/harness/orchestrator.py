@@ -882,7 +882,8 @@ class HarnessOrchestrator:
                         and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls)):
                     # C3 (SC-ULTRA-09): khách xin nối máy nhưng LLM chính lại lên đơn → chốt chuyển máy độc lập; được phép thì CODE chuyển và thay câu trả lời
                     # chốt chỉ đọc ĐOẠN TRÍCH khách xin chuyển (nguyên văn, đã kiểm chứng): câu dài lẫn chuyện mua hàng làm chốt bỏ sót yêu cầu (đo 0/3 → 4/4)
-                    handoff_check["v"] = authorize_handoff(llm_client, reading.evidence.get("transfer") or turn.llm_text, "")
+                    # TOÀN BỘ lời khách (không chỉ đoạn trích của bộ đọc): đoạn cụt "gọi tổng đài" của "lúc nào chốt thì gọi tổng đài" bị chốt coi là xin chuyển (m1_final16: 7 cuộc)
+                    handoff_check["v"] = authorize_handoff(llm_client, turn.llm_text, "")
                     if handoff_check["v"]["authorized"] and handoff_check["v"]["basis"] == "asked":      # chỉ khi KHÁCH TỰ xin chuyển (TEST-204: "nhớ cho nhân viên gọi xác minh" từng bị coi là chấp nhận đề nghị)
                         sent = len(live_calls)
                         res, _ = _tool_executor("handoff.transfer", {"brief": {}})
@@ -2410,7 +2411,7 @@ class HarnessOrchestrator:
             "câu hỏi y tế/sức khỏe/thuốc/an toàn cho trẻ hoặc ngoài phạm vi tư vấn: chuyển máy ngay, không tự trả lời nội dung đó, và nói THẲNG với khách rằng phần này "
             "em chưa có thông tin chuyên môn để tư vấn chính xác nên chuyển nhân viên phụ trách). "
             "SẢN PHẨM LỖI/HỎNG/KHÔNG HOẠT ĐỘNG (kể cả mới dùng vài ngày): tra search_policy CẢ về bảo hành LẪN về đổi trả/lỗi do nhà sản xuất (hai truy vấn, dùng đúng triệu chứng và số ngày khách nói), "
-            "rồi nói rõ thời hạn và cách đổi/bảo hành áp dụng cho tình huống đó. "
+            "rồi nói rõ thời hạn và cách đổi/bảo hành áp dụng cho tình huống đó. Khách nhờ ĐẶT LỊCH kỹ thuật qua kiểm tra/đổi máy: gọi schedule.callback (ghi chú nội dung lịch kỹ thuật) để hẹn, KHÔNG gọi handoff.transfer. "
             + (" Kết quả search_policy có thể gồm NHIỀU PHIÊN BẢN của cùng một chính sách, mỗi đoạn kèm effective_from→effective_to (thời gian hiệu lực). "
                "Chọn ĐÚNG MỘT phiên bản theo NGÀY MUA/ĐẶT của đơn khách đang hỏi: dùng đoạn có effective_from ≤ ngày mua ≤ effective_to. "
                "Lấy ngày mua từ kết quả tool (created_on của order.status, lịch sử đơn) hoặc từ lời khách nêu rõ; KHÔNG đoán. "
