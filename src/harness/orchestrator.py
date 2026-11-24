@@ -878,7 +878,8 @@ class HarnessOrchestrator:
                         if "error" not in res and len(live_calls) > sent:
                             llm_tool_calls = llm_tool_calls + live_calls[sent:]
                             llm_text = f"{llm_text.rstrip()} Em đã chuyển thông tin đơn cho nhân viên phụ trách kiểm tra, nhân viên sẽ liên hệ lại {brief.honorific or 'anh/chị'} ạ."
-                if (reading is not None and reading.asks_transfer and not handoff_check
+                exchanged = any(c.get("name") == "order.update" and "error" not in (c.get("result") or {}) for c in llm_tool_calls)
+                if (reading is not None and reading.asks_transfer and not handoff_check and not exchanged      # lượt đã ĐỔI đơn thành công: "chuyển đơn qua cỡ L" là đổi hàng, đã xong (TEST-144/98); order.create KHÔNG tính (SC-ULTRA-09)
                         and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls)):
                     # C3 (SC-ULTRA-09): khách xin nối máy nhưng LLM chính lại lên đơn → chốt chuyển máy độc lập; được phép thì CODE chuyển và thay câu trả lời
                     # chốt chỉ đọc ĐOẠN TRÍCH khách xin chuyển (nguyên văn, đã kiểm chứng): câu dài lẫn chuyện mua hàng làm chốt bỏ sót yêu cầu (đo 0/3 → 4/4)

@@ -367,7 +367,7 @@ class RequestNormalizer:
         "sz": "size", "sze": "size", "bn": "bao nhiêu", "bnhieu": "bao nhiêu",
         "tr": "triệu", "trieu": "triệu",
         "m2": "m²", "sdt": "số điện thoại", "tl": "trả lời", "nt": "nhắn tin",
-        "fb": "Facebook", "zl": "Zalo"
+        "fb": "Facebook", "zl": "Zalo", "mun": "muốn"          # TEST-196 "trung dg mun lay ngay": bộ đọc lấy 'mun lay ngay' làm căn cứ xin chuyển máy
     }
     _PRONOUNS = {"a": "anh", "c": "chị", "e": "em"}
     _VERB_AFTER = {"có", "đã", "vừa", "muốn", "cần", "hỏi", "đồng", "nói", "gọi", "lấy", "mua", "đang", "sẽ", "cho",

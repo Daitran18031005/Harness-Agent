@@ -120,3 +120,11 @@ class ITNLiteralZeroAndCountNounTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TeencodeMunTest(unittest.TestCase):
+    """m1_final16/17 TEST-196: 'trung dg mun lay ngay' — bộ đọc lấy 'mun lay ngay' làm căn cứ xin chuyển máy."""
+    def test_mun_is_muon(self):
+        from src.channels.normalizer import RequestNormalizer, InputChannel
+        t = RequestNormalizer().normalize("ben m van con ton quat dung senko ts16 phai không em trung dg mun lay ngay", InputChannel.ZALO, "0910000196")
+        self.assertIn("muốn lay ngay", t.normalized_text)
