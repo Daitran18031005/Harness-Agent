@@ -25,8 +25,14 @@ def main(argv=None) -> int:
     ap.add_argument("--max-cost-vnd", type=float, default=None, help="trần chi phí LLM cứng cho cả máy chủ (VND); chạm trần → /chat trả 402")
     a = ap.parse_args(argv)
 
-    from src.memory.sqlite_store import demo_db_path
+    from src.memory.sqlite_store import demo_db_path, is_production_db
     db = demo_db_path()
+    if a.reset and not is_production_db(db):
+        # --reset xóa CẢ file DB demo: khách "mới" của DEMO_SCRIPT (Lan 0911222333) không phải khách seed nên reset theo khách không xóa được
+        # → lần demo sau, "cuộc 1" thành cuộc 2 (gặp 24/11). Không bao giờ xóa DB production (seed_demo cũng từ chối).
+        for suffix in ("", "-wal", "-shm"):
+            if os.path.exists(db + suffix):
+                os.remove(db + suffix)
     if a.max_cost_vnd is not None:
         os.environ["API_MAX_COST_VND"] = str(a.max_cost_vnd)
     os.environ["HARNESS_DB_PATH"] = db                      # API dựng pipeline từ DB demo (default_db_path đọc biến này)

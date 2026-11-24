@@ -28,3 +28,13 @@ tranh bộ nhớ GPU (không có stderr của tiến trình con); chỉ biết: 
    (và nêu ở ARCHITECTURE mục rủi ro).
 6. `/orders` được liệt kê như endpoint không tham số nhưng bắt buộc `session_id` (HTTP 422 khi thiếu).
 7. Không kiểm được: `pip install` trên máy sạch (cần tải mạng), tải model ASR theo README gốc, demo có LLM (cần khóa: lần chạy thử 28/10 tốn 168 VND).
+
+## Demo có LLM (24/11, sau m1_final16; bạn duyệt ~200 VND)
+
+`scripts/run_demo.py --reset --max-cost-vnd 500` với `VECTOR_BACKEND=tfidf`, 8 lượt của DEMO_SCRIPT qua REST. Chi phí **137,86 VND** (`/metrics`).
+Ghi lại: `runs/demo_llm_2026-11-24.txt`.
+- Cuộc 2: chào tiếp nối đúng (chị Lan, 15/10, AirPure Y 5.200.000đ, quà, bảo hành 24 tháng), không hỏi lại; lên đơn **OD600001** (SKU-AP-Y,
+  5.200.000đ, COD, `needs_confirmation_call` true) sau "Ok đúng rồi, đồng ý".
+- **Lỗi demo:** lượt đầu "cuộc 1" API trả `call_2` và agent chào như khách cũ — khách Lan còn trong `data/demo.db` từ lần demo trước vì
+  `--reset` chỉ xóa khách seed Hoa. **Đã sửa:** `--reset` xóa cả file DB demo (không bao giờ đụng DB production). Kiểm không LLM: Lan → `call_1`,
+  Hoa (seed) → `call_2`. Chưa chạy lại cả demo có LLM sau bản sửa.
