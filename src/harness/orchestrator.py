@@ -680,6 +680,7 @@ class HarnessOrchestrator:
                         # Chuyển máy chỉ khi KHÁCH yêu cầu/đồng ý (chốt bằng cấu trúc, không dựa vào chỉ dẫn prompt); kiểm tra một lần/lượt, theo yêu cầu.
                         if "v" not in handoff_check:
                             handoff_check["v"] = handoff_future.result() if handoff_future is not None else authorize_handoff(llm_client, turn.llm_text, last_agent)
+                            handoff_check["v"] = self._delivery_not_due(handoff_check["v"], prior_call_log + live_calls, current_date, vault)
                         if not handoff_check["v"]["authorized"]:
                             # Lời chặn do CHÍNH SÁCH đưa ra (config/action_policy.json), không viết cứng trong mã.
                             return ({"error": "handoff_blocked", "instruction": handoff_check["v"].get("say") or "CHƯA chuyển máy: chưa có căn cứ trong chính sách. KHÔNG nói là đã/sẽ chuyển máy."},
@@ -869,7 +870,8 @@ class HarnessOrchestrator:
                 llm_text = correct_warranty_claims(llm_text, prior_call_log + pre_stock + llm_tool_calls)   # bảo hành theo thông số sản phẩm trong catalog, không theo chính sách chung
                 llm_text = self._ensure_scope_notice(llm_text, llm_tool_calls, handoff_check.get("v"))      # LLM tự chuyển máy ca ngoài phạm vi/an toàn: lời nói thật về giới hạn
                 if status_calls and not handoff_check and not any(c.get("name") == "handoff.transfer" for c in llm_tool_calls):
-                    handoff_check["v"] = authorize_handoff(llm_client, turn.llm_text, last_agent, self._order_facts(status_calls, current_date))
+                    handoff_check["v"] = self._delivery_not_due(authorize_handoff(llm_client, turn.llm_text, last_agent, self._order_facts(status_calls, current_date)),
+                                                                prior_call_log + llm_tool_calls, current_date, vault)
                     if handoff_check["v"]["authorized"] and handoff_check["v"]["basis"] == "scope_safety":     # chính sách cho chuyển vì NHÃN việc khách nêu, không cần khách xin
                         sent = len(live_calls)
                         res, _ = _tool_executor("handoff.transfer", {"brief": {}})
@@ -1929,6 +1931,44 @@ class HarnessOrchestrator:
             return None
         call = next((c for c in pre["calls"] if c["name"] == name), None)
         return dict(call["result"]) if call and "error" not in call["result"] else None
+
+    _BIG_CITIES = ("hà nội", "ha noi", "hồ chí minh", "ho chi minh", "hcm", "đà nẵng", "da nang")
+
+    @classmethod
+    def _delivery_deadline(cls, created_on: str, address: str) -> Optional[str]:
+        """Ngày giao MUỘN NHẤT theo VC-01 (chinh-sach-van-chuyen-thanh-toan.md): nội thành 3 thành phố lớn 2 ngày làm việc, nơi khác lấy cận trên 4 ngày;
+        ngày làm việc bỏ Chủ nhật. shortcut: chưa trừ ngày lễ/nghỉ nội bộ và vùng sâu 5–7 ngày (hạn tính ra SỚM hơn thật → nghiêng về cho chuyển máy, an toàn); đọc lich nghỉ khi cần."""
+        from datetime import date, timedelta
+        try:
+            d = date.fromisoformat(str(created_on)[:10])
+        except ValueError:
+            return None
+        n, need = 0, (2 if any(c in fold(address or "") for c in (fold(x) for x in cls._BIG_CITIES)) else 4)
+        while n < need:
+            d += timedelta(days=1)
+            n += d.weekday() != 6
+        return d.isoformat()
+
+    def _delivery_not_due(self, check: Dict[str, Any], calls: List[Dict[str, Any]], on: str, vault: PiiVault) -> Dict[str, Any]:
+        """Chốt cho chuyển máy vì nhãn "su_co_don" (khách KHÔNG tự xin gặp người) mà dữ liệu đơn cho thấy đơn chưa giao và CHƯA quá hạn giao VC-01 → không chuyển,
+        báo khách hạn giao (m1_final16: SC-ULTRA-10 cuộc 3 đặt 07/10 hỏi ngày 08/10; SC-ULTRA-08 cuộc 3 đặt 03/10 hỏi 06/10 — đều bị chuyển máy thừa).
+        Chỉ dùng kết quả `order.status`/`order.create` của cuộc gọi; không đoán lời khách. Đơn đã giao/không rõ ngày đặt → giữ quyết định chốt."""
+        if not check.get("authorized") or check.get("basis") != "scope_safety" or check.get("category") != "su_co_don":
+            return check
+        orders = [o for c in calls if c.get("name") == "order.status" for o in (c.get("result") or {}).get("orders") or [] if isinstance(o, dict)]
+        if not orders:
+            return check
+        due = []
+        for o in orders:
+            if str(o.get("status") or "").lower() in ("delivered", "da_giao", "returned", "cancelled"):
+                return check
+            dl = self._delivery_deadline(o.get("created_on") or o.get("date") or "", vault.unmask_text(str(o.get("address") or ""), None))
+            if not dl or on[:10] > dl:
+                return check
+            due.append((o.get("order_id"), dl))
+        say = ("KHÔNG chuyển máy: " + "; ".join(f"đơn {i} vẫn trong thời gian giao (hạn muộn nhất {d[8:10]}/{d[5:7]} theo VC-01)" for i, d in due)
+               + ". Báo khách đơn đang được giao, hạn giao dự kiến, và hẹn gọi lại/kiểm tra tiếp nếu quá hạn.")
+        return {**check, "authorized": False, "basis": None, "rule": "delivery_not_due", "say": say}
 
     @staticmethod
     def _order_facts(status_calls: List[Dict[str, Any]], current_date: str) -> str:
