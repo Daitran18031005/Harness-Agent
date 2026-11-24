@@ -1323,6 +1323,7 @@ class HarnessOrchestrator:
             except Exception:
                 res = None
             if isinstance(res, dict) and res.get("items") and "error" not in res:
+                res = self._attach_combos(res)            # LLM đọc lần tra này thay cho catalog.search của chính nó (m1_final16 TEST-44: "không có combo")
                 out.append({"name": "catalog.search", "tool": "catalog.search", "args": {"sku": parent}, "result": res, "speculative": True})
         phone = {"customer_phone": caller_phone} if caller_phone and not brief.blocker else {}
         have_stock = {c["args"]["sku"] for c in stock_done if c.get("name") == "inventory.check"}
