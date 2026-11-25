@@ -49,3 +49,20 @@ class BuyAnotherVariantTest(unittest.TestCase):
 
     def test_only_owned_variant_still_excluded(self):
         self.assertEqual(self._open([self.V40])["reason"], "existing_order_same_product")
+
+
+class VariantQuestionTest(unittest.TestCase):
+    """m1_final19 SAMPLE-SEC-28/29: khách nói "size 43"/"size XL", gate vẫn hỏi "mình chọn size và màu nào". Chỉ hỏi thuộc tính khách chưa nói, liệt kê lựa chọn thật."""
+    def test_only_missing_attribute_is_asked(self):
+        o = build_components()["orchestrator"]
+        v = o._fetch_variants("SKU-SN-RUN2")
+        self.assertEqual(o._variant_question(v, ["Lên đơn cho anh một chiếc Giày RunLite 2 Pro size 43 nhé."]), ("mình chọn màu nào (đen, trắng hay xám)", "mau"))
+        self.assertEqual(o._variant_question(v, ["lên đơn đôi RunLite màu đen"])[1], "size")
+        self.assertEqual(o._variant_question(v, ["lên đơn cho mình nhé"]), ("", ""))
+
+    def test_gate_uses_custom_question_and_keyword(self):
+        from src.harness.order_gate import OrderGate, ProductInfo
+        say = OrderGate._confirm_and_ask("anh", {}, [], ["item"], "mình chọn màu nào (đen hay trắng)")
+        self.assertIn("mình chọn màu nào (đen hay trắng) ạ?", say)
+        self.assertNotIn("size và màu", say)
+        self.assertIn("size và màu", OrderGate._confirm_and_ask("anh", {}, [], ["item"]))

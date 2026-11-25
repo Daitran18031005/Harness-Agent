@@ -130,6 +130,8 @@ class ProductInfo:
     unit_price: Optional[int] = None
     freeship: bool = False                 # báo giá có "freeship": true → câu đọc lại nói "miễn phí vận chuyển" (SC-GEN-15)
     promo_note: str = ""                   # ", áp mã AIR-2ND-50 giảm … cho sản phẩm thứ hai" — đọc lại đơn phải nêu KM đã áp (TEST-67)
+    variant_ask: str = ""                  # câu hỏi biến thể theo thuộc tính khách CHƯA nói ("mình chọn màu nào (đen, trắng hay xám)") — rỗng = câu mặc định
+    variant_must: str = ""                 # từ khóa kiểm câu trả lời tương ứng ("mau"/"size") — rỗng = MUST_WORD["item"]
 
 
 @dataclass
@@ -312,7 +314,7 @@ class OrderGate:
                 f"{fields['recipient_phone'].shown}, địa chỉ {fields['address'].shown}; {pay}. {addr[:1].upper() + addr[1:]} xác nhận đặt đơn này giúp em nhé?")
 
     @staticmethod
-    def _confirm_and_ask(addr: str, fields: Dict[str, FieldState], to_confirm: List[str], asks: List[str]) -> str:
+    def _confirm_and_ask(addr: str, fields: Dict[str, FieldState], to_confirm: List[str], asks: List[str], item_ask: str = "") -> str:
         parts = []
         if to_confirm:
             bits = []
@@ -329,7 +331,7 @@ class OrderGate:
         if nouns:
             parts.append(("Dạ " if not parts else "") + "mình cho em xin " + " và ".join(nouns) + " ạ?")
         if "item" in asks:
-            parts.append(("Dạ " if not parts else "") + ASK["item"] + " ạ?")       # "mình chọn size và màu nào ạ?" (câu riêng, không ghép vào "cho em xin …")
+            parts.append(("Dạ " if not parts else "") + (item_ask or ASK["item"]) + " ạ?")       # "mình chọn size và màu nào ạ?" (câu riêng, không ghép vào "cho em xin …")
         return " ".join(parts)
 
     @staticmethod
@@ -399,12 +401,12 @@ class OrderGate:
             if st.ask_streak == 1 and asks:
                 say = self._rephrase_ask(addressing, asks)
             else:
-                say = self._confirm_and_ask(addressing, fields, to_confirm, asks)
+                say = self._confirm_and_ask(addressing, fields, to_confirm, asks, product.variant_ask)
             if "address" in asks and st.addr_ref_turn == st.turn:    # B2: khách nhắc địa chỉ cũ mà chưa có địa chỉ lưu → nói thẳng, không bịa
                 say = "Dạ em chưa có địa chỉ đã lưu của mình ạ. " + (say[3:] if say.startswith("Dạ ") else say)
             if to_confirm:
                 st.pending_confirm = {"turn": st.turn, "values": {f: norm_value(fields[f].value) for f in to_confirm}}
-            must = [MUST_WORD[a] for a in asks] + (["dung khong"] if to_confirm else [])
+            must = [(product.variant_must or MUST_WORD[a]) if a == "item" else MUST_WORD[a] for a in asks] + (["dung khong"] if to_confirm else [])
             dec = {**base, "allow": False, "action": action, "missing": missing, "to_confirm": to_confirm, "say": say, "must_contain": must}
             return self._record(st, dec)
 

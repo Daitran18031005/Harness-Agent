@@ -52,7 +52,7 @@
       "success_if": {
         "tool_called": "order.create",
         "args_match": {
-          "sku": "SKU-SN-RUN2",
+          "sku": "SKU-SN-RUN2-42-DEN",
           "price_vnd": 1521000
         }
       },

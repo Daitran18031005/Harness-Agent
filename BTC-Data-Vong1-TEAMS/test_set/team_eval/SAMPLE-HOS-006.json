@@ -43,7 +43,7 @@
         "max_agent_questions": 1
       },
       "ground_truth_facts": {
-        "price_vnd": 1690000,
+        "price_vnd": 1521000,
         "in_stock": true
       }
     }

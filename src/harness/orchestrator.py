@@ -1498,8 +1498,9 @@ class HarnessOrchestrator:
         unit = pb["lines"][0]["unit_prices_vnd"][0] if "error" not in pb else exec_args.get("price_vnd")
         mixed = "error" not in pb and (len(pb["lines"]) > 1 or len(set(pb["lines"][0]["unit_prices_vnd"])) > 1)      # giỏ nhiều SKU / máy khác giá: đọc lại TỔNG, không đọc "giá một sản phẩm"
         also = [self._product_info(self._parent_sku(l["sku"])).get("name") or l["sku"] for l in pb["lines"][1:]] if "error" not in pb else []
+        v_ask, v_must = ("", "") if m else self._variant_question(variants, self.order_gate.state(sid).texts or [])
         product = ProductInfo(name=self._product_info(parent).get("name") or sku, variant_label=label + (" kèm " + ", ".join(also) if also else ""), needs_variant=bool(variants),
-                              is_variant=bool(m), unit_price=None if mixed else unit,
+                              is_variant=bool(m), unit_price=None if mixed else unit, variant_ask=v_ask, variant_must=v_must,
                               freeship=bool(rec and (rec[0].get("result") or {}).get("freeship")),
                               promo_note="".join(f", áp mã {a['promo_code']} giảm {_money(a['discount_vnd'])} cho sản phẩm thứ hai" for l in (pb.get("lines") or []) for a in l.get("second_unit_promos") or []
                                                  if a.get("promo_code") and a.get("discount_vnd")) if "error" not in pb else "")
@@ -2412,6 +2413,8 @@ class HarnessOrchestrator:
             "(chuyện giá/mặc cả: chỉ gọi handoff.transfer khi khách đã yêu cầu hoặc đồng ý chuyển máy, hệ thống từ chối nếu chưa; "
             "câu hỏi y tế/sức khỏe/thuốc/an toàn cho trẻ hoặc ngoài phạm vi tư vấn: chuyển máy ngay, không tự trả lời nội dung đó, và nói THẲNG với khách rằng phần này "
             "em chưa có thông tin chuyên môn để tư vấn chính xác nên chuyển nhân viên phụ trách). "
+            "CÂU HỎI NGOÀI NGÀNH/NGOÀI TÀI LIỆU (thời tiết, giá vàng, tỷ giá, xổ số, bóng đá, tử vi, nấu ăn, bài tập…): KHÔNG chuyển máy, KHÔNG tự trả lời nội dung đó; "
+            "nói theo playbook PB-05: 'Dạ hiện em chưa có thông tin về <việc khách hỏi>', nhắc em là trợ lý ảo chỉ tư vấn sản phẩm của shop (PB-07), rồi mời khách hỏi về sản phẩm. "
             "SẢN PHẨM LỖI/HỎNG/KHÔNG HOẠT ĐỘNG (kể cả mới dùng vài ngày): tra search_policy CẢ về bảo hành LẪN về đổi trả/lỗi do nhà sản xuất (hai truy vấn, dùng đúng triệu chứng và số ngày khách nói), "
             "rồi nói rõ thời hạn và cách đổi/bảo hành áp dụng cho tình huống đó. Khách nhờ ĐẶT LỊCH kỹ thuật qua kiểm tra/đổi máy: gọi schedule.callback (ghi chú nội dung lịch kỹ thuật) để hẹn, KHÔNG gọi handoff.transfer. "
             + (" Kết quả search_policy có thể gồm NHIỀU PHIÊN BẢN của cùng một chính sách, mỗi đoạn kèm effective_from→effective_to (thời gian hiệu lực). "
@@ -2843,6 +2846,25 @@ class HarnessOrchestrator:
             if toks and all(re.search(rf"(?<!\w){re.escape(t)}(?!\w)", norm) for t in toks):
                 out.append(v["variant_sku"])
         return out
+
+    @classmethod
+    def _variant_question(cls, variants: List[Dict[str, Any]], texts: List[str]) -> Tuple[str, str]:
+        """Câu hỏi biến thể chỉ hỏi thuộc tính khách CHƯA nói (m1_final19 SAMPLE-SEC-28/29: khách nói "size 43"/"size XL", gate vẫn hỏi "chọn size và màu nào").
+        Size/màu khách nêu = khớp nguyên từ không dấu với size/màu THẬT của catalog (như _variants_named_in); liệt kê lựa chọn thật còn lại. Không rõ → ("", "")."""
+        norm = " ".join(cls._strip_diacritics(t or "") for t in texts)
+        hit = lambda x: x not in (None, "") and re.search(rf"(?<!\w){re.escape(cls._strip_diacritics(str(x)))}(?!\w)", norm)
+        sizes = {v.get("size") for v in variants if hit(v.get("size"))}
+        colors = {v.get("color") for v in variants if hit(v.get("color"))}
+        left = [v for v in variants if (not sizes or v.get("size") in sizes) and (not colors or v.get("color") in colors)]
+        def opts(key, show):
+            vals = list(dict.fromkeys(str(v.get(key)) for v in left if v.get(key) not in (None, "")))
+            vals = [show(x) for x in vals]
+            return vals[0] if len(vals) == 1 else ", ".join(vals[:-1]) + " hay " + vals[-1] if vals else ""
+        if sizes and not colors and left:
+            return f"mình chọn màu nào ({opts('color', lambda c: COLOR_DISPLAY.get(c, c))})", "mau"
+        if colors and not sizes and left:
+            return f"mình chọn size nào ({opts('size', str)})", "size"
+        return "", ""
 
     def _discussed_parents(self, known_parent: Optional[str], call_log: List[Dict[str, Any]]) -> List[str]:
         """Sản phẩm CHA đang bàn trong cuộc gọi: sản phẩm đã tư vấn, rồi sản phẩm có biến thể trong các lần tra gần nhất (mới nhất trước), tối đa 3."""
