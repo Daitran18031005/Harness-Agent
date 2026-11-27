@@ -1,0 +1,171 @@
+{
+  "id": "D03",
+  "sample_rate": 16000,
+  "duration_s": 46.57,
+  "duration_sec": 46.57,
+  "noisy": false,
+  "noise_type": null,
+  "snr_db": null,
+  "backend": "vieneu-tts-v3-turbo-int8",
+  "customer_region": "trung",
+  "customer_gender": "m",
+  "agent_region": "bac",
+  "agent_gender": "f",
+  "voice_agent": "Mai Anh (Nữ 2 · Bắc)",
+  "voice_customer": "Quang Sơn (Nam 3 · Trung)",
+  "role_tuned": false,
+  "n_turns": 9,
+  "segments": [
+    {
+      "idx": 1,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nam 3",
+      "voice": "Quang Sơn",
+      "gender": "m",
+      "region": "trung",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 0.25,
+      "end": 3.532,
+      "duration_sec": 3.282,
+      "text": "em ơi máy lọc nước ka rô phi chín lõi bên em giá bao nhiêu",
+      "entities": {
+        "sku": "SKU-WF-RO9"
+      }
+    },
+    {
+      "idx": 2,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 4.532,
+      "end": 10.765,
+      "duration_sec": 6.233,
+      "text": "dạ máy ka rô phi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn, bảo hành ba mươi sáu tháng ạ",
+      "entities": {
+        "price_vnd": 5990000,
+        "warranty_months": 36
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nam 3",
+      "voice": "Quang Sơn",
+      "gender": "m",
+      "region": "trung",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 11.765,
+      "end": 15.46,
+      "duration_sec": 3.695,
+      "text": "bên kia anh thấy bán có năm triệu bảy thôi, sao bên em đắt hơn",
+      "entities": {
+        "competitor_price_vnd": 5700000
+      }
+    },
+    {
+      "idx": 4,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 16.46,
+      "end": 25.594,
+      "duration_sec": 9.134,
+      "text": "dạ bên em bảo hành ba năm thân máy, giao lắp tận nơi và đổi trả trong bảy ngày ạ, em không so được giá bên khác nhưng giá bên em là giá niêm yết chính hãng",
+      "entities": {
+        "return_days": 7
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nam 3",
+      "voice": "Quang Sơn",
+      "gender": "m",
+      "region": "trung",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 26.594,
+      "end": 28.075,
+      "duration_sec": 1.481,
+      "text": "thế lắp đặt có mất phí không",
+      "entities": {}
+    },
+    {
+      "idx": 6,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 29.075,
+      "end": 34.494,
+      "duration_sec": 5.419,
+      "text": "dạ đơn từ hai triệu được miễn phí vận chuyển, hàng cồng kềnh ngoài nội thành phụ thu ba mươi nghìn thôi ạ",
+      "entities": {
+        "min_free_ship_vnd": 2000000,
+        "bulky_fee_vnd": 30000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nam 3",
+      "voice": "Quang Sơn",
+      "gender": "m",
+      "region": "trung",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 35.494,
+      "end": 37.377,
+      "duration_sec": 1.883,
+      "text": "để anh cân nhắc thêm rồi báo lại",
+      "entities": {
+        "blocker": "so sanh gia"
+      }
+    },
+    {
+      "idx": 8,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 38.377,
+      "end": 44.753,
+      "duration_sec": 6.377,
+      "text": "dạ vâng, số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ, em lưu lại để gọi lại anh",
+      "entities": {
+        "phone": "0917223456"
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nam 3",
+      "voice": "Quang Sơn",
+      "gender": "m",
+      "region": "trung",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 45.753,
+      "end": 46.324,
+      "duration_sec": 0.571,
+      "text": "đúng rồi",
+      "entities": {}
+    }
+  ]
+}

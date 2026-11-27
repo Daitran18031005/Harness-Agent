@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team4Shop — Incident History, Grafana &amp; Knowledge Gap Loop</title>
+  <link rel="stylesheet" href="./styles.css?v=20261125d">
+</head>
+<body>
+  <div class="app-shell shop-app" id="app-shell">
+    <!-- Storefront-matched Dark Navy Header Bar -->
+    <header class="shop-header" id="shop-header">
+      <div class="header-left">
+        <button type="button" class="hdr-btn hdr-cat-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở danh sách hội thoại">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <a href="/incident-history" class="brand-logo" title="Team4Shop Incident History">
+          <span class="brand-mark">Team4</span>
+          <span class="brand-text">Shop</span>
+          <span class="brand-tag">Incident History</span>
+        </a>
+      </div>
+
+      <!-- Center White Search Bar with Amber Submit Button (exact Customer UI style) -->
+      <form class="header-search" id="incident-search-form" role="search">
+        <input
+          type="search"
+          id="incident-search-input"
+          class="search-input"
+          placeholder="Tìm khách hàng, SĐT, mã phiếu sự cố..."
+          aria-label="Tìm kiếm cuộc hội thoại"
+        >
+        <button type="submit" class="search-submit-btn" aria-label="Tìm kiếm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Right Action Bar matching Customer UI -->
+      <div class="header-right">
+        <a href="/staff" class="hdr-btn" target="_blank" rel="noopener">Nhân viên ↗</a>
+        <a href="/customer" class="hdr-btn" target="_blank" rel="noopener">Cửa hàng ↗</a>
+        <a href="/metrics" class="hdr-btn" target="_blank" rel="noopener">/metrics ↗</a>
+        <a href="http://localhost:3000/d/harness-agent" class="hdr-btn" target="_blank" rel="noopener">Grafana ↗</a>
+        <button type="button" class="hdr-btn hdr-accent-btn" id="seed-incident-btn" title="Tạo 2 hội thoại sự cố mẫu để kiểm tra">Nạp mẫu sự cố</button>
+
+        <div class="hdr-account-box">
+          <span class="account-avatar" id="staff-avatar">N</span>
+          <div class="account-meta">
+            <span class="account-name" id="staff-display-name">Quản trị / Nhân viên</span>
+            <span class="account-sub" id="staff-role-sub">Chưa đăng nhập</span>
+          </div>
+          <button type="button" class="hdr-logout-btn" id="incident-logout-btn" title="Đăng xuất">Thoát</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="shop-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <!-- Left White Sidebar: Navigation + Conversation List matching Customer Storefront Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng Incident History">
+        <div class="sidebar-top">
+          <div class="sidebar-section-label">Điều hướng hệ thống</div>
+          <nav class="sidebar-nav">
+            <button type="button" class="nav-item active" id="nav-conversations" data-view="conversations">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </span>
+              <span class="nav-label">Hội thoại &amp; Sự cố</span>
+              <span class="nav-count-badge warn" id="incident-count-badge" hidden>0</span>
+            </button>
+
+            <button type="button" class="nav-item" id="nav-grafana" data-view="grafana">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="9"></rect>
+                  <rect x="14" y="3" width="7" height="5"></rect>
+                  <rect x="14" y="12" width="7" height="9"></rect>
+                  <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+              </span>
+              <span class="nav-label">Tổng quan Grafana</span>
+            </button>
+
+            <button type="button" class="nav-item" id="nav-gaps" data-view="gaps">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+              <span class="nav-label">Knowledge Gap Loop</span>
+              <span class="nav-count-badge info" id="gap-pending-badge" hidden>0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Conversation Queue Sidebar -->
+        <div class="sidebar-history">
+          <div class="queue-header-row">
+            <span class="history-header">Cuộc hội thoại</span>
+            <button type="button" class="icon-btn icon-btn-xs" id="refresh-incidents-btn" title="Làm mới danh sách" aria-label="Làm mới danh sách">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="queue-filters" id="incident-filters" role="tablist">
+            <button type="button" class="filter-chip active" data-filter="all">Tất cả <span id="cnt-all">0</span></button>
+            <button type="button" class="filter-chip" data-filter="incidents">Sự cố <span id="cnt-incidents">0</span></button>
+            <button type="button" class="filter-chip" data-filter="gaps">Gap <span id="cnt-gaps">0</span></button>
+            <button type="button" class="filter-chip" data-filter="handoff">Hand-off <span id="cnt-handoff">0</span></button>
+          </div>
+
+          <div class="incident-list" id="incident-list" role="list">
+            <div class="history-empty">Đang tải danh sách cuộc hội thoại...</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Light Gray Content Workspace (#eaeded matching Storefront) -->
+      <main class="main-area" id="main-area">
+        <header class="topbar" id="topbar">
+          <div class="topbar-left">
+            <div class="topbar-conv-info" id="topbar-conv-info" hidden>
+              <span class="topbar-title" id="topbar-customer-name">—</span>
+              <span class="card-code" id="topbar-customer-phone"></span>
+              <span class="ticket-chip" id="topbar-ticket-id" hidden></span>
+              <span class="status-badge ok" id="topbar-severity-badge">Bình thường</span>
+            </div>
+            <span class="topbar-title" id="topbar-view-title">Incident History — Trace Tool, Call Brief, Grafana &amp; Knowledge Gap</span>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" class="subtle-btn" id="scan-gap-btn" title="Quét lại Knowledge Gap Loop cho cuộc trò chuyện đang chọn" hidden>Quét Gap phiên này</button>
+            <button type="button" class="btn-secondary btn-sm" id="refresh-all-btn">Làm mới</button>
+          </div>
+        </header>
+
+      <!-- VIEW 1: PER-CONVERSATION INSPECTOR (Trace Tool | Call Brief | Grafana | Knowledge Gap Loop | Transcript) -->
+      <section class="view active" id="view-conversations" aria-label="Chi tiết sự cố từng cuộc hội thoại">
+        <div class="empty-state-panel" id="conv-empty-state">
+          <div class="empty-hero-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <h1>Chọn một cuộc hội thoại bên trái để kiểm tra Incident History</h1>
+          <p>Mỗi cuộc hội thoại hiển thị đầy đủ <strong>Trace Tool</strong>, <strong>Call Brief</strong>, chỉ số <strong>Grafana</strong>, lỗ hổng tri thức từ <strong>Knowledge Gap Loop</strong> và toàn bộ nội dung hội thoại.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn-primary" id="empty-seed-btn">Nạp mẫu sự cố &amp; Knowledge Gap</button>
+          </div>
+        </div>
+
+        <div class="conv-detail-wrap" id="conv-detail-wrap" hidden>
+          <div class="detail-toolbar">
+            <div class="segmented" id="detail-tabs" role="tablist">
+              <button type="button" class="seg-btn active" data-dtab="tools" role="tab">
+                <span>Trace Tool</span>
+                <span class="tab-pill" id="tab-cnt-tools">0</span>
+              </button>
+              <button type="button" class="seg-btn" data-dtab="brief" role="tab">Call Brief</button>
+              <button type="button" class="seg-btn" data-dtab="grafana" role="tab">Grafana</button>
+              <button type="button" class="seg-btn" data-dtab="gaps" role="tab">
+                <span>Knowledge Gap Loop</span>
+                <span class="tab-pill warn" id="tab-cnt-gaps" hidden>0</span>
+              </button>
+              <button type="button" class="seg-btn" data-dtab="transcript" role="tab">Hội thoại</button>
+            </div>
+          </div>
+
+          <div class="detail-body">
+            <!-- Sub-tab 1: Trace Tool -->
+            <div class="detail-pane" id="dpane-tools">
+              <div class="pane-head-row">
+                <div id="conv-tools-summary" class="summary-pills"></div>
+                <input type="search" id="tool-filter-input" class="field-input field-input-sm" placeholder="Lọc theo tên tool hoặc kết quả...">
+              </div>
+              <div id="conv-tools-list" class="cards-stack"></div>
+            </div>
+
+            <!-- Sub-tab 2: Call Brief -->
+            <div class="detail-pane" id="dpane-brief" hidden>
+              <div class="brief-two-col">
+                <div class="panel-card">
+                  <h3 class="card-section-title">Hồ sơ &amp; Call Brief</h3>
+                  <div id="conv-brief-content" class="cards-stack"></div>
+                </div>
+                <div class="cards-stack">
+                  <div class="panel-card">
+                    <h3 class="card-section-title">Lịch sử cuộc tư vấn gần đây</h3>
+                    <div id="conv-episodes-content" class="cards-stack"></div>
+                  </div>
+                  <div class="panel-card">
+                    <h3 class="card-section-title">Đơn hàng liên quan</h3>
+                    <div id="conv-orders-content" class="cards-stack"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-tab 3: Per-conversation Grafana -->
+            <div class="detail-pane" id="dpane-grafana" hidden>
+              <div id="conv-grafana-kpis" class="kpi-grid"></div>
+              <div id="conv-grafana-charts" class="charts-grid"></div>
+              <div class="panel-card">
+                <h3 class="card-section-title">Chi tiết Telemetry theo từng lượt (TTFT · Total · Guardrail · Chi phí)</h3>
+                <div id="conv-grafana-turns" class="table-wrap"></div>
+              </div>
+            </div>
+
+            <!-- Sub-tab 4: Per-conversation Knowledge Gap Loop -->
+            <div class="detail-pane" id="dpane-gaps" hidden>
+              <div class="pane-head-row">
+                <div class="gap-scan-status" id="conv-gap-scan-status">Tự động quét sau mỗi lượt và sau khi kết thúc cuộc trò chuyện.</div>
+                <div class="pane-head-actions">
+                  <button type="button" class="btn-secondary btn-sm" id="conv-scan-now-btn">Quét lại Gap Loop</button>
+                  <button type="button" class="btn-primary btn-sm" id="conv-apply-gaps-btn">Áp dụng vào Kho Tri Thức (Apply)</button>
+                </div>
+              </div>
+              <div id="conv-gaps-list" class="cards-stack"></div>
+            </div>
+
+            <!-- Sub-tab 5: Transcript -->
+            <div class="detail-pane" id="dpane-transcript" hidden>
+              <div id="conv-transcript-list" class="transcript-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: GLOBAL GRAFANA DASHBOARD -->
+      <section class="view view-scroll" id="view-grafana" aria-label="Tổng quan Grafana toàn hệ thống" hidden>
+        <div class="view-container">
+          <div class="view-header">
+            <div>
+              <h1>Giám sát Grafana — Harness Agent</h1>
+              <p class="view-sub">Đồng bộ ngưỡng BTC từ <code>monitoring/grafana/dashboards/harness.json</code> (TTFT p95 &le; 3s · Total p95 &le; 8s · Call Brief p95 &le; 5s · Guardrail = 0) kết hợp số đo live từ <code>/metrics</code>.</p>
+            </div>
+            <div class="view-actions">
+              <button type="button" class="btn-secondary btn-sm" id="global-grafana-refresh-btn">Cập nhật số đo</button>
+            </div>
+          </div>
+
+          <div id="global-grafana-kpis" class="kpi-grid"></div>
+          <div id="global-grafana-charts" class="charts-grid"></div>
+          <div id="global-grafana-tables" class="charts-grid"></div>
+
+          <div class="panel-card">
+            <h3 class="card-section-title">Mẫu Prometheus <code>GET /metrics</code> đang phát trực tiếp</h3>
+            <pre class="code-pre" id="prometheus-preview-pre">Chưa có dữ liệu metrics.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GLOBAL KNOWLEDGE GAP LOOP MANAGER -->
+      <section class="view view-scroll" id="view-gaps" aria-label="Quản lý Knowledge Gap Loop" hidden>
+        <div class="view-container">
+          <div class="view-header">
+            <div>
+              <h1>Knowledge Gap Loop (Cải tiến sau cuộc trò chuyện)</h1>
+              <p class="view-sub">Tự động gom câu hỏi khách mà <code>search_policy</code> trả <code>[PB-05]</code> hoặc rỗng sau mỗi cuộc hội thoại; người duyệt chọn <strong>Duyệt / Từ chối</strong> rồi bấm <strong>Apply</strong> để bổ sung <code>bo-sung-tri-thuc.md</code> &amp; kịch bản hồi quy <code>KG-nn.json</code>.</p>
+            </div>
+            <div class="view-actions">
+              <button type="button" class="btn-secondary btn-sm" id="global-gaps-refresh-btn">Làm mới</button>
+              <button type="button" class="btn-primary btn-sm" id="global-apply-gaps-btn">Áp dụng vào Kho Tri Thức (Apply)</button>
+            </div>
+          </div>
+
+          <div class="segmented" id="gap-status-filters" role="tablist">
+            <button type="button" class="seg-btn active" data-gstatus="all">Tất cả (<span id="gcnt-all">0</span>)</button>
+            <button type="button" class="seg-btn" data-gstatus="pending">Chờ duyệt (<span id="gcnt-pending">0</span>)</button>
+            <button type="button" class="seg-btn" data-gstatus="approved">Đã duyệt (<span id="gcnt-approved">0</span>)</button>
+            <button type="button" class="seg-btn" data-gstatus="rejected">Từ chối (<span id="gcnt-rejected">0</span>)</button>
+          </div>
+
+          <div id="global-gaps-list" class="cards-stack"></div>
+
+          <div class="panel-card">
+            <h3 class="card-section-title">Nội dung kho bổ sung <code>bo-sung-tri-thuc.md</code></h3>
+            <pre class="code-pre" id="supplement-preview-pre">Chưa có mục bổ sung nào được áp dụng.</pre>
+          </div>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Staff Auth Gate Overlay (reuses /api/staff/auth/login cookie) -->
+  <div class="login-overlay" id="incident-login-overlay" hidden>
+    <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="incident-login-title">
+      <div class="login-badge">Team4Shop · Incident History &amp; Observability</div>
+      <h2 class="login-title" id="incident-login-title">Đăng nhập Nhân viên / Vận hành</h2>
+      <p class="login-desc">Đăng nhập bằng tài khoản nhân viên để xem Trace Tool, Call Brief, chỉ số Grafana và duyệt Knowledge Gap Loop.</p>
+
+      <div class="login-error" id="incident-login-error" hidden></div>
+
+      <form id="incident-login-form" class="login-form">
+        <label class="form-label">
+          <span>Tên đăng nhập</span>
+          <input type="text" id="incident-login-username" class="field-input" placeholder="Ví dụ: sale01" required autocomplete="username">
+        </label>
+        <label class="form-label">
+          <span>Mật khẩu</span>
+          <input type="password" id="incident-login-password" class="field-input" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary login-btn" id="incident-login-submit">Đăng nhập</button>
+      </form>
+
+      <div class="demo-hint-box">
+        <div>Tài khoản demo: <code>sale01</code> / <code>sale1234</code></div>
+        <button type="button" class="btn-secondary btn-xs" id="incident-demo-fill-btn">Điền nhanh tài khoản demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js?v=20261125d" defer></script>
+</body>
+</html>

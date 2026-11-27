@@ -1,0 +1,138 @@
+{
+  "id": "D04",
+  "sample_rate": 16000,
+  "duration_s": 35.5,
+  "duration_sec": 35.5,
+  "noisy": false,
+  "noise_type": null,
+  "snr_db": null,
+  "backend": "vieneu-tts-v3-turbo-int8",
+  "customer_region": "bac",
+  "customer_gender": "f",
+  "agent_region": "nam",
+  "agent_gender": "f",
+  "voice_agent": "Thùy Dung (Nữ 3 · Nam)",
+  "voice_customer": "Mai Anh (Nữ 2 · Bắc)",
+  "role_tuned": false,
+  "n_turns": 7,
+  "segments": [
+    {
+      "idx": 1,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 0.25,
+      "end": 4.045,
+      "duration_sec": 3.795,
+      "text": "alo, chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ",
+      "entities": {
+        "size_old": 40
+      }
+    },
+    {
+      "idx": 2,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 3",
+      "voice": "Thùy Dung",
+      "gender": "f",
+      "region": "nam",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 5.045,
+      "end": 12.68,
+      "duration_sec": 7.635,
+      "text": "dạ em chào chị, em thấy đơn ô đê năm trăm hai mươi mốt nghìn ba trăm ba mươi tám giày run lai hai pro size bốn mươi màu đen, chị muốn đổi lên size bốn mươi mốt ạ",
+      "entities": {
+        "order_id": "OD521338",
+        "sku": "SKU-SN-RUN2",
+        "size_old": 40,
+        "color": "den"
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 13.68,
+      "end": 16.43,
+      "duration_sec": 2.749,
+      "text": "ừ, đổi lên bốn mươi mốt, có mất phí gì không",
+      "entities": {
+        "size_new": 41
+      }
+    },
+    {
+      "idx": 4,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 3",
+      "voice": "Thùy Dung",
+      "gender": "f",
+      "region": "nam",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 17.43,
+      "end": 23.859,
+      "duration_sec": 6.429,
+      "text": "dạ đổi size lần đầu bên em miễn phí hoàn toàn, shop chịu phí ship hai chiều ạ, em kiểm tra tồn kho size bốn mươi mốt màu đen chị chờ em chút",
+      "entities": {
+        "exchange_fee_vnd": 0
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 24.859,
+      "end": 25.136,
+      "duration_sec": 0.278,
+      "text": "ừ",
+      "entities": {}
+    },
+    {
+      "idx": 6,
+      "speaker": "A",
+      "role_vi": "Tư vấn",
+      "speaker_label": "Nữ 3",
+      "voice": "Thùy Dung",
+      "gender": "f",
+      "region": "nam",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 26.136,
+      "end": 32.805,
+      "duration_sec": 6.668,
+      "text": "dạ còn hàng ạ, bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới, chị giữ nguyên hộp và tem giúp em nhé",
+      "entities": {
+        "in_stock": true
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "C",
+      "role_vi": "Khách",
+      "speaker_label": "Nữ 2",
+      "voice": "Mai Anh",
+      "gender": "f",
+      "region": "bac",
+      "source": "vieneu-tts-v3-turbo-int8",
+      "start": 33.805,
+      "end": 35.252,
+      "duration_sec": 1.448,
+      "text": "ok em, cảm ơn em nhé",
+      "entities": {}
+    }
+  ]
+}

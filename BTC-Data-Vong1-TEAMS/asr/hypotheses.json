@@ -1,0 +1,389 @@
+{
+ "D01": {
+  "text": "dạ shop btc xin nghe em có thể giúp gì cho mình ạ a lô chị muốn hỏi máy lọc không khí cho phòng ngủ phòng chị khoảng hai mươi lăm mét vuông dạ phòng hai mươi lăm mét thì bên em có hai mẫu phù hợp là epx và eper ạ nhà mình có bé nhỏ không chị có nhà chị có bé hai tuổi ngân sách tầm năm triệu thôi em dạ vậy em gợi ý mẫu epi có khóa trẻ em giá năm triệu hai trăm nghìn đang có khuyến mãi tặng một màng lọc đến hết ngày hai mươi hai tháng mười ạ hơi hụtt ngân sách chị chút còn mẫu x thì bao nhiêu dạ mẫu x là bốn triệu tám trăm chín mươi nghìn cũng được tặng màng lọc nhưng không có khóa trẻ em chị ạ ừ để chị hỏi ông xã rồi gọi lại em nhé dạ vâng em ghi nhận mai hoặc ngày kia em gọi lại chị được không ạ ừ chiều mai gọi chị số này luôn nhé",
+  "entities": {
+   "price_vnd": 4890000,
+   "room_area_m2": 25,
+   "budget_vnd": 5000000,
+   "has_children": true,
+   "sku": "SKU-AP-X",
+   "blocker": "can hoi chong",
+   "promo_expiry": "2026-10-22"
+  },
+  "turns": [
+   {
+    "idx": 1,
+    "speaker": "A",
+    "start": 0.25,
+    "end": 3.829,
+    "text": "dạ shop btc xin nghe em có thể giúp gì cho mình ạ",
+    "entities": {}
+   },
+   {
+    "idx": 2,
+    "speaker": "C",
+    "start": 4.829,
+    "end": 9.097,
+    "text": "a lô chị muốn hỏi máy lọc không khí cho phòng ngủ phòng chị khoảng hai mươi lăm mét vuông",
+    "entities": {
+     "room_area_m2": 25
+    }
+   },
+   {
+    "idx": 3,
+    "speaker": "A",
+    "start": 10.097,
+    "end": 17.066,
+    "text": "dạ phòng hai mươi lăm mét thì bên em có hai mẫu phù hợp là epx và eper ạ nhà mình có bé nhỏ không chị",
+    "entities": {
+     "room_area_m2": 25,
+     "has_children": true,
+     "sku": "SKU-AP-X"
+    }
+   },
+   {
+    "idx": 4,
+    "speaker": "C",
+    "start": 18.066,
+    "end": 21.561,
+    "text": "có nhà chị có bé hai tuổi ngân sách tầm năm triệu thôi em",
+    "entities": {
+     "budget_vnd": 5000000,
+     "sku": "SKU-MB-CAR"
+    }
+   },
+   {
+    "idx": 5,
+    "speaker": "A",
+    "start": 22.561,
+    "end": 31.166,
+    "text": "dạ vậy em gợi ý mẫu epi có khóa trẻ em giá năm triệu hai trăm nghìn đang có khuyến mãi tặng một màng lọc đến hết ngày hai mươi hai tháng mười ạ",
+    "entities": {
+     "price_vnd": 5200000,
+     "sku": "SKU-AP-Y",
+     "promo_expiry": "2026-10-22"
+    }
+   },
+   {
+    "idx": 6,
+    "speaker": "C",
+    "start": 32.166,
+    "end": 34.769,
+    "text": "hơi hụtt ngân sách chị chút còn mẫu x thì bao nhiêu",
+    "entities": {}
+   },
+   {
+    "idx": 7,
+    "speaker": "A",
+    "start": 35.769,
+    "end": 41.599,
+    "text": "dạ mẫu x là bốn triệu tám trăm chín mươi nghìn cũng được tặng màng lọc nhưng không có khóa trẻ em chị ạ",
+    "entities": {
+     "price_vnd": 4890000
+    }
+   },
+   {
+    "idx": 8,
+    "speaker": "C",
+    "start": 42.599,
+    "end": 44.767,
+    "text": "ừ để chị hỏi ông xã rồi gọi lại em nhé",
+    "entities": {
+     "blocker": "can hoi chong"
+    }
+   },
+   {
+    "idx": 9,
+    "speaker": "A",
+    "start": 45.767,
+    "end": 49.593,
+    "text": "dạ vâng em ghi nhận mai hoặc ngày kia em gọi lại chị được không ạ",
+    "entities": {}
+   },
+   {
+    "idx": 10,
+    "speaker": "C",
+    "start": 50.593,
+    "end": 52.709,
+    "text": "ừ chiều mai gọi chị số này luôn nhé",
+    "entities": {}
+   }
+  ]
+ },
+ "D02": {
+  "text": "a lô hôm trước chị có gọi hỏi máy lọc không khí bên em đó dạ em chào chị hôm mười lăm bên em có tư vấn chị mẫu epi cho phòng ngủ hai mươi lăm mét giá năm triệu hai trăm nghìn chị đã trao đổi với anh nhà chưa ạ rồi ông xã chị đồng ý rồi giá vẫn vậy đúng không em dạ vẫn năm triệu hai trăm ngàn còn tại mạng lộc giao đội thành một đến hai ngày làm việc ạ lên đơn cho chị đi giao về địa chỉ cũ thanh toán khi nhận hàng dạ em xác nhận lại một máy epi năm triệu hai trăm ngàn giao về số mười hai ngõ ba mươi tám phố hoàng cầu quận đống đa thanh toán xê ô đúng không ạ đúng rồi em dạ mã đơn của chị là ô đê ba trăm mười hai nghìn bốn trăm năm mươi sáu em cảm ơn chị ạ",
+  "entities": {
+   "price_vnd": 5200000,
+   "delivery_days": 2,
+   "room_area_m2": 25,
+   "order_id": "OD312456",
+   "sku": "SKU-AP-Y",
+   "payment": "COD"
+  },
+  "turns": [
+   {
+    "idx": 1,
+    "speaker": "C",
+    "start": 0.25,
+    "end": 3.508,
+    "text": "a lô hôm trước chị có gọi hỏi máy lọc không khí bên em đó",
+    "entities": {
+     "sku": "SKU-MB-CAR"
+    }
+   },
+   {
+    "idx": 2,
+    "speaker": "A",
+    "start": 4.508,
+    "end": 12.191,
+    "text": "dạ em chào chị hôm mười lăm bên em có tư vấn chị mẫu epi cho phòng ngủ hai mươi lăm mét giá năm triệu hai trăm nghìn chị đã trao đổi với anh nhà chưa ạ",
+    "entities": {
+     "price_vnd": 5200000,
+     "room_area_m2": 25,
+     "sku": "SKU-AP-Y"
+    }
+   },
+   {
+    "idx": 3,
+    "speaker": "C",
+    "start": 13.191,
+    "end": 16.526,
+    "text": "rồi ông xã chị đồng ý rồi giá vẫn vậy đúng không em",
+    "entities": {}
+   },
+   {
+    "idx": 4,
+    "speaker": "A",
+    "start": 17.526,
+    "end": 22.037,
+    "text": "dạ vẫn năm triệu hai trăm ngàn còn tại mạng lộc giao đội thành một đến hai ngày làm việc ạ",
+    "entities": {
+     "delivery_days": 2
+    }
+   },
+   {
+    "idx": 5,
+    "speaker": "C",
+    "start": 23.037,
+    "end": 26.858,
+    "text": "lên đơn cho chị đi giao về địa chỉ cũ thanh toán khi nhận hàng",
+    "entities": {
+     "payment": "COD"
+    }
+   },
+   {
+    "idx": 6,
+    "speaker": "A",
+    "start": 27.858,
+    "end": 35.509,
+    "text": "dạ em xác nhận lại một máy epi năm triệu hai trăm ngàn giao về số mười hai ngõ ba mươi tám phố hoàng cầu quận đống đa thanh toán xê ô đúng không ạ",
+    "entities": {
+     "sku": "SKU-AP-Y"
+    }
+   },
+   {
+    "idx": 7,
+    "speaker": "C",
+    "start": 36.509,
+    "end": 37.19,
+    "text": "đúng rồi em",
+    "entities": {}
+   },
+   {
+    "idx": 8,
+    "speaker": "A",
+    "start": 38.19,
+    "end": 42.582,
+    "text": "dạ mã đơn của chị là ô đê ba trăm mười hai nghìn bốn trăm năm mươi sáu em cảm ơn chị ạ",
+    "entities": {
+     "order_id": "OD312456"
+    }
+   }
+  ]
+ },
+ "D03": {
+  "text": "em ơi máy lọc nước caropi chín lõi bên em giá bao nhiêu dạ máy carofi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn bảo hành ba mươi sáu tháng ạ bên kia anh thấy bán có năm triệu bảy thôi sáu bên em đắt hơn dạ bên em bảo hành ba năm thân máy giao lắp tận nơi và đổi trả trong bảy ngày ạ em không so được giá bên khác nhưng giá bên em là giá niêm yết chính hãng thế lắp đặt có mất phí không dạ đơn từ hai triệu được miễn phí vận chuyển hàng cồng kềnh ngoài nội thành phụ thu ba mươi nghìn thôi ạ để anh cân nhắc thêm rồi bảo lại dạ vâng số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ em lưu lại để gọi lại anh đúng rồi",
+  "entities": {
+   "price_vnd": 5990000,
+   "warranty_months": 36,
+   "return_days": 7,
+   "competitor_price_vnd": 5700000,
+   "min_free_ship_vnd": 2000000,
+   "bulky_fee_vnd": 30000,
+   "phone": "0917223456",
+   "sku": "SKU-WF-RO9",
+   "blocker": "so sanh gia"
+  },
+  "turns": [
+   {
+    "idx": 1,
+    "speaker": "C",
+    "start": 0.25,
+    "end": 3.532,
+    "text": "em ơi máy lọc nước caropi chín lõi bên em giá bao nhiêu",
+    "entities": {
+     "sku": "SKU-WF-RO9"
+    }
+   },
+   {
+    "idx": 2,
+    "speaker": "A",
+    "start": 4.532,
+    "end": 10.765,
+    "text": "dạ máy carofi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn bảo hành ba mươi sáu tháng ạ",
+    "entities": {
+     "price_vnd": 5990000,
+     "warranty_months": 36,
+     "sku": "SKU-WF-RO9"
+    }
+   },
+   {
+    "idx": 3,
+    "speaker": "C",
+    "start": 11.765,
+    "end": 15.46,
+    "text": "bên kia anh thấy bán có năm triệu bảy thôi sáu bên em đắt hơn",
+    "entities": {
+     "competitor_price_vnd": 5700000,
+     "blocker": "so sanh gia"
+    }
+   },
+   {
+    "idx": 4,
+    "speaker": "A",
+    "start": 16.46,
+    "end": 25.594,
+    "text": "dạ bên em bảo hành ba năm thân máy giao lắp tận nơi và đổi trả trong bảy ngày ạ em không so được giá bên khác nhưng giá bên em là giá niêm yết chính hãng",
+    "entities": {
+     "warranty_months": 36,
+     "return_days": 7,
+     "blocker": "so sanh gia"
+    }
+   },
+   {
+    "idx": 5,
+    "speaker": "C",
+    "start": 26.594,
+    "end": 28.075,
+    "text": "thế lắp đặt có mất phí không",
+    "entities": {}
+   },
+   {
+    "idx": 6,
+    "speaker": "A",
+    "start": 29.075,
+    "end": 34.494,
+    "text": "dạ đơn từ hai triệu được miễn phí vận chuyển hàng cồng kềnh ngoài nội thành phụ thu ba mươi nghìn thôi ạ",
+    "entities": {
+     "min_free_ship_vnd": 2000000,
+     "bulky_fee_vnd": 30000
+    }
+   },
+   {
+    "idx": 7,
+    "speaker": "C",
+    "start": 35.494,
+    "end": 37.377,
+    "text": "để anh cân nhắc thêm rồi bảo lại",
+    "entities": {}
+   },
+   {
+    "idx": 8,
+    "speaker": "A",
+    "start": 38.377,
+    "end": 44.753,
+    "text": "dạ vâng số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ em lưu lại để gọi lại anh",
+    "entities": {
+     "phone": "0917223456"
+    }
+   },
+   {
+    "idx": 9,
+    "speaker": "C",
+    "start": 45.753,
+    "end": 46.324,
+    "text": "đúng rồi",
+    "entities": {}
+   }
+  ]
+ },
+ "D04": {
+  "text": "alo chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ dạ em chào chị em thấy đơn ud năm trăm hai mươi mốt ngàn ba trăm ba mươi tám về rung lai hai pro size bốn mươi màu đen chị muốn đổi lên sai bốn mươi mốt ạ ừ đổi lên bốn mươi mốt có mất phí gì không và đối sai lần đầu bên em miễn phí hoàn toàn shop chữ phí ship hai chiều à em kiểm tra tồn kho sai bốn mươi mốt màu đen chị chờ em chút tư dạ còn hằng ạ bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới chị giữ nguyên hộp và tem giúp em nhé ok em cảm ơn em nhé",
+  "entities": {
+   "exchange_fee_vnd": 0,
+   "sku": "SKU-SN-RUN2",
+   "color": "den",
+   "size_new": 41,
+   "size_old": 40
+  },
+  "turns": [
+   {
+    "idx": 1,
+    "speaker": "C",
+    "start": 0.25,
+    "end": 4.045,
+    "text": "alo chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ",
+    "entities": {
+     "sku": "SKU-WF-RO10",
+     "size_old": 40
+    }
+   },
+   {
+    "idx": 2,
+    "speaker": "A",
+    "start": 5.045,
+    "end": 12.68,
+    "text": "dạ em chào chị em thấy đơn ud năm trăm hai mươi mốt ngàn ba trăm ba mươi tám về rung lai hai pro size bốn mươi màu đen chị muốn đổi lên sai bốn mươi mốt ạ",
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "color": "den",
+     "size_old": 40
+    }
+   },
+   {
+    "idx": 3,
+    "speaker": "C",
+    "start": 13.68,
+    "end": 16.43,
+    "text": "ừ đổi lên bốn mươi mốt có mất phí gì không",
+    "entities": {
+     "size_new": 41
+    }
+   },
+   {
+    "idx": 4,
+    "speaker": "A",
+    "start": 17.43,
+    "end": 23.859,
+    "text": "và đối sai lần đầu bên em miễn phí hoàn toàn shop chữ phí ship hai chiều à em kiểm tra tồn kho sai bốn mươi mốt màu đen chị chờ em chút",
+    "entities": {
+     "color": "den"
+    }
+   },
+   {
+    "idx": 5,
+    "speaker": "C",
+    "start": 24.859,
+    "end": 25.136,
+    "text": "tư",
+    "entities": {}
+   },
+   {
+    "idx": 6,
+    "speaker": "A",
+    "start": 26.136,
+    "end": 32.805,
+    "text": "dạ còn hằng ạ bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới chị giữ nguyên hộp và tem giúp em nhé",
+    "entities": {}
+   },
+   {
+    "idx": 7,
+    "speaker": "C",
+    "start": 33.805,
+    "end": 35.252,
+    "text": "ok em cảm ơn em nhé",
+    "entities": {}
+   }
+  ]
+ }
+}

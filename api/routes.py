@@ -112,6 +112,104 @@ def end_session(session_id: str, request: Request):
             "memory_writes": [{"key": w.get("key"), "op": w.get("op"), "source": w.get("source")} for w in res.get("memory_writes", [])]}
 
 
+def _sync_api_turn_to_store(
+    request: Request,
+    p: Any,
+    s: Session,
+    body: ChatRequest,
+    result: Dict[str, Any],
+    start_idx: int,
+) -> None:
+    """Đồng bộ lượt /chat (đặc biệt cuộc gọi hotline / audio hoặc khi hand-off) sang CustomerPortalStore để hiển thị trên trang Nhân viên & Incident History."""
+    store = getattr(request.app.state, "customer_store", None)
+    if store is None:
+        return
+    from .customer_routes import (
+        _collect_turn_tool_entries,
+        _detect_handoff_tool_call,
+        _enrich_customer_call_brief,
+        build_handoff_brief_snapshot,
+    )
+    from .incident_routes import scan_and_record_conversation_gaps
+
+    conv_id = f"conv_api_{s.session_id}"
+    existing_conv = store.get_conversation(conv_id)
+    handoff_hit = _detect_handoff_tool_call(result.get("tool_calls") or [])
+    if handoff_hit is None and existing_conv is None and s.channel != "hotline" and not body.is_audio:
+        return
+
+    ch = _channel(s)
+    try:
+        _, latest_brief = p.preview_brief(s.contact_id, ch, s.call_date)
+        brief_dict = latest_brief.to_dict()
+    except Exception:
+        brief_dict = dict(result.get("call_brief") or {})
+
+    acc = {"phone": s.contact_id, "name": brief_dict.get("customer_name"), "honorific": brief_dict.get("honorific")}
+    conv = existing_conv or store.create_conversation(
+        contact_id=s.contact_id,
+        channel=s.channel,
+        call_date=s.call_date,
+        session_id=s.session_id,
+        customer_id=s.customer_id,
+        customer_name=brief_dict.get("customer_name"),
+        honorific=brief_dict.get("honorific"),
+        title=f"{'Cuộc gọi' if s.channel == 'hotline' or body.is_audio else 'Phiên'} {s.call_name}",
+        conversation_id=conv_id,
+    )
+
+    turn_entries = _collect_turn_tool_entries(p, start_idx, result)
+    cust_sender = brief_dict.get("customer_name") or ("Khách gọi hotline" if s.channel == "hotline" or body.is_audio else "Khách hàng")
+    store.add_message(
+        conv["conversation_id"],
+        "user",
+        body.message,
+        session_id=s.session_id,
+        customer_id=s.customer_id,
+        customer_name=brief_dict.get("customer_name"),
+        honorific=brief_dict.get("honorific"),
+        sender_name=cust_sender,
+    )
+    store.add_message(
+        conv["conversation_id"],
+        "assistant",
+        result["answer"],
+        session_id=s.session_id,
+        customer_id=s.customer_id,
+        customer_name=brief_dict.get("customer_name"),
+        honorific=brief_dict.get("honorific"),
+        sender_name="Trợ lý AI",
+    )
+    store.add_tool_logs(conv["conversation_id"], s.turn_num, turn_entries)
+    store.add_turn_trace(conv["conversation_id"], s.turn_num, result.get("trace") or {}, turn_entries)
+    store.save_call_brief(conv["conversation_id"], _enrich_customer_call_brief(brief_dict, acc))
+    try:
+        scan_and_record_conversation_gaps(store, conv["conversation_id"])
+    except Exception:
+        logger.debug("[api] quét knowledge gap sau lượt /chat lỗi", exc_info=True)
+
+    if handoff_hit:
+        ticket_id, tool_brief = handoff_hit
+        snap = build_handoff_brief_snapshot(
+            request,
+            s.contact_id,
+            ch,
+            s.call_date,
+            account=acc,
+            tool_brief=tool_brief,
+            call_brief_dict=brief_dict,
+        )
+        reason = (tool_brief or {}).get("escalation_reason") or "Chuyển cuộc gọi sang nhân viên hỗ trợ trực tiếp"
+        store.start_handoff(conv["conversation_id"], ticket_id, reason, snap)
+        if conv.get("handoff_status") != "active":
+            store.add_message(
+                conv["conversation_id"],
+                "system",
+                f"Đã chuyển cuộc gọi sang nhân viên bán hàng (Mã phiếu {ticket_id}).",
+                sender_name="Hệ thống",
+            )
+
+
 @router.post("/chat", response_model=ChatResponse)
 def chat(body: ChatRequest, request: Request):
     """Một lượt của khách. Không có `session_id` = mở phiên mới. API cấp call_name/turn_num; trace trả về là bản rút gọn đã che PII."""
@@ -132,6 +230,10 @@ def chat(body: ChatRequest, request: Request):
         s.turn_num += 1
         s.customer_id = result.get("customer_id") or s.customer_id
         s.tool_log += [tool_entry(a) for a in p.mcp_gateway.audit_log[start:]]
+        try:
+            _sync_api_turn_to_store(request, p, s, body, result, start)
+        except Exception:                            # đồng bộ cổng nhân viên không bao giờ làm hỏng /chat
+            logger.warning("[api] không đồng bộ được lượt chat sang customer_store", exc_info=True)
         try:
             observe_turn(request.app.state.metrics, result["trace"], source="api", config="full")
         except Exception:                            # giám sát không bao giờ được làm hỏng một lượt chat

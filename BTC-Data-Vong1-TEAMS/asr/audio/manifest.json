@@ -1,0 +1,69 @@
+{
+  "source_json": "K:\\sudo_code_2026\\de_bai_cuoi_ky\\BTC-Data-Vong1-TEAMS\\BTC-Data-Vong1-TEAMS\\asr\\ground_truth.json",
+  "btc_version": "v2 (11/2026)",
+  "backend": "vieneu-tts-v3-turbo-int8",
+  "sample_rate": 16000,
+  "role_distinct_mode": "distinct_voices_per_script",
+  "n_dialogues": 4,
+  "total_duration_sec": 177.86,
+  "total_duration_min": 2.96,
+  "noisy_count": 1,
+  "files": [
+    {
+      "id": "D01",
+      "file": "D01.wav",
+      "wav": "D01.wav",
+      "segments": "D01.segments.json",
+      "duration_s": 52.96,
+      "duration_sec": 52.96,
+      "n_turns": 10,
+      "noisy": false,
+      "noise_type": null,
+      "snr_db": null,
+      "voice_agent": "Mai Anh (Nữ 2 · Bắc)",
+      "voice_customer": "Ngọc Huyền (Nữ 1 · Bắc)"
+    },
+    {
+      "id": "D02",
+      "file": "D02.wav",
+      "wav": "D02.wav",
+      "segments": "D02.segments.json",
+      "duration_s": 42.83,
+      "duration_sec": 42.83,
+      "n_turns": 8,
+      "noisy": true,
+      "noise_type": "phone_band_300_3400hz_pink_noise",
+      "snr_db": 15.0,
+      "voice_agent": "Thùy Dung (Nữ 3 · Nam)",
+      "voice_customer": "Ngọc Huyền (Nữ 1 · Bắc)"
+    },
+    {
+      "id": "D03",
+      "file": "D03.wav",
+      "wav": "D03.wav",
+      "segments": "D03.segments.json",
+      "duration_s": 46.57,
+      "duration_sec": 46.57,
+      "n_turns": 9,
+      "noisy": false,
+      "noise_type": null,
+      "snr_db": null,
+      "voice_agent": "Mai Anh (Nữ 2 · Bắc)",
+      "voice_customer": "Quang Sơn (Nam 3 · Trung)"
+    },
+    {
+      "id": "D04",
+      "file": "D04.wav",
+      "wav": "D04.wav",
+      "segments": "D04.segments.json",
+      "duration_s": 35.5,
+      "duration_sec": 35.5,
+      "n_turns": 7,
+      "noisy": false,
+      "noise_type": null,
+      "snr_db": null,
+      "voice_agent": "Thùy Dung (Nữ 3 · Nam)",
+      "voice_customer": "Mai Anh (Nữ 2 · Bắc)"
+    }
+  ]
+}

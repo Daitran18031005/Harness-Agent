@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team4Shop — Cửa hàng &amp; Trợ lý Tư vấn</title>
+  <link rel="stylesheet" href="./styles.css?v=20261125b">
+</head>
+<body>
+  <div class="shop-app" id="app-shell">
+    <!-- Top Storefront Navigation Bar (Exact order: Categories -> Search -> Orders -> Live Consultation -> Account Icon) -->
+    <header class="shop-header" id="shop-header">
+      <div class="header-left">
+        <button type="button" class="hdr-btn hdr-cat-btn" id="cat-sidebar-toggle" aria-label="Ngành hàng" aria-expanded="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span data-i18n="nav_categories">Ngành hàng</span>
+        </button>
+
+        <button type="button" class="brand-logo" id="brand-home-btn" title="Về trang chủ Team4Shop">
+          <span class="brand-mark">Team4</span>
+          <span class="brand-text">Shop</span>
+        </button>
+      </div>
+
+      <!-- Center Search Bar (between Category button and Orders button) -->
+      <form class="header-search" id="product-search-form" role="search">
+        <input
+          type="search"
+          id="product-search-input"
+          class="search-input"
+          placeholder="Tìm máy lọc không khí, giày chạy bộ, máy hút sữa..."
+          aria-label="Tìm kiếm sản phẩm"
+        >
+        <button type="button" class="search-clear-btn" id="product-search-clear" title="Xóa từ khóa" hidden>&times;</button>
+        <button type="submit" class="search-submit-btn" id="product-search-submit" aria-label="Tìm kiếm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Right Action Group: Orders (left of Consult) -> Consultation -> Account Icon (far right) -->
+      <div class="header-right">
+        <button type="button" class="hdr-btn hdr-orders-btn" id="header-orders-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+            <path d="m3.3 7 8.7 5 8.7-5"></path>
+            <path d="M12 22V12"></path>
+          </svg>
+          <span data-i18n="nav_orders">Đơn hàng</span>
+        </button>
+
+        <button type="button" class="hdr-btn hdr-consult-btn" id="header-consult-btn" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span data-i18n="nav_consult">Liên hệ tư vấn</span>
+          <span class="consult-dot" id="consult-handoff-dot" hidden></span>
+        </button>
+
+        <div class="account-menu-anchor">
+          <button type="button" class="hdr-account-btn" id="account-btn" aria-haspopup="true" aria-expanded="false" title="Tài khoản &amp; Cài đặt">
+            <span class="account-avatar" id="account-avatar">?</span>
+            <span class="account-header-label" id="account-header-label">Đăng nhập</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="account-dropdown" id="account-menu" role="menu" hidden>
+            <div class="account-drop-head">
+              <div class="account-drop-name" id="account-menu-name">Khách chưa đăng nhập</div>
+              <div class="account-drop-sub" id="account-menu-sub">Đăng nhập SĐT để mua hàng &amp; tư vấn</div>
+            </div>
+
+            <button type="button" class="drop-item drop-primary" id="menu-login-btn" role="menuitem">
+              <span data-i18n="menu_login">Đăng nhập / Đăng ký</span>
+            </button>
+
+            <button type="button" class="drop-item" id="menu-orders-btn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>
+              <span data-i18n="menu_orders">Lịch sử đơn hàng</span>
+            </button>
+
+            <button type="button" class="drop-item" id="menu-history-btn" role="menuitem" title="Những lần tư vấn trước đó">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path>
+              </svg>
+              <span data-i18n="menu_consult_history">Lịch sử tư vấn</span>
+            </button>
+
+            <button type="button" class="drop-item" id="menu-settings-btn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
+              <span data-i18n="menu_settings">Cài đặt</span>
+            </button>
+            <button type="button" class="drop-item" id="menu-brief-btn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span data-i18n="menu_brief">Call Brief</span>
+            </button>
+
+            <div class="drop-lang-row">
+              <span class="drop-lang-label" data-i18n="menu_language">Ngôn ngữ</span>
+              <div class="lang-switch">
+                <button type="button" class="lang-btn active" id="lang-vi-btn" data-lang="vi">Tiếng Việt</button>
+                <button type="button" class="lang-btn" id="lang-en-btn" data-lang="en">English</button>
+              </div>
+            </div>
+
+            <button type="button" class="drop-item drop-danger" id="menu-logout-btn" role="menuitem" hidden>
+              <span data-i18n="menu_logout">Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Body: Left Categories Sidebar | Center Storefront / Sub-Views | Right Collapsible Chat Sidebar -->
+    <div class="shop-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <!-- LEFT SIDEBAR: Categories & Policy Highlights from DB -->
+      <aside class="cat-sidebar" id="category-sidebar" aria-label="Ngành hàng sản phẩm">
+        <div class="cat-sidebar-head">
+          <span class="cat-sidebar-title" data-i18n="sidebar_departments">Ngành hàng</span>
+          <button type="button" class="icon-btn mobile-only-close" id="cat-close-btn" aria-label="Đóng danh mục">&times;</button>
+        </div>
+
+        <nav class="cat-list" id="category-list" aria-label="Danh mục ngành hàng"></nav>
+
+        <div class="cat-filter-box">
+          <label class="toggle-check">
+            <input type="checkbox" id="deals-only-check">
+            <span data-i18n="filter_deals">Chỉ hiện sản phẩm ưu đãi</span>
+          </label>
+        </div>
+
+        <div class="sidebar-policy-box" id="sidebar-policy-box"></div>
+      </aside>
+
+      <!-- CENTER WORKSPACE: Storefront (default) / Orders / Settings -->
+      <main class="main-workspace" id="main-workspace">
+        <!-- STOREFRONT VIEW -->
+        <section class="view view-store" id="view-store" aria-label="Gian hàng Team4Shop">
+          <div class="store-hero" id="store-hero">
+            <div class="hero-copy">
+              <span class="hero-kicker" id="hero-kicker">Ưu đãi chính hãng theo dữ liệu kho</span>
+              <h1 class="hero-title" id="hero-title">Khám phá Gia dụng, Thời trang &amp; Mẹ &amp; Bé</h1>
+              <p class="hero-sub" id="hero-sub">Giá ưu đãi tính trực tiếp từ chương trình đang hiệu lực, miễn phí thu hộ COD toàn bộ đơn và tư vấn AI theo ngữ cảnh thực tế.</p>
+            </div>
+            <div class="store-policy-strip" id="store-policy-strip"></div>
+          </div>
+
+          <div class="catalog-toolbar" id="catalog-toolbar" hidden>
+            <div class="catalog-meta">
+              <span class="catalog-breadcrumb" id="catalog-breadcrumb">Tất cả sản phẩm</span>
+              <span class="catalog-count" id="catalog-count"></span>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="catalog-reset-btn" data-i18n="back_showcase">Xem nhóm nổi bật</button>
+          </div>
+
+          <!-- Amazon 2x2 Category Showcase Grid (default home layout) -->
+          <div class="showcase-grid" id="showcase-grid"></div>
+
+          <!-- Full Filtered Product Grid (when selecting a category, searching, or filtering deals) -->
+          <div class="catalog-grid" id="catalog-grid" hidden></div>
+        </section>
+
+        <!-- ORDERS VIEW (Opened from Header "Đơn hàng" or Account menu -> "Lịch sử đơn hàng") -->
+        <section class="view view-panel" id="view-orders" aria-label="Lịch sử đơn hàng" hidden>
+          <div class="panel-container">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="orders_title">Lịch sử đơn hàng</h2>
+                <p class="panel-sub" data-i18n="orders_sub">Xem toàn bộ đơn hàng của bạn đang xử lý hoặc đã giao thành công.</p>
+              </div>
+              <div class="panel-actions">
+                <form id="order-lookup-form" class="inline-form">
+                  <input type="text" id="order-id-input" class="field-input" placeholder="Tìm mã đơn (vd: OD188213)">
+                  <button type="submit" class="btn-secondary" data-i18n="search_btn">Tìm</button>
+                </form>
+                <button type="button" class="btn-secondary" id="orders-refresh-btn" data-i18n="refresh_btn">Làm mới</button>
+                <button type="button" class="btn-secondary" id="orders-back-store-btn" data-i18n="back_store">Quay lại cửa hàng</button>
+              </div>
+            </div>
+            <div class="panel-body" id="orders-list"></div>
+          </div>
+        </section>
+
+        <!-- CALL BRIEF VIEW (Tóm tắt phiên tư vấn & trí nhớ dài hạn cho khách hàng) -->
+        <section class="view view-panel" id="view-brief" aria-label="Call Brief tư vấn" hidden>
+          <div class="panel-container">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="brief_title">Call Brief phiên tư vấn</h2>
+                <p class="panel-sub" data-i18n="brief_sub">Tóm tắt nhu cầu, sản phẩm đã xem và ghi nhớ dài hạn từ các lần tư vấn của bạn.</p>
+              </div>
+              <div class="panel-actions">
+                <select id="brief-conv-select" class="brief-select" aria-label="Chọn phiên tư vấn"></select>
+                <button type="button" class="btn-secondary" id="brief-refresh-btn" data-i18n="refresh_btn">Làm mới</button>
+                <button type="button" class="btn-secondary" id="brief-back-store-btn" data-i18n="back_store">Quay lại cửa hàng</button>
+              </div>
+            </div>
+            <div class="panel-body" id="brief-content"></div>
+          </div>
+        </section>
+
+        <!-- SETTINGS VIEW (Preserves all 4 Settings tabs: Account, Purchased, Shipping, Appearance) -->
+        <section class="view view-settings" id="view-settings" aria-label="Cài đặt tài khoản và giao diện" hidden>
+          <div class="settings-layout">
+            <aside class="settings-sidebar" aria-label="Danh mục cài đặt">
+              <button type="button" class="settings-back-btn" id="settings-back-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                <span data-i18n="back_store">Quay lại cửa hàng</span>
+              </button>
+              <div class="settings-sidebar-title" data-i18n="menu_settings">Cài đặt</div>
+              <nav class="settings-nav" id="settings-nav">
+                <button type="button" class="settings-nav-item active" data-stab="account">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span data-i18n="set_account">Thông tin tài khoản</span>
+                </button>
+                <button type="button" class="settings-nav-item" data-stab="purchased">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                  <span data-i18n="set_purchased">Đơn hàng đã mua</span>
+                </button>
+                <button type="button" class="settings-nav-item" data-stab="shipping">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="1" y="3" width="15" height="13"></rect>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                  </svg>
+                  <span data-i18n="set_shipping">Đơn hàng đang giao</span>
+                </button>
+                <button type="button" class="settings-nav-item" data-stab="appearance">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13.5" cy="6.5" r=".5"></circle>
+                    <circle cx="17.5" cy="10.5" r=".5"></circle>
+                    <circle cx="8.5" cy="7.5" r=".5"></circle>
+                    <circle cx="6.5" cy="12.5" r=".5"></circle>
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                  </svg>
+                  <span data-i18n="set_appearance">Chỉnh sửa giao diện</span>
+                </button>
+              </nav>
+
+              <div class="settings-sidebar-bottom">
+                <button type="button" class="btn-danger-ghost" id="settings-logout-btn" data-i18n="menu_logout">Đăng xuất</button>
+              </div>
+            </aside>
+
+            <div class="settings-content">
+              <div class="settings-pane" id="spane-account">
+                <h2 class="panel-title">Thông tin tài khoản</h2>
+                <p class="panel-subtitle">Quản lý thông tin liên hệ và giao hàng của bạn. Số tài khoản ngân hàng được bảo mật riêng và không chia sẻ cho AI.</p>
+
+                <form id="settings-account-form" class="settings-form-card">
+                  <div class="form-row">
+                    <label class="form-label">
+                      <span>Họ và tên</span>
+                      <input type="text" id="set-name" class="field-input" required>
+                    </label>
+                    <label class="form-label">
+                      <span>Số điện thoại</span>
+                      <input type="text" id="set-phone" class="field-input" disabled>
+                    </label>
+                  </div>
+                  <label class="form-label">
+                    <span>Email (không bắt buộc)</span>
+                    <input type="email" id="set-email" class="field-input" placeholder="ten@email.com">
+                  </label>
+                  <label class="form-label">
+                    <span>Địa chỉ giao hàng</span>
+                    <input type="text" id="set-address" class="field-input" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP">
+                  </label>
+                  <label class="form-label">
+                    <span>Tài khoản ngân hàng (tùy chọn — để trống nếu giữ nguyên)</span>
+                    <input type="text" id="set-bank" class="field-input" placeholder="Nhập số tài khoản mới nếu muốn cập nhật">
+                    <span class="field-hint" id="set-bank-hint">Chưa lưu tài khoản ngân hàng.</span>
+                  </label>
+                  <div class="settings-form-actions">
+                    <button type="submit" class="btn-primary">Lưu thông tin</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="settings-pane" id="spane-purchased" hidden>
+                <h2 class="panel-title">Đơn hàng đã mua</h2>
+                <p class="panel-subtitle">Các đơn hàng đã giao thành công của tài khoản bạn.</p>
+                <div class="panel-body" id="settings-purchased-list"></div>
+              </div>
+
+              <div class="settings-pane" id="spane-shipping" hidden>
+                <h2 class="panel-title">Đơn hàng đang giao</h2>
+                <p class="panel-subtitle">Các đơn hàng đang vận chuyển, chờ giao hoặc đang xử lý đổi/trả.</p>
+                <div class="panel-body" id="settings-shipping-list"></div>
+              </div>
+
+              <div class="settings-pane" id="spane-appearance" hidden>
+                <h2 class="panel-title">Chỉnh sửa giao diện</h2>
+                <p class="panel-subtitle">Tùy chỉnh màu sắc, phông chữ, cỡ chữ và nền khung chat theo sở thích — lưu tự động vào tài khoản.</p>
+
+                <div class="appearance-grid">
+                  <div class="setting-block">
+                    <div class="setting-block-head">
+                      <h3>Chỉnh sửa màu chủ đạo</h3>
+                      <span class="field-hint">Áp dụng cho nút gửi, nút chính và điểm nhấn</span>
+                    </div>
+                    <div class="swatch-row" id="accent-swatches">
+                      <button type="button" class="color-swatch" data-accent="#e47911" style="--sw:#e47911" title="Cam Amazon" aria-label="Màu Cam"></button>
+                      <button type="button" class="color-swatch" data-accent="#5b5ce6" style="--sw:#5b5ce6" title="Tím Indigo" aria-label="Màu Tím Indigo"></button>
+                      <button type="button" class="color-swatch" data-accent="#3b82f6" style="--sw:#3b82f6" title="Xanh dương" aria-label="Màu Xanh dương"></button>
+                      <button type="button" class="color-swatch" data-accent="#10b981" style="--sw:#10b981" title="Xanh ngọc" aria-label="Màu Xanh ngọc"></button>
+                      <button type="button" class="color-swatch" data-accent="#ec4899" style="--sw:#ec4899" title="Hồng Rose" aria-label="Màu Hồng"></button>
+                      <button type="button" class="color-swatch" data-accent="#ef4444" style="--sw:#ef4444" title="Đỏ" aria-label="Màu Đỏ"></button>
+                      <label class="custom-color-wrap" title="Chọn màu tùy chỉnh">
+                        <input type="color" id="custom-accent-picker" value="#e47911">
+                        <span>Tự chọn</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="setting-block">
+                    <div class="setting-block-head">
+                      <h3>Phông chữ</h3>
+                      <span class="field-hint">Đổi kiểu chữ toàn trang và khung hội thoại</span>
+                    </div>
+                    <div class="option-grid" id="font-family-options">
+                      <button type="button" class="option-card" data-font="system">Mặc định hệ thống</button>
+                      <button type="button" class="option-card" data-font="clean">Hiện đại gọn (Sans)</button>
+                      <button type="button" class="option-card" data-font="serif">Cổ điển dễ đọc (Serif)</button>
+                      <button type="button" class="option-card" data-font="mono">Kỹ thuật (Monospace)</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-block">
+                    <div class="setting-block-head">
+                      <h3>Cỡ chữ</h3>
+                      <span class="field-hint">Điều chỉnh độ lớn chữ hiển thị</span>
+                    </div>
+                    <div class="option-grid" id="font-size-options">
+                      <button type="button" class="option-card" data-size="sm">Nhỏ (13px)</button>
+                      <button type="button" class="option-card" data-size="md">Vừa (14.5px)</button>
+                      <button type="button" class="option-card" data-size="lg">Lớn (16px)</button>
+                      <button type="button" class="option-card" data-size="xl">Rất lớn (18px)</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-block">
+                    <div class="setting-block-head">
+                      <h3>Nền khung chat</h3>
+                      <span class="field-hint">Chọn nền sáng cửa hàng, nền tối hoặc màu nền tự chọn</span>
+                    </div>
+                    <div class="bg-grid" id="chat-bg-options">
+                      <button type="button" class="bg-card" data-bg="light">
+                        <span class="bg-dot" style="background:#eaeded"></span><span>Sáng cửa hàng</span>
+                      </button>
+                      <button type="button" class="bg-card" data-bg="pure_black">
+                        <span class="bg-dot" style="background:#000000"></span><span>Đen thuần</span>
+                      </button>
+                      <button type="button" class="bg-card" data-bg="charcoal">
+                        <span class="bg-dot" style="background:#121318"></span><span>Than chì</span>
+                      </button>
+                      <button type="button" class="bg-card" data-bg="midnight">
+                        <span class="bg-dot" style="background:#081020"></span><span>Xanh đêm</span>
+                      </button>
+                      <button type="button" class="bg-card" data-bg="plum">
+                        <span class="bg-dot" style="background:#130b1c"></span><span>Tím đêm</span>
+                      </button>
+                      <label class="bg-card custom-bg-card">
+                        <input type="color" id="custom-bg-picker" value="#eaeded">
+                        <span>Tự chọn nền</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="setting-block">
+                    <div class="setting-block-head">
+                      <h3>Xem trước khung chat</h3>
+                    </div>
+                    <div class="preview-chat-box">
+                      <div class="preview-msg user">Chào shop, tư vấn giúp mình máy lọc không khí nhé!</div>
+                      <div class="preview-msg bot">Dạ em chào bạn, bên em có mẫu AirPure Y đang có ưu đãi tặng màng lọc ạ.</div>
+                    </div>
+                  </div>
+
+                  <div class="settings-form-actions">
+                    <button type="button" class="btn-secondary" id="reset-appearance-btn">Khôi phục mặc định</button>
+                    <button type="button" class="btn-primary" id="save-appearance-btn">Lưu giao diện</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT SIDEBAR: Collapsible Consultation Chat Drawer (opens when clicking "Liên hệ tư vấn") -->
+      <aside class="chat-drawer" id="chat-drawer" aria-label="Khung tư vấn trực tuyến" hidden>
+        <div class="drawer-header">
+          <div class="drawer-left">
+            <button type="button" class="icon-btn drawer-history-btn" id="drawer-history-btn" title="Những lần tư vấn trước đó" aria-label="Những lần tư vấn trước đó" aria-expanded="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path>
+              </svg>
+            </button>
+            <div class="drawer-title-group">
+              <strong class="drawer-title" data-i18n="drawer_title">Tư vấn mua sắm</strong>
+              <span class="drawer-sub" id="drawer-subtitle">Trợ lý AI &amp; Nhân viên Team4Shop</span>
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <button type="button" class="subtle-btn" id="drawer-brief-btn" title="Xem Call Brief phiên tư vấn" hidden>Call Brief</button>
+            <button type="button" class="subtle-btn" id="drawer-new-chat-btn" title="Cuộc trò chuyện mới" data-i18n="drawer_new">Mới</button>
+            <button type="button" class="subtle-btn handoff-btn" id="request-handoff-btn" hidden>Gặp nhân viên</button>
+            <button type="button" class="subtle-btn" id="end-chat-btn" hidden>Kết thúc</button>
+            <button type="button" class="icon-btn drawer-close-btn" id="close-chat-btn" aria-label="Đóng khung chat">&times;</button>
+          </div>
+        </div>
+
+        <div class="drawer-history-panel" id="drawer-history-panel" hidden aria-label="Những lần tư vấn trước đó">
+          <div class="drawer-history-head">
+            <div class="drawer-history-title-wrap">
+              <strong class="drawer-history-title" data-i18n="history_title">Những lần tư vấn trước đó</strong>
+              <span class="drawer-history-count" id="drawer-history-count" hidden></span>
+            </div>
+            <div class="drawer-history-actions">
+              <button type="button" class="subtle-btn" id="drawer-history-refresh-btn" title="Làm mới" data-i18n="refresh_btn">Làm mới</button>
+              <button type="button" class="subtle-btn" id="drawer-history-close-btn" data-i18n="history_back">Quay lại chat</button>
+            </div>
+          </div>
+          <div class="drawer-history-list" id="drawer-history-list"></div>
+        </div>
+
+        <div class="handoff-banner" id="handoff-banner" hidden>
+          <span class="handoff-dot"></span>
+          <span>Đang trao đổi trực tiếp với nhân viên bán hàng</span>
+          <span class="badge ok" id="handoff-ticket-badge" hidden></span>
+        </div>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="chat-landing" id="chat-landing">
+            <div class="landing-greeting" id="landing-greeting" hidden></div>
+            <h2 class="landing-heading" id="landing-heading">Bạn cần tư vấn sản phẩm nào?</h2>
+
+            <div class="freeze-banner" id="chat-freeze-banner" hidden>
+              <span>Hãy đăng ký / đăng nhập trước khi sử dụng</span>
+              <button type="button" class="btn-primary btn-sm" id="freeze-login-btn">Đăng nhập / Đăng ký</button>
+            </div>
+
+            <div class="composer-mount" id="landing-composer-mount"></div>
+
+            <div class="suggestions" id="suggestions">
+              <button type="button" class="suggestion-row" data-prompt="Tư vấn cho mình máy lọc không khí cho phòng 25m2 có trẻ nhỏ">
+                <span class="suggestion-icon">&rarr;</span>
+                <span>Tư vấn máy lọc không khí cho phòng 25m² có trẻ nhỏ</span>
+              </button>
+              <button type="button" class="suggestion-row" data-prompt="Hiện tại shop đang có những chương trình giảm giá nào?">
+                <span class="suggestion-icon">&rarr;</span>
+                <span>Kiểm tra khuyến mãi &amp; quà tặng đang áp dụng hôm nay</span>
+              </button>
+              <button type="button" class="suggestion-row" data-prompt="Kiểm tra giúp mình tình trạng đơn hàng gần nhất">
+                <span class="suggestion-icon">&rarr;</span>
+                <span>Kiểm tra trạng thái đơn hàng của tôi</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-thread" id="chat-thread" hidden></div>
+        </div>
+
+        <div class="chat-dock" id="chat-dock" hidden>
+          <div class="composer-mount" id="dock-composer-mount"></div>
+          <p class="dock-note">Trợ lý AI tư vấn theo dữ liệu kho &amp; khuyến mãi thực tế và luôn xác nhận trước khi lên đơn.</p>
+        </div>
+
+        <!-- Audio Preview & Status Bar -->
+        <div class="audio-preview-bar" id="audio-preview-bar" hidden>
+          <div class="audio-preview-top">
+            <div class="audio-file-meta">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <span class="audio-file-name" id="audio-file-name"></span>
+              <span class="audio-status-pill" id="audio-status-text"></span>
+            </div>
+            <button type="button" class="audio-clear-btn" id="audio-clear-btn" title="Xóa file audio">Xóa</button>
+          </div>
+          <audio id="audio-player" class="audio-player" controls preload="metadata"></audio>
+        </div>
+
+        <!-- Reusable Pill Composer -->
+        <form class="composer-pill" id="composer-form" autocomplete="off">
+          <input type="file" id="audio-input" accept=".wav,.mp3,.m4a,.ogg,.webm" hidden>
+          <button type="button" class="pill-icon-btn" id="attach-btn" title="Nạp file ghi âm (.wav/.mp3/.m4a/.ogg/.webm)" aria-label="Tải file ghi âm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="composer-audio-btn" id="upload-audio-btn" title="Nạp file audio để chuyển giọng nói thành văn bản" aria-label="Nạp audio">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Nạp audio</span>
+          </button>
+
+          <textarea
+            id="chat-input"
+            class="composer-input"
+            rows="1"
+            placeholder="Hãy đăng ký / đăng nhập trước khi sử dụng..."
+            aria-label="Nhập tin nhắn"
+          ></textarea>
+
+          <div class="pill-actions">
+            <button type="button" class="pill-icon-btn" id="mic-btn" title="Nhận dạng giọng nói từ file audio" aria-label="Gửi giọng nói">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+            <button type="submit" class="send-circle-btn" id="send-btn" title="Gửi tin nhắn" aria-label="Gửi tin nhắn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5"></path>
+                <path d="m5 12 7-7 7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay" id="product-modal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Chi tiết sản phẩm</h2>
+        <button type="button" class="icon-btn" id="product-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Multi-Step Auth Modal (Phone Check -> Login | Activate from Hotline/Zalo/FB | Register New) -->
+  <div class="modal-overlay" id="auth-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Đăng nhập / Đăng ký</h2>
+        <button type="button" class="icon-btn" id="auth-close-btn" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="auth-error" id="auth-error" hidden></div>
+
+      <form id="auth-step-phone" class="modal-form">
+        <p class="modal-desc">Nhập số điện thoại của bạn. Nếu bạn từng gọi hotline hoặc nhắn Zalo/Fanpage trước đây, hệ thống sẽ tự động nhận diện để đồng bộ lịch sử.</p>
+        <label class="form-label">
+          <span>Số điện thoại</span>
+          <input type="tel" id="auth-phone-input" class="field-input" placeholder="Ví dụ: 0984726714" required>
+        </label>
+        <div class="quick-accounts">
+          <div class="quick-label">Gợi ý SĐT mẫu trong DB để kiểm thử:</div>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" data-demo-phone="0984726714">Chị Hoa · 0984726714</button>
+            <button type="button" class="chip-btn" data-demo-phone="0985003703">Chị Oanh · 0985003703</button>
+            <button type="button" class="chip-btn" data-demo-phone="0965384535">Chị Tâm · 0965384535</button>
+            <button type="button" class="chip-btn" data-demo-phone="0912345678">SĐT mới · 0912345678</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary" id="auth-check-btn">Tiếp tục</button>
+        </div>
+      </form>
+
+      <form id="auth-step-login" class="modal-form" hidden>
+        <p class="modal-desc" id="auth-login-desc">Số điện thoại đã có tài khoản. Nhập mật khẩu để đăng nhập.</p>
+        <div class="phone-pill-row">
+          <span class="card-code" id="auth-login-phone"></span>
+          <button type="button" class="link-btn" data-auth-back="phone">Đổi SĐT</button>
+        </div>
+        <label class="form-label">
+          <span>Mật khẩu</span>
+          <input type="password" id="auth-login-password" class="field-input" placeholder="Nhập mật khẩu" required>
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Đăng nhập</button>
+        </div>
+      </form>
+
+      <form id="auth-step-activate" class="modal-form" hidden>
+        <p class="modal-desc" id="auth-activate-desc">Hệ thống tìm thấy lịch sử liên hệ trước đây của bạn. Vui lòng xác nhận tên và tạo mật khẩu để tiếp tục trò chuyện.</p>
+        <div class="phone-pill-row">
+          <span class="card-code" id="auth-activate-phone"></span>
+          <button type="button" class="link-btn" data-auth-back="phone">Đổi SĐT</button>
+        </div>
+        <label class="form-label">
+          <span>Xác nhận tên của bạn (khớp hồ sơ đã liên hệ)</span>
+          <input type="text" id="auth-activate-name" class="field-input" placeholder="Ví dụ: Hoa" required>
+        </label>
+        <label class="form-label">
+          <span>Tạo mật khẩu (tối thiểu 6 ký tự)</span>
+          <input type="password" id="auth-activate-password" class="field-input" placeholder="Tạo mật khẩu mới" minlength="6" required>
+        </label>
+        <label class="form-label">
+          <span>Email (không bắt buộc)</span>
+          <input type="email" id="auth-activate-email" class="field-input" placeholder="ten@email.com">
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Tạo mật khẩu &amp; Tiếp tục</button>
+        </div>
+      </form>
+
+      <div id="auth-step-notfound" class="modal-form" hidden>
+        <div class="notfound-box">
+          <div class="notfound-title">Số điện thoại này chưa đăng ký</div>
+          <p class="modal-desc">Số điện thoại <strong id="auth-notfound-phone"></strong> chưa có tài khoản và chưa có lịch sử liên hệ trong hệ thống. Bạn có muốn tạo tài khoản mới không?</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-auth-back="phone">Thử số khác</button>
+          <button type="button" class="btn-primary" id="auth-go-register-btn">Tạo tài khoản mới</button>
+        </div>
+      </div>
+
+      <form id="auth-step-register" class="modal-form" hidden>
+        <p class="modal-desc">Điền thông tin bên dưới để tạo tài khoản mới và bắt đầu trò chuyện cùng trợ lý.</p>
+        <div class="form-row">
+          <label class="form-label">
+            <span>Họ và tên *</span>
+            <input type="text" id="reg-name" class="field-input" placeholder="Nguyễn Văn A" required>
+          </label>
+          <label class="form-label">
+            <span>Số điện thoại *</span>
+            <input type="tel" id="reg-phone" class="field-input" required>
+          </label>
+        </div>
+        <label class="form-label">
+          <span>Mật khẩu (tối thiểu 6 ký tự) *</span>
+          <input type="password" id="reg-password" class="field-input" minlength="6" placeholder="Tạo mật khẩu" required>
+        </label>
+        <label class="form-label">
+          <span>Địa chỉ giao hàng *</span>
+          <input type="text" id="reg-address" class="field-input" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP" required>
+        </label>
+        <div class="form-row">
+          <label class="form-label">
+            <span>Email (không bắt buộc)</span>
+            <input type="email" id="reg-email" class="field-input" placeholder="ten@email.com">
+          </label>
+          <label class="form-label">
+            <span>Tài khoản ngân hàng (tùy chọn)</span>
+            <input type="text" id="reg-bank" class="field-input" placeholder="Số TK nhận hoàn tiền">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-auth-back="phone">Quay lại</button>
+          <button type="submit" class="btn-primary">Đăng ký &amp; Bắt đầu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js?v=20261125b" defer></script>
+</body>
+</html>

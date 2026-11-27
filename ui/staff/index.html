@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kênh Nhân Viên — Hỗ Trợ Hand-Off Khách Hàng</title>
+  <link rel="stylesheet" href="./styles.css?v=20261125d">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Left Sidebar: Matching Customer Portal layout, replacing Recent History with larger Hand-off Cards -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng nhân viên">
+      <div class="sidebar-top">
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" id="nav-live-chat" data-view="chat">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Trò chuyện trực tiếp</span>
+            <span class="nav-count-badge" id="active-count-badge" hidden>0</span>
+          </button>
+
+          <button type="button" class="nav-item" id="nav-orders" data-view="orders">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                <path d="m3.3 7 8.7 5 8.7-5"></path>
+                <path d="M12 22V12"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Tra cứu đơn hàng</span>
+          </button>
+
+          <button type="button" class="nav-item" id="nav-promos" data-view="promos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path>
+                <path d="M7 7h.01"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Chính sách &amp; Giảm giá</span>
+          </button>
+
+          <button type="button" class="nav-item" id="nav-dashboard" data-view="dashboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <a href="/incident-history" class="nav-item" target="_blank" rel="noopener">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </span>
+            <span class="nav-label">Incident History ↗</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Direct Customer Handoff Queue (Green = Ongoing, Light Gray = Ended) -->
+      <div class="sidebar-history">
+        <div class="queue-header-row">
+          <span class="history-header">Khách cần hỗ trợ</span>
+          <button type="button" class="icon-btn icon-btn-xs" id="refresh-queue-btn" title="Làm mới danh sách" aria-label="Làm mới danh sách">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="queue-filters" id="queue-filters" role="tablist">
+          <button type="button" class="filter-chip active" data-filter="all">Tất cả <span id="cnt-all">0</span></button>
+          <button type="button" class="filter-chip" data-filter="active">Đang diễn ra <span id="cnt-active">0</span></button>
+          <button type="button" class="filter-chip" data-filter="ended">Đã kết thúc <span id="cnt-ended">0</span></button>
+        </div>
+
+        <div class="queue-legend" aria-label="Chú thích màu trạng thái">
+          <span class="q-leg-item"><span class="q-leg-dot call"></span>Đang gọi</span>
+          <span class="q-leg-item"><span class="q-leg-dot chat"></span>Đang chat</span>
+          <span class="q-leg-item"><span class="q-leg-dot ended"></span>Đã xong</span>
+        </div>
+
+        <div class="handoff-list" id="handoff-list" role="list">
+          <div class="history-empty">Đang tải danh sách khách hàng...</div>
+        </div>
+      </div>
+
+      <!-- Bottom Account / Settings Footer Button -->
+      <div class="sidebar-footer">
+        <button type="button" class="account-btn" id="staff-account-btn" title="Hồ sơ nhân viên &amp; Cài đặt">
+          <span class="account-avatar" id="staff-avatar">N</span>
+          <span class="account-meta">
+            <span class="account-name" id="staff-display-name">Nhân viên tư vấn</span>
+            <span class="account-sub" id="staff-role-sub">Trực tuyến · Cài đặt giao diện</span>
+          </span>
+          <span class="account-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Main Area -->
+    <main class="main-area" id="main-area">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở danh sách khách hàng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-customer-info" id="topbar-customer-info" hidden>
+            <span class="topbar-title" id="topbar-customer-name">—</span>
+            <span class="card-code" id="topbar-customer-phone"></span>
+            <span class="ticket-chip" id="topbar-ticket-id"></span>
+            <span class="status-badge ok" id="topbar-status-badge">Đang diễn ra</span>
+          </div>
+          <span class="topbar-title" id="topbar-view-title">Kênh tiếp nhận Hand-Off</span>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="subtle-btn call-demo-btn" id="demo-call-btn" title="Mô phỏng nhận cuộc gọi Hotline từ sample audio D01.wav">📞 Demo cuộc gọi (D01.wav)</button>
+          <button type="button" class="subtle-btn" id="seed-demo-btn" title="Tạo 2 hội thoại hand-off mẫu">Nạp mẫu demo</button>
+          <button type="button" class="btn-danger-outline btn-sm" id="end-handoff-btn" hidden>Kết thúc hỗ trợ</button>
+          <button type="button" class="subtle-btn" id="toggle-right-sidebar-btn" title="Ẩn/Hiện Call Brief &amp; Gợi ý Agent" hidden>
+            Call Brief &amp; Gợi ý
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: LIVE HAND-OFF CHAT & VOICE CALL CONSOLE -->
+      <section class="view view-chat active" id="view-chat" aria-label="Chat &amp; Cuộc gọi trực tiếp với khách hàng">
+        <div class="voice-call-console" id="voice-call-console" hidden>
+          <div class="call-console-head">
+            <div class="call-status-left">
+              <div class="call-avatar-ring" aria-hidden="true">📞</div>
+              <span class="call-live-dot active" id="call-live-dot"></span>
+              <div>
+                <div class="call-caller-title" id="call-caller-title">Khách hàng</div>
+                <div class="call-status-title" id="call-status-title">Cuộc gọi Hotline đang kết nối trực tiếp</div>
+                <div class="call-meta-pills" id="call-meta-pills"></div>
+              </div>
+            </div>
+            <div class="call-controls">
+              <span class="call-live-timer" id="call-live-timer">00:00</span>
+              <button type="button" class="call-ctrl-btn" id="call-mute-btn">🎙 Tắt mic</button>
+              <button type="button" class="call-ctrl-btn" id="call-hold-btn">⏸ Giữ máy</button>
+              <button type="button" class="call-ctrl-btn" id="call-upload-audio-btn">🔊 Nạp audio khách</button>
+              <input type="file" id="call-audio-file-input" accept=".wav,.mp3,.m4a,.ogg,.webm" hidden>
+              <button type="button" class="call-ctrl-btn danger" id="call-hangup-btn">✕ Kết thúc cuộc gọi</button>
+            </div>
+          </div>
+          <div class="call-audio-row">
+            <audio id="call-audio-player" class="call-audio-player" controls preload="metadata"></audio>
+            <span class="call-seek-hint">Chế độ Cuộc gọi đang diễn ra (khung chat đã ẩn). Đọc kịch bản gợi ý ở cột AI Voice Copilot bên phải.</span>
+          </div>
+          <div class="call-asr-raw" id="call-asr-raw-box" hidden></div>
+          <div class="call-console-foot">
+            <button type="button" class="subtle-btn btn-xs" id="call-transcript-toggle">Xem transcript lời thoại</button>
+          </div>
+        </div>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="chat-empty-state" id="chat-empty-state">
+            <div class="empty-hero-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <h1 class="landing-heading">Chọn một cuộc trò chuyện hoặc cuộc gọi ở bên trái để hỗ trợ</h1>
+            <p class="landing-sub">Nền <strong>xanh lá</strong> là phiên đang diễn ra, nền <strong>xám nhạt</strong> là phiên đã kết thúc. Cuộc gọi Hotline hiển thị thêm Bảng điều khiển cuộc gọi, trình phát ghi âm &amp; mốc thời gian từng lượt thoại.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn-primary call-demo-btn" id="empty-demo-call-btn">📞 Demo cuộc gọi mẫu (D01.wav)</button>
+              <button type="button" class="btn-secondary" id="empty-seed-btn">Tạo hội thoại chat mẫu</button>
+              <a href="/customer" class="btn-secondary" target="_blank" rel="noopener">Mở trang Khách hàng ↗</a>
+            </div>
+          </div>
+
+          <div class="chat-thread" id="chat-thread" hidden></div>
+        </div>
+
+        <div class="chat-dock" id="chat-dock" hidden>
+          <div class="call-mode-hint" id="call-mode-hint" hidden>
+            📞 <strong>Chế độ Cuộc gọi Hotline:</strong> Dùng bảng điều khiển phía trên để nghe ghi âm / tua theo lượt, nạp thêm đoạn thoại khách hoặc chọn câu trả lời mẫu ở cột <strong>Gợi ý từ Agent</strong> bên phải.
+          </div>
+          <div class="ended-banner" id="ended-banner" hidden>
+            Phiên hand-off này đã kết thúc (nền xám nhạt). Bạn vẫn có thể xem lại toàn bộ lịch sử, Call Brief và tra cứu đơn hàng của khách.
+          </div>
+          <form class="composer-pill" id="staff-composer-form" autocomplete="off">
+            <textarea
+              id="staff-chat-input"
+              class="composer-input"
+              rows="1"
+              placeholder="Nhắn trực tiếp cho khách hàng (Enter gửi, Shift+Enter xuống dòng)..."
+              aria-label="Nội dung trả lời khách hàng"
+            ></textarea>
+            <div class="pill-actions">
+              <button type="submit" class="send-circle-btn" id="staff-send-btn" title="Gửi cho khách hàng" aria-label="Gửi tin nhắn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5"></path>
+                  <path d="m5 12 7-7 7 7"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ORDER LOOKUP -->
+      <section class="view view-panel" id="view-orders" aria-label="Tra cứu đơn hàng" hidden>
+        <div class="panel-container">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Tra cứu đơn hàng</h1>
+              <p class="panel-subtitle">Tra cứu nhanh đơn hàng từ CRM và hệ thống web theo SĐT hoặc mã đơn.</p>
+            </div>
+            <button type="button" class="btn-secondary" id="orders-use-current-btn" hidden>Lọc theo khách đang chat</button>
+          </div>
+
+          <form class="lookup-bar" id="order-lookup-form">
+            <input type="tel" id="order-phone-input" class="field-input" placeholder="Số điện thoại (VD: 0985003703)">
+            <input type="text" id="order-id-input" class="field-input" placeholder="Mã đơn hàng (VD: OD188213)">
+            <button type="submit" class="btn-primary">Tra cứu</button>
+            <button type="button" class="btn-secondary" id="orders-clear-btn">Hiện tất cả</button>
+          </form>
+
+          <div class="panel-body" id="orders-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PROMOTIONS & POLICIES (INCLUDING INTERNAL STAFF DOCS) -->
+      <section class="view view-panel" id="view-promos" aria-label="Chính sách và Giảm giá" hidden>
+        <div class="panel-container">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Chính sách, Giảm giá &amp; Tài liệu Nội bộ</h1>
+              <p class="panel-subtitle" id="promos-subtitle">Dữ liệu khuyến mãi, chính sách công khai và quy định giá sàn dành cho nhân viên.</p>
+            </div>
+            <div class="segmented" id="promos-tabs" role="tablist">
+              <button type="button" class="seg-btn active" data-subtab="promotions" role="tab" aria-selected="true">Ưu đãi giảm giá</button>
+              <button type="button" class="seg-btn" data-subtab="policies" role="tab" aria-selected="false">Chính sách công khai</button>
+              <button type="button" class="seg-btn" data-subtab="internal" role="tab" aria-selected="false">Tài liệu nội bộ</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="promos-search" class="field-input" placeholder="Tìm mã giảm giá, giá sàn, playbook xử lý từ chối, bảo hành...">
+            <label class="toggle-check" id="expired-toggle-wrap">
+              <input type="checkbox" id="include-expired-check">
+              <span>Hiện cả chương trình đã hết hạn</span>
+            </label>
+          </div>
+
+          <div class="panel-body" id="promos-content"></div>
+          <div class="panel-body" id="policies-content" hidden></div>
+          <div class="panel-body" id="internal-content" hidden></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3B: DASHBOARD (Toàn bộ chỉ số đánh giá, Phụ lục A & Điều chỉnh đề trên 100% tập test) -->
+      <section class="view view-panel" id="view-dashboard" aria-label="Dashboard đánh giá" hidden>
+        <div class="panel-container c4-container">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Dashboard Đánh Giá &amp; Phụ Lục A</h2>
+              <p class="panel-subtitle">Chỉ số đánh giá trên 100% tập test chính thức (277 kịch bản, 60 câu RAG, 100% hội thoại ASR) kết hợp số liệu vận hành live.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="c4-pill info" id="c4-dataset-badge">Chưa tải</span>
+              <button type="button" class="btn-secondary btn-sm" id="dashboard-refresh-btn">Làm mới</button>
+            </div>
+          </div>
+
+          <div class="c4-m1-grid" id="c4-m1-grid"></div>
+
+          <div class="c4-section-card">
+            <div class="c4-section-title">
+              <span>Biểu đồ so sánh Baseline vs Hệ thống (M1 Core %)</span>
+              <span class="c4-pill info">Mức đạt chuẩn</span>
+            </div>
+            <div class="c4-svg-wrap" id="c4-compare-chart"></div>
+          </div>
+
+          <div class="c4-section-card">
+            <div class="c4-section-title">
+              <span>Bảng đối chiếu Phụ lục A.6 (Baseline vs System)</span>
+            </div>
+            <div class="c4-table-wrap" id="c4-a6-table"></div>
+          </div>
+
+          <div class="c4-m2-grid" id="c4-m2-grid"></div>
+
+          <div class="c4-split-2">
+            <div class="c4-section-card">
+              <div class="c4-section-title"><span>ASR Benchmark (WER / CER / Entity Accuracy)</span></div>
+              <div id="c4-asr-box"></div>
+            </div>
+            <div class="c4-section-card">
+              <div class="c4-section-title"><span>RAG Policy Benchmark (60/60 câu qa_labeled.json)</span></div>
+              <div id="c4-rag-box"></div>
+            </div>
+          </div>
+
+          <div class="c4-split-2">
+            <div class="c4-section-card">
+              <div class="c4-section-title"><span>Phân tích ca chưa đạt (Failure Breakdown)</span></div>
+              <div id="c4-failures-box"></div>
+            </div>
+            <div class="c4-section-card">
+              <div class="c4-section-title"><span>Vận hành Live Portal (Web &amp; Hotline)</span></div>
+              <div id="c4-live-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: STAFF SETTINGS -->
+      <section class="view view-settings" id="view-settings" aria-label="Cài đặt nhân viên và giao diện" hidden>
+        <div class="settings-layout">
+          <aside class="settings-sidebar">
+            <button type="button" class="settings-back-btn" id="settings-back-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              <span>Quay lại hỗ trợ khách</span>
+            </button>
+            <div class="settings-sidebar-title">Cài đặt nhân viên</div>
+            <nav class="settings-nav" id="settings-nav">
+              <button type="button" class="settings-nav-item active" data-stab="profile">Hồ sơ nhân viên</button>
+              <button type="button" class="settings-nav-item" data-stab="appearance">Chỉnh sửa giao diện</button>
+            </nav>
+            <div class="settings-sidebar-bottom">
+              <button type="button" class="btn-danger-ghost" id="staff-logout-btn">Đăng xuất</button>
+            </div>
+          </aside>
+
+          <div class="settings-content">
+            <div class="settings-pane" id="spane-profile">
+              <h2 class="panel-title">Thông tin hiển thị của nhân viên</h2>
+              <p class="panel-subtitle">Tên này sẽ hiển thị với khách hàng khi bạn gửi tin nhắn trực tiếp.</p>
+              <form id="staff-profile-form" class="settings-form-card">
+                <label class="form-label">
+                  <span>Tên nhân viên hiển thị</span>
+                  <input type="text" id="set-staff-name" class="field-input" placeholder="Ví dụ: Minh Quân (Tư vấn)" required>
+                </label>
+                <div class="settings-form-actions">
+                  <button type="submit" class="btn-primary">Lưu tên hiển thị</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="settings-pane" id="spane-appearance" hidden>
+              <h2 class="panel-title">Chỉnh sửa giao diện</h2>
+              <p class="panel-subtitle">Tùy chỉnh màu nhấn, phông chữ, cỡ chữ và nền khung chat của trang nhân viên.</p>
+              <div class="appearance-grid">
+                <div class="setting-block">
+                  <div class="setting-block-head">
+                    <h3>Màu chủ đạo</h3>
+                  </div>
+                  <div class="swatch-row" id="accent-swatches">
+                    <button type="button" class="color-swatch" data-accent="#5b5ce6" style="--sw:#5b5ce6" aria-label="Màu Indigo"></button>
+                    <button type="button" class="color-swatch" data-accent="#10b981" style="--sw:#10b981" aria-label="Màu Xanh ngọc"></button>
+                    <button type="button" class="color-swatch" data-accent="#3b82f6" style="--sw:#3b82f6" aria-label="Màu Xanh dương"></button>
+                    <button type="button" class="color-swatch" data-accent="#f59e0b" style="--sw:#f59e0b" aria-label="Màu Cam"></button>
+                    <button type="button" class="color-swatch" data-accent="#ec4899" style="--sw:#ec4899" aria-label="Màu Hồng"></button>
+                    <label class="custom-color-wrap">
+                      <input type="color" id="custom-accent-picker" value="#5b5ce6">
+                      <span>Tự chọn</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-block-head"><h3>Phông chữ</h3></div>
+                  <div class="option-grid" id="font-family-options">
+                    <button type="button" class="option-card" data-font="system">Mặc định hệ thống</button>
+                    <button type="button" class="option-card" data-font="clean">Hiện đại (Sans)</button>
+                    <button type="button" class="option-card" data-font="serif">Cổ điển (Serif)</button>
+                    <button type="button" class="option-card" data-font="mono">Kỹ thuật (Mono)</button>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-block-head"><h3>Cỡ chữ</h3></div>
+                  <div class="option-grid" id="font-size-options">
+                    <button type="button" class="option-card" data-size="sm">Nhỏ (13px)</button>
+                    <button type="button" class="option-card" data-size="md">Vừa (14.5px)</button>
+                    <button type="button" class="option-card" data-size="lg">Lớn (16px)</button>
+                    <button type="button" class="option-card" data-size="xl">Rất lớn (18px)</button>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-block-head"><h3>Nền khung chat</h3></div>
+                  <div class="bg-grid" id="chat-bg-options">
+                    <button type="button" class="bg-card" data-bg="pure_black"><span class="bg-dot" style="background:#000000"></span><span>Đen thuần</span></button>
+                    <button type="button" class="bg-card" data-bg="charcoal"><span class="bg-dot" style="background:#121318"></span><span>Than chì</span></button>
+                    <button type="button" class="bg-card" data-bg="midnight"><span class="bg-dot" style="background:#081020"></span><span>Xanh đêm</span></button>
+                    <button type="button" class="bg-card" data-bg="light"><span class="bg-dot" style="background:#f5f6f8"></span><span>Sáng tối giản</span></button>
+                    <label class="bg-card custom-bg-card">
+                      <input type="color" id="custom-bg-picker" value="#000000">
+                      <span>Tự chọn nền</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="settings-form-actions">
+                  <button type="button" class="btn-secondary" id="reset-appearance-btn">Khôi phục mặc định</button>
+                  <button type="button" class="btn-primary" id="save-appearance-btn">Lưu giao diện</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Sidebar: Call Brief + Agent Suggestions Copilot -->
+    <aside class="right-sidebar" id="right-sidebar" aria-label="Call Brief và Gợi ý Agent" hidden>
+      <div class="right-sidebar-head">
+        <div class="segmented segmented-sm" id="right-mode-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-rmode="both">Tất cả</button>
+          <button type="button" class="seg-btn" data-rmode="brief">Call Brief</button>
+          <button type="button" class="seg-btn" data-rmode="suggest">Gợi ý Agent</button>
+        </div>
+        <button type="button" class="icon-btn icon-btn-xs" id="close-right-sidebar-btn" aria-label="Đóng thanh thông tin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="right-sidebar-body">
+        <!-- Section A: Call Brief -->
+        <section class="right-section" id="call-brief-pane" aria-label="Thông tin Call Brief">
+          <div class="right-section-title">
+            <span>Hồ sơ &amp; Call Brief</span>
+            <button type="button" class="link-btn btn-inline" id="brief-orders-btn">Tra đơn khách →</button>
+          </div>
+          <div class="brief-cards" id="brief-content">
+            <div class="history-empty">Chọn một khách hàng để xem Call Brief.</div>
+          </div>
+        </section>
+
+        <!-- Section B: Agent Suggestion Copilot -->
+        <section class="right-section suggest-section" id="agent-suggest-pane" aria-label="Gợi ý trả lời từ Agent">
+          <div class="right-section-title">
+            <div class="title-with-badge">
+              <span>Gợi ý từ Agent</span>
+              <span class="source-pill" id="suggest-source-badge" hidden>AI</span>
+            </div>
+            <button type="button" class="subtle-btn btn-xs" id="refresh-suggest-btn">Tạo gợi ý</button>
+          </div>
+
+          <form class="suggest-ask-form" id="suggest-question-form">
+            <input type="text" id="suggest-question-input" class="field-input field-input-sm" placeholder="Hỏi nhanh Agent (VD: Khách đòi giảm giá thì đáp sao?)">
+            <button type="submit" class="btn-primary btn-xs" id="suggest-ask-btn">Hỏi</button>
+          </form>
+
+          <div class="suggest-body" id="suggest-content">
+            <div class="history-empty">Nhấn "Tạo gợi ý" để Agent phân tích ngữ cảnh và đề xuất câu trả lời.</div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Staff Login Gate Overlay -->
+  <div class="staff-login-overlay" id="staff-login-overlay" hidden>
+    <div class="staff-login-card" role="dialog" aria-modal="true" aria-labelledby="staff-login-title">
+      <div class="staff-login-badge">Kênh Nhân Viên Bán Hàng · Hand-Off Portal</div>
+      <h2 class="staff-login-title" id="staff-login-title">Đăng nhập nhân viên</h2>
+      <p class="staff-login-desc">Đăng nhập để tiếp nhận cuộc trò chuyện hand-off trực tiếp từ khách hàng, xem Call Brief và nhận gợi ý từ Agent.</p>
+
+      <div class="staff-login-error" id="staff-login-error" hidden></div>
+
+      <form id="staff-login-form" class="staff-login-form">
+        <label class="form-label">
+          <span>Tên đăng nhập</span>
+          <input type="text" id="staff-login-username" class="field-input" placeholder="Ví dụ: sale01" required autocomplete="username">
+        </label>
+        <label class="form-label">
+          <span>Mật khẩu</span>
+          <input type="password" id="staff-login-password" class="field-input" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary staff-login-btn" id="staff-login-submit">Đăng nhập vào ca trực</button>
+      </form>
+
+      <div class="demo-hint-box">
+        <div class="demo-hint-text">Tài khoản nhân viên demo: <code>sale01</code> / <code>sale1234</code></div>
+        <button type="button" class="btn-secondary btn-xs" id="staff-demo-fill-btn">Điền nhanh tài khoản demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js?v=20261125d" defer></script>
+</body>
+</html>

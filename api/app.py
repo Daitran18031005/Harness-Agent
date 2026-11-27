@@ -6,16 +6,21 @@ Tài liệu tương tác: http://127.0.0.1:8000/docs . Biến môi trường: ID
 """
 import asyncio
 import os
+import tempfile
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from monitoring.metrics import Registry
 
+from .customer_routes import router as customer_router
+from .customer_store import CustomerPortalStore
+from .incident_routes import router as incident_router
 from .routes import router
 from .sessions import SessionStore
+from .staff_routes import router as staff_router, seed_demo_accounts
 
 
 def _build_pipeline():
@@ -28,14 +33,16 @@ def _build_pipeline():
     return p
 
 
-def create_app(pipeline=None) -> FastAPI:
+def create_app(pipeline=None, customer_db_path=None, kg_paths=None) -> FastAPI:
     """`pipeline=None` → dựng pipeline thật lúc khởi động (và đóng lúc tắt); truyền pipeline vào (test) → API dùng nó và không đóng hộ."""
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         owned = app.state.pipeline is None
         if owned:
             app.state.pipeline = await asyncio.to_thread(_build_pipeline)     # dựng pipeline mở tiến trình MCP — không chạy trên vòng lặp sự kiện
+            seed_demo_accounts(app.state.customer_store)
         yield
+        app.state.customer_store.close()
         if owned:
             await asyncio.to_thread(app.state.pipeline.close)
 
@@ -43,14 +50,54 @@ def create_app(pipeline=None) -> FastAPI:
     app.state.pipeline = pipeline
     app.state.sessions = SessionStore()
     app.state.metrics = Registry()
+    if kg_paths is not None:
+        app.state.kg_paths = kg_paths
+    elif pipeline is not None:
+        # Test tiêm pipeline tách thư mục Knowledge Gap sang temp để không ghi đè data/knowledge_gaps.json hay bo-sung-tri-thuc.md thật
+        kg_tmp = tempfile.TemporaryDirectory(prefix="harness_kg_test_", ignore_cleanup_errors=True)
+        app.state._kg_tempdir = kg_tmp
+        app.state.kg_paths = {
+            "gaps_file": os.path.join(kg_tmp.name, "knowledge_gaps.json"),
+            "kb_dir": os.path.join(kg_tmp.name, "kb_supplement"),
+            "test_dir": os.path.join(kg_tmp.name, "test_kg"),
+        }
+    # Test tiêm pipeline (không truyền customer_db_path) dùng SQLite in-memory để tránh làm bẩn data/customer_portal.db
+    portal_db = customer_db_path if customer_db_path is not None else (":memory:" if pipeline is not None else None)
+    app.state.customer_store = CustomerPortalStore(db_path=portal_db)
     app.include_router(router)
+    app.include_router(customer_router)
+    app.include_router(staff_router)
+    app.include_router(incident_router)
+    @app.middleware("http")
+    async def _no_cache_ui(request: Request, call_next):
+        resp = await call_next(request)
+        if request.url.path.startswith("/ui/"):
+            resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
     ui_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui")      # giao diện bước 18: cùng origin với API nên không cần CORS
     if os.path.isdir(ui_dir):
         app.mount("/ui", StaticFiles(directory=ui_dir, html=True), name="ui")
 
         @app.get("/", include_in_schema=False)
         def root():
-            return RedirectResponse("/ui/")
+            return RedirectResponse(os.environ.get("DEFAULT_UI_PATH") or "/ui/")
+
+        @app.get("/customer", include_in_schema=False)
+        def customer_portal():
+            return RedirectResponse("/ui/customer/")
+
+        @app.get("/staff", include_in_schema=False)
+        def staff_portal():
+            return RedirectResponse("/ui/staff/")
+
+        @app.get("/incident-history", include_in_schema=False)
+        def incident_history_portal():
+            return RedirectResponse("/ui/incident/")
+
+        @app.get("/incidents", include_in_schema=False)
+        def incidents_portal_alias():
+            return RedirectResponse("/ui/incident/")
     return app
 
 

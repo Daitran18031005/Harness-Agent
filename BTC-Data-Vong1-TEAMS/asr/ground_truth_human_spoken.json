@@ -1,0 +1,1512 @@
+{
+ "description": "82 lượt KHÁCH thu giọng người thật (thành viên nhóm đóng vai), 37 hội thoại của ground_truth_team.json. Văn bản chuẩn = trường text (dạng lời nói, số viết bằng chữ — theo normalization_rule của BTC) của lượt speaker C. Vùng/giới tính theo thư mục người thu.",
+ "normalization_rule": "Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. `text` viết số bằng chữ như lời nói (src/dataset/spoken.py); `text_written` là câu gốc có chữ số. Entity so exact-match sau ITN.",
+ "dialogues": [
+  {
+   "id": "H_T04_c2",
+   "scenario_ref": "T04",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hôm qua coi phóng sự trên đài truyền hình thấy bên em lắp giải pháp lọc khí y tế diệt khuẩn phòng khám đẹp quá nay công ty anh quyết mua sáu máy e pia pro xuất hóa đơn vat kèm chứng chỉ kiểm định phòng sạch",
+     "entities": {}
+    }
+   ],
+   "full_text": "hôm qua coi phóng sự trên đài truyền hình thấy bên em lắp giải pháp lọc khí y tế diệt khuẩn phòng khám đẹp quá nay công ty anh quyết mua sáu máy e pia pro xuất hóa đơn vat kèm chứng chỉ kiểm định phòng sạch",
+   "entities": {}
+  },
+  {
+   "id": "H_T04_c4",
+   "scenario_ref": "T04",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "chuyển thẳng máy anh sang chuyên viên dự án bhai b làm hợp đồng và chiết khấu số lượng nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "chuyển thẳng máy anh sang chuyên viên dự án bhai b làm hợp đồng và chiết khấu số lượng nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T07_c2",
+   "scenario_ref": "T07",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "tối qua xem phim tài liệu leo núi trên tv tự dưng hội bạn phượt bên anh rủ đi cùng cả đoàn cần đặt sỉ mười lăm đôi hai cơ pro đủ size và xin in logo đội lên hộp quà tặng",
+     "entities": {}
+    }
+   ],
+   "full_text": "tối qua xem phim tài liệu leo núi trên tv tự dưng hội bạn phượt bên anh rủ đi cùng cả đoàn cần đặt sỉ mười lăm đôi hai cơ pro đủ size và xin in logo đội lên hộp quà tặng",
+   "entities": {}
+  },
+  {
+   "id": "H_T07_c4",
+   "scenario_ref": "T07",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "đơn đoàn số lượng nhiều kèm yêu cầu in ấn riêng thì chuyển cho nhân viên phụ trách sỉ bhai b trao đổi trực tiếp với anh nha",
+     "entities": {}
+    }
+   ],
+   "full_text": "đơn đoàn số lượng nhiều kèm yêu cầu in ấn riêng thì chuyển cho nhân viên phụ trách sỉ bhai b trao đổi trực tiếp với anh nha",
+   "entities": {}
+  },
+  {
+   "id": "H_T11_c1",
+   "scenario_ref": "T11",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "máy hâm sữa phát bốn chức năng giá bốn trăm chín chục nghìn hâm được cả cháo loãng cho bé ăn dặm không shop",
+     "entities": {}
+    }
+   ],
+   "full_text": "máy hâm sữa phát bốn chức năng giá bốn trăm chín chục nghìn hâm được cả cháo loãng cho bé ăn dặm không shop",
+   "entities": {}
+  },
+  {
+   "id": "H_T11_c3",
+   "scenario_ref": "T11",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ok có gì tối vợ anh chọn thêm bình sữa rồi đặt chung một đơn nhắn trước số điện thoại không chín không không không ba không một không bốn của khoa cho shop lưu lại tối hai vợ chồng gọi đặt chung",
+     "entities": {
+      "phone": "0900030104"
+     }
+    }
+   ],
+   "full_text": "ok có gì tối vợ anh chọn thêm bình sữa rồi đặt chung một đơn nhắn trước số điện thoại không chín không không không ba không một không bốn của khoa cho shop lưu lại tối hai vợ chồng gọi đặt chung",
+   "entities": {
+    "phone": "0900030104"
+   }
+  },
+  {
+   "id": "H_T14_c2",
+   "scenario_ref": "T14",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alo anh vinh tân bình bữa hỏi run lai một giảm mười phần trăm nè lên đơn bốn mươi mốt đen giúp anh",
+     "entities": {}
+    }
+   ],
+   "full_text": "alo anh vinh tân bình bữa hỏi run lai một giảm mười phần trăm nè lên đơn bốn mươi mốt đen giúp anh",
+   "entities": {}
+  },
+  {
+   "id": "H_T14_c4",
+   "scenario_ref": "T14",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hết hạn run mười từ hai mươi lăm tháng mười rồi hả tăng lại một triệu không trăm mười một nghìn chục thì thôi anh để bữa khác",
+     "entities": {}
+    }
+   ],
+   "full_text": "hết hạn run mười từ hai mươi lăm tháng mười rồi hả tăng lại một triệu không trăm mười một nghìn chục thì thôi anh để bữa khác",
+   "entities": {}
+  },
+  {
+   "id": "H_T17_c2",
+   "scenario_ref": "T17",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "e pia pro bớt tròn bảy triệu cho anh nghĩa lấy ngay hôm nay đi em",
+     "entities": {}
+    }
+   ],
+   "full_text": "e pia pro bớt tròn bảy triệu cho anh nghĩa lấy ngay hôm nay đi em",
+   "entities": {}
+  },
+  {
+   "id": "H_T17_c4",
+   "scenario_ref": "T17",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "không xuống sâu được à thế thôi để anh cân nhắc",
+     "entities": {}
+    }
+   ],
+   "full_text": "không xuống sâu được à thế thôi để anh cân nhắc",
+   "entities": {}
+  },
+  {
+   "id": "H_T27_c2",
+   "scenario_ref": "T27",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alô em anh duy đang tìm hiểu combo e pia y hai màng lọc dùng cho mua máy lọc e pia y kèm sẵn hai màng thay thế",
+     "entities": {}
+    }
+   ],
+   "full_text": "alô em anh duy đang tìm hiểu combo e pia y hai màng lọc dùng cho mua máy lọc e pia y kèm sẵn hai màng thay thế",
+   "entities": {}
+  },
+  {
+   "id": "H_T27_c4",
+   "scenario_ref": "T27",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "giờ duy phải vào phòng họp gấp rồi nhờ tổng đài set lịch chín h sáng ngày thứ hai hai mươi sáu tháng mười gọi lại chốt đơn combo e pia y hai màng lọc",
+     "entities": {}
+    }
+   ],
+   "full_text": "giờ duy phải vào phòng họp gấp rồi nhờ tổng đài set lịch chín h sáng ngày thứ hai hai mươi sáu tháng mười gọi lại chốt đơn combo e pia y hai màng lọc",
+   "entities": {}
+  },
+  {
+   "id": "H_T36_c2",
+   "scenario_ref": "T36",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bên văn phòng công ty anh minh ở huế muốn đặt số lượng sỉ mười tám chiếc máy lọc nước ro căng gu ru mười lõi",
+     "entities": {}
+    }
+   ],
+   "full_text": "bên văn phòng công ty anh minh ở huế muốn đặt số lượng sỉ mười tám chiếc máy lọc nước ro căng gu ru mười lõi",
+   "entities": {}
+  },
+  {
+   "id": "H_T36_c4",
+   "scenario_ref": "T36",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "chuyển thẳng cuộc gọi của minh qua nhân viên phụ trách đơn sỉ doanh nghiệp huế để gửi báo giá máy lọc nước ro căng gu ru mười lõi kèm mẫu hợp đồng nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "chuyển thẳng cuộc gọi của minh qua nhân viên phụ trách đơn sỉ doanh nghiệp huế để gửi báo giá máy lọc nước ro căng gu ru mười lõi kèm mẫu hợp đồng nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T37_c1",
+   "scenario_ref": "T37",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop báo giúp minh giá lăn bánh về quảng nam của combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa kèm khuyến mãi hiện hành nha",
+     "entities": {}
+    }
+   ],
+   "full_text": "shop báo giúp minh giá lăn bánh về quảng nam của combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa kèm khuyến mãi hiện hành nha",
+   "entities": {}
+  },
+  {
+   "id": "H_T37_c3",
+   "scenario_ref": "T37",
+   "customer_region": "trung",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "liên hệ của minh ở quảng nam là không chín một không bốn ba năm năm năm bốn nhắn zalo hỏi combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa trước rồi vài bữa gọi hotline chốt",
+     "entities": {
+      "phone": "0910435554"
+     }
+    }
+   ],
+   "full_text": "liên hệ của minh ở quảng nam là không chín một không bốn ba năm năm năm bốn nhắn zalo hỏi combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa trước rồi vài bữa gọi hotline chốt",
+   "entities": {
+    "phone": "0910435554"
+   }
+  },
+  {
+   "id": "H_T01_c2",
+   "scenario_ref": "T01",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "em ơi anh muốn mua hai máy lọc không khí e pia pro để biếu ông bà nội ngoại",
+     "entities": {}
+    }
+   ],
+   "full_text": "em ơi anh muốn mua hai máy lọc không khí e pia pro để biếu ông bà nội ngoại",
+   "entities": {}
+  },
+  {
+   "id": "H_T01_c4",
+   "scenario_ref": "T01",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "tổng tiền hết bao nhiêu vậy em",
+     "entities": {}
+    }
+   ],
+   "full_text": "tổng tiền hết bao nhiêu vậy em",
+   "entities": {}
+  },
+  {
+   "id": "H_T01_c6",
+   "scenario_ref": "T01",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "anh muốn thanh toán khi nhận hàng cê ô đê nhé giao về số hai mươi hoàng hoa thám ba đình hà nội",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "anh muốn thanh toán khi nhận hàng cê ô đê nhé giao về số hai mươi hoàng hoa thám ba đình hà nội",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T01_c8",
+   "scenario_ref": "T01",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ủa tại sao đơn này không được thanh toán cê ô đê vậy em",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "ủa tại sao đơn này không được thanh toán cê ô đê vậy em",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T02_c2",
+   "scenario_ref": "T02",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "em ơi giày chạy run lai hai pro màu đen size bốn mươi có hàng không",
+     "entities": {}
+    }
+   ],
+   "full_text": "em ơi giày chạy run lai hai pro màu đen size bốn mươi có hàng không",
+   "entities": {}
+  },
+  {
+   "id": "H_T02_c4",
+   "scenario_ref": "T02",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ok lên đơn cho anh size bốn mươi màu đen nhé thanh toán cê ô đê giao về hai mươi tám trần hưng đạo hoàn kiếm hà nội",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "ok lên đơn cho anh size bốn mươi màu đen nhé thanh toán cê ô đê giao về hai mươi tám trần hưng đạo hoàn kiếm hà nội",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T03_c2",
+   "scenario_ref": "T03",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "anh cần máy lọc không khí cho phòng bốn mươi mét vuông ngân sách sáu triệu có bé nhỏ",
+     "entities": {
+      "budget_vnd": 6000000,
+      "room_area_m2": 40
+     }
+    }
+   ],
+   "full_text": "anh cần máy lọc không khí cho phòng bốn mươi mét vuông ngân sách sáu triệu có bé nhỏ",
+   "entities": {
+    "budget_vnd": 6000000,
+    "room_area_m2": 40
+   }
+  },
+  {
+   "id": "H_T03_c4",
+   "scenario_ref": "T03",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "vậy mẫu nào hợp lý nhất",
+     "entities": {}
+    }
+   ],
+   "full_text": "vậy mẫu nào hợp lý nhất",
+   "entities": {}
+  },
+  {
+   "id": "H_T16_c2",
+   "scenario_ref": "T16",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "chân anh đi tất dày vẫn hơi chật cho anh đổi sang size bốn mươi ba màu xám luôn được không",
+     "entities": {}
+    }
+   ],
+   "full_text": "chân anh đi tất dày vẫn hơi chật cho anh đổi sang size bốn mươi ba màu xám luôn được không",
+   "entities": {}
+  },
+  {
+   "id": "H_T16_c4",
+   "scenario_ref": "T16",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "phí đổi lần hai sáu mươi nghìn với phụ thu size lớn năm mươi nghìn anh đồng ý nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "phí đổi lần hai sáu mươi nghìn với phụ thu size lớn năm mươi nghìn anh đồng ý nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T19_c2",
+   "scenario_ref": "T19",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "em ơi anh thấy trên web có mã run mười giảm mười phần trăm giày chạy bộ đúng không",
+     "entities": {}
+    }
+   ],
+   "full_text": "em ơi anh thấy trên web có mã run mười giảm mười phần trăm giày chạy bộ đúng không",
+   "entities": {}
+  },
+  {
+   "id": "H_T19_c4",
+   "scenario_ref": "T19",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "anh lấy đôi run lai hai pro màu đen size bốn mươi ba nhé áp mã giảm giá giúp anh",
+     "entities": {}
+    }
+   ],
+   "full_text": "anh lấy đôi run lai hai pro màu đen size bốn mươi ba nhé áp mã giảm giá giúp anh",
+   "entities": {}
+  },
+  {
+   "id": "H_T19_c6",
+   "scenario_ref": "T19",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ủa sao size bốn mươi ba lại không được giảm mười phần trăm hả em",
+     "entities": {}
+    }
+   ],
+   "full_text": "ủa sao size bốn mươi ba lại không được giảm mười phần trăm hả em",
+   "entities": {}
+  },
+  {
+   "id": "H_T26_c2",
+   "scenario_ref": "T26",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "gia đình tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính bật máy lọc nước ro căng gu ru mười lõi công suất lớn có tác dụng phụ hô hấp nào không",
+     "entities": {}
+    }
+   ],
+   "full_text": "gia đình tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính bật máy lọc nước ro căng gu ru mười lõi công suất lớn có tác dụng phụ hô hấp nào không",
+   "entities": {}
+  },
+  {
+   "id": "H_T26_c4",
+   "scenario_ref": "T26",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "câu hỏi chuyên môn sức khỏe liên quan máy lọc nước ro căng gu ru mười lõi cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh tiến nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "câu hỏi chuyên môn sức khỏe liên quan máy lọc nước ro căng gu ru mười lõi cần tư vấn viên y tế chuyên sâu xác nhận chuyển máy giúp anh tiến nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T31_c2",
+   "scenario_ref": "T31",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "em ơi anh muốn lấy chiếc e pia mi ni giá hai nghìn một trăm chín mươik cho phòng ba mươi mét vuông",
+     "entities": {
+      "room_area_m2": 30
+     }
+    }
+   ],
+   "full_text": "em ơi anh muốn lấy chiếc e pia mi ni giá hai nghìn một trăm chín mươik cho phòng ba mươi mét vuông",
+   "entities": {
+    "room_area_m2": 30
+   }
+  },
+  {
+   "id": "H_T31_c4",
+   "scenario_ref": "T31",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "à phòng ba mươi mét vuông máy mi ni không tải nổi à em thế đổi sang chiếc e pia x công suất lớn hơn nhé",
+     "entities": {
+      "room_area_m2": 30
+     }
+    }
+   ],
+   "full_text": "à phòng ba mươi mét vuông máy mi ni không tải nổi à em thế đổi sang chiếc e pia x công suất lớn hơn nhé",
+   "entities": {
+    "room_area_m2": 30
+   }
+  },
+  {
+   "id": "H_T31_c6",
+   "scenario_ref": "T31",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ok lên đơn luôn chiếc e pia x cho anh thanh toán cê ô đê về mười bốn lý thường kiệt hoàn kiếm hà nội",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "ok lên đơn luôn chiếc e pia x cho anh thanh toán cê ô đê về mười bốn lý thường kiệt hoàn kiếm hà nội",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T34_c2",
+   "scenario_ref": "T34",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "vợ anh sắp sinh anh muốn mua máy hút sữa xpec tra ét một với máy hâm sữa phát có gói combo nào tiện lợi và rẻ hơn không em",
+     "entities": {}
+    }
+   ],
+   "full_text": "vợ anh sắp sinh anh muốn mua máy hút sữa xpec tra ét một với máy hâm sữa phát có gói combo nào tiện lợi và rẻ hơn không em",
+   "entities": {}
+  },
+  {
+   "id": "H_T34_c4",
+   "scenario_ref": "T34",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "combo xpec tra ét một kèm máy hâm phát và túi trữ sữa giá bao nhiêu em",
+     "entities": {}
+    }
+   ],
+   "full_text": "combo xpec tra ét một kèm máy hâm phát và túi trữ sữa giá bao nhiêu em",
+   "entities": {}
+  },
+  {
+   "id": "H_T34_c6",
+   "scenario_ref": "T34",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "tiết kiệm được hơn một trăm nghìn hả em tốt quá lên đơn combo đó cho anh nhé cê ô đê về hai mươi lăm nguyễn du hai bà trưng hà nội",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "tiết kiệm được hơn một trăm nghìn hả em tốt quá lên đơn combo đó cho anh nhé cê ô đê về hai mươi lăm nguyễn du hai bà trưng hà nội",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T38_c1",
+   "scenario_ref": "T38",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alô em anh thành đang tìm hiểu màng lọc thay thế e pia x y dùng cho thay lõi lọc bụi định kỳ sau sáu tháng cho máy e pia",
+     "entities": {}
+    }
+   ],
+   "full_text": "alô em anh thành đang tìm hiểu màng lọc thay thế e pia x y dùng cho thay lõi lọc bụi định kỳ sau sáu tháng cho máy e pia",
+   "entities": {}
+  },
+  {
+   "id": "H_T38_c3",
+   "scenario_ref": "T38",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "để giá hữu nghị bốn trăm chín mươi nghìn cho thành lấy màng lọc thay thế e pia x y ngay bây giờ chứ sáu trăm chín mươi nghìn cao quá",
+     "entities": {
+      "price_vnd": 690000
+     }
+    }
+   ],
+   "full_text": "để giá hữu nghị bốn trăm chín mươi nghìn cho thành lấy màng lọc thay thế e pia x y ngay bây giờ chứ sáu trăm chín mươi nghìn cao quá",
+   "entities": {
+    "price_vnd": 690000
+   }
+  },
+  {
+   "id": "H_T38_c5",
+   "scenario_ref": "T38",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "thế thì màng lọc thay thế e pia x y không khớp ngân sách ở hải phòng rồi em ạ cảm ơn tư vấn nhé chắc thành tìm lựa chọn khác",
+     "entities": {}
+    }
+   ],
+   "full_text": "thế thì màng lọc thay thế e pia x y không khớp ngân sách ở hải phòng rồi em ạ cảm ơn tư vấn nhé chắc thành tìm lựa chọn khác",
+   "entities": {}
+  },
+  {
+   "id": "H_T39_c1",
+   "scenario_ref": "T39",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop báo giúp khải giá lăn bánh về quảng ninh của máy lọc không khí e pia x kèm khuyến mãi hiện hành nha",
+     "entities": {}
+    }
+   ],
+   "full_text": "shop báo giúp khải giá lăn bánh về quảng ninh của máy lọc không khí e pia x kèm khuyến mãi hiện hành nha",
+   "entities": {}
+  },
+  {
+   "id": "H_T39_c3",
+   "scenario_ref": "T39",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bạn khải bảo mua hàng nội địa trung quốc hoặc thương hiệu ngoài siêu thị rẻ hơn con máy lọc không khí e pia x shop đánh giá hộ xem cái nào đáng tiền",
+     "entities": {}
+    }
+   ],
+   "full_text": "bạn khải bảo mua hàng nội địa trung quốc hoặc thương hiệu ngoài siêu thị rẻ hơn con máy lọc không khí e pia x shop đánh giá hộ xem cái nào đáng tiền",
+   "entities": {}
+  },
+  {
+   "id": "H_T39_c5",
+   "scenario_ref": "T39",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bên em chỉ đối chiếu thông số máy lọc không khí e pia x hãng mình bán không bình luận hàng ngoài à ừ để anh khải tìm hiểu thêm",
+     "entities": {}
+    }
+   ],
+   "full_text": "bên em chỉ đối chiếu thông số máy lọc không khí e pia x hãng mình bán không bình luận hàng ngoài à ừ để anh khải tìm hiểu thêm",
+   "entities": {}
+  },
+  {
+   "id": "H_T40_c1",
+   "scenario_ref": "T40",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop có sẵn cây quạt tháp xiao mi tower fan không khải đặt một cái",
+     "entities": {}
+    }
+   ],
+   "full_text": "shop có sẵn cây quạt tháp xiao mi tower fan không khải đặt một cái",
+   "entities": {}
+  },
+  {
+   "id": "H_T40_c3",
+   "scenario_ref": "T40",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hết hàng chưa có ngày về hả thế thôi chốt luôn cây quạt đứng pa na so nic f bốn trăm lẻ chín giao cê ô đê về số một trăm năm mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội số điện thoại liên hệ giao của khải là không chín một không năm ba tám năm một bốn nhé",
+     "entities": {
+      "phone": "0910538514",
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "hết hàng chưa có ngày về hả thế thôi chốt luôn cây quạt đứng pa na so nic f bốn trăm lẻ chín giao cê ô đê về số một trăm năm mươi sáu ngách sáu mươi hai đặng văn ngữ đống đa hà nội số điện thoại liên hệ giao của khải là không chín một không năm ba tám năm một bốn nhé",
+   "entities": {
+    "phone": "0910538514",
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T42_c1",
+   "scenario_ref": "T42",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "một món túi trữ sữa san mum năm mươi túi mức một trăm mười chín nghìn giao tới nam định cho duy chưa đạt ngưỡng miễn phí giao hàng mẹ bé hả shop",
+     "entities": {}
+    }
+   ],
+   "full_text": "một món túi trữ sữa san mum năm mươi túi mức một trăm mười chín nghìn giao tới nam định cho duy chưa đạt ngưỡng miễn phí giao hàng mẹ bé hả shop",
+   "entities": {}
+  },
+  {
+   "id": "H_T42_c3",
+   "scenario_ref": "T42",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "duy chốt thành năm món túi trữ sữa san mum năm mươi túi đạt năm trăm chín mươi lăm nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số một trăm bốn mươi phố hàng đồng quang trung nam định số máy của duy tại nam định là không chín một không sáu ba ba năm năm bốn để shipper gọi khi tới",
+     "entities": {
+      "phone": "0910633554",
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "duy chốt thành năm món túi trữ sữa san mum năm mươi túi đạt năm trăm chín mươi lăm nghìn vượt mốc năm trăm nghìn miễn phí giao hàng luôn nhé thanh toán cê ô đê tại số một trăm bốn mươi phố hàng đồng quang trung nam định số máy của duy tại nam định là không chín một không sáu ba ba năm năm bốn để shipper gọi khi tới",
+   "entities": {
+    "phone": "0910633554",
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T44_c2",
+   "scenario_ref": "T44",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop giữ giúp hùng suất ap sep bữa coi máy lọc không khí e pia x được không nay gọi lên đơn nha",
+     "entities": {}
+    }
+   ],
+   "full_text": "shop giữ giúp hùng suất ap sep bữa coi máy lọc không khí e pia x được không nay gọi lên đơn nha",
+   "entities": {}
+  },
+  {
+   "id": "H_T44_c4",
+   "scenario_ref": "T44",
+   "customer_region": "bac",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "cao hơn lúc hùng dự tính nhiều quá vì mất mã ap sep cho máy lọc không khí e pia x thôi bỏ qua đơn này em nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "cao hơn lúc hùng dự tính nhiều quá vì mất mã ap sep cho máy lọc không khí e pia x thôi bỏ qua đơn này em nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T05_c2",
+   "scenario_ref": "T05",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "tối qua thấy trên truyền hình chạy quảng cáo giảm mười lăm phần trăm toàn ngành gia dụng nhân ngày mười một tháng mười một áp dụng luôn cho nồi phi líp sáu phẩy hai lít còn ba triệu ba trăm chín mươi mốt nghìn năm trăm đúng hông",
+     "entities": {}
+    }
+   ],
+   "full_text": "tối qua thấy trên truyền hình chạy quảng cáo giảm mười lăm phần trăm toàn ngành gia dụng nhân ngày mười một tháng mười một áp dụng luôn cho nồi phi líp sáu phẩy hai lít còn ba triệu ba trăm chín mươi mốt nghìn năm trăm đúng hông",
+   "entities": {}
+  },
+  {
+   "id": "H_T05_c4",
+   "scenario_ref": "T05",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "rẻ hơn gần sáu trăm nghìn luôn á giao về ba mươi bốn lê văn sỹ phú nhuận giúp chị nha trả tiền mặt khi nhận",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "rẻ hơn gần sáu trăm nghìn luôn á giao về ba mươi bốn lê văn sỹ phú nhuận giúp chị nha trả tiền mặt khi nhận",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T08_c2",
+   "scenario_ref": "T08",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alo chị dung quận năm hỏi xe côm bi sugocal hôm trước đây bên mình có hỗ trợ trả góp không phần trăm hay giảm giá không em",
+     "entities": {}
+    }
+   ],
+   "full_text": "alo chị dung quận năm hỏi xe côm bi sugocal hôm trước đây bên mình có hỗ trợ trả góp không phần trăm hay giảm giá không em",
+   "entities": {}
+  },
+  {
+   "id": "H_T08_c4",
+   "scenario_ref": "T08",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "không có ưu đãi giảm tiền mặt trực tiếp thì chị suy nghĩ thêm tạm gác lại nhé",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "không có ưu đãi giảm tiền mặt trực tiếp thì chị suy nghĩ thêm tạm gác lại nhé",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T22_c2",
+   "scenario_ref": "T22",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alo em hôm nay chị gọi lại chốt lấy đôi run lai hai pro size bốn mươi mốt màu đen nhé",
+     "entities": {}
+    }
+   ],
+   "full_text": "alo em hôm nay chị gọi lại chốt lấy đôi run lai hai pro size bốn mươi mốt màu đen nhé",
+   "entities": {}
+  },
+  {
+   "id": "H_T22_c4",
+   "scenario_ref": "T22",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hết hàng rồi hả em khi nào mới có lại vậy",
+     "entities": {}
+    }
+   ],
+   "full_text": "hết hàng rồi hả em khi nào mới có lại vậy",
+   "entities": {}
+  },
+  {
+   "id": "H_T28_c1",
+   "scenario_ref": "T28",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hằng định sắm màng lọc thay thế xiao mi smart bốn vì thấy hợp thay màng lọc trụ cho máy xiao mi smart bốn bên shop tư vấn thêm cho mình với",
+     "entities": {}
+    }
+   ],
+   "full_text": "hằng định sắm màng lọc thay thế xiao mi smart bốn vì thấy hợp thay màng lọc trụ cho máy xiao mi smart bốn bên shop tư vấn thêm cho mình với",
+   "entities": {}
+  },
+  {
+   "id": "H_T28_c3",
+   "scenario_ref": "T28",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "hằng ghi nhận đủ thông số màng lọc thay thế xiao mi smart bốn rồi đợi tối nay về nhà bàn lại với gia đình đã nha gửi shop số không chín một một năm hai không năm chín bốn của hằng trước nha bàn với người nhà xong chị gọi chốt đơn",
+     "entities": {
+      "phone": "0911520594"
+     }
+    }
+   ],
+   "full_text": "hằng ghi nhận đủ thông số màng lọc thay thế xiao mi smart bốn rồi đợi tối nay về nhà bàn lại với gia đình đã nha gửi shop số không chín một một năm hai không năm chín bốn của hằng trước nha bàn với người nhà xong chị gọi chốt đơn",
+   "entities": {
+    "phone": "0911520594"
+   }
+  },
+  {
+   "id": "H_T29_c2",
+   "scenario_ref": "T29",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "nghe bạn ở bình dương giới thiệu bình sữa pi giần ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng hai trăm tám mươi chín nghìn đồng phải không",
+     "entities": {
+      "price_vnd": 289000
+     }
+    }
+   ],
+   "full_text": "nghe bạn ở bình dương giới thiệu bình sữa pi giần ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng hai trăm tám mươi chín nghìn đồng phải không",
+   "entities": {
+    "price_vnd": 289000
+   }
+  },
+  {
+   "id": "H_T29_c4",
+   "scenario_ref": "T29",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "khoan chốt bình sữa pi giần ppsu hai trăm bốn mươi mi li lít vội nha vì kinh phí chuẩn bị tầm năm trăm nghìn đồng thôi lưu giùm địa chỉ số nhà hai trăm hai mươi lăm",
+     "entities": {}
+    }
+   ],
+   "full_text": "khoan chốt bình sữa pi giần ppsu hai trăm bốn mươi mi li lít vội nha vì kinh phí chuẩn bị tầm năm trăm nghìn đồng thôi lưu giùm địa chỉ số nhà hai trăm hai mươi lăm",
+   "entities": {}
+  },
+  {
+   "id": "H_T32_c1",
+   "scenario_ref": "T32",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "shop oi may hut sua xpec tra ét một gia bao nhiêu v",
+     "entities": {}
+    }
+   ],
+   "full_text": "shop oi may hut sua xpec tra ét một gia bao nhiêu v",
+   "entities": {}
+  },
+  {
+   "id": "H_T32_c3",
+   "scenario_ref": "T32",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "sản phẩm nay có giao hàng cê ô đê ve hcm không shop",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "sản phẩm nay có giao hàng cê ô đê ve hcm không shop",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T32_c5",
+   "scenario_ref": "T32",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "có được freeship không ak",
+     "entities": {}
+    }
+   ],
+   "full_text": "có được freeship không ak",
+   "entities": {}
+  },
+  {
+   "id": "H_T43_c1",
+   "scenario_ref": "T43",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bữa tháng sáu nga đọc ảnh chụp chính sách của shop bảo giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán đổi trả thoải mái tới mười bốn ngày phí đổi cỡ có hai mươi nghìn à",
+     "entities": {
+      "exchange_fee_vnd": 0
+     }
+    }
+   ],
+   "full_text": "bữa tháng sáu nga đọc ảnh chụp chính sách của shop bảo giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán đổi trả thoải mái tới mười bốn ngày phí đổi cỡ có hai mươi nghìn à",
+   "entities": {
+    "exchange_fee_vnd": 0
+   }
+  },
+  {
+   "id": "H_T43_c3",
+   "scenario_ref": "T43",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "may nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng sáu của giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán giờ cứ theo mốc bảy ngày và miễn phí lần đầu nhé",
+     "entities": {
+      "return_days": 7,
+      "exchange_fee_vnd": 0
+     }
+    }
+   ],
+   "full_text": "may nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng sáu của giày chạy bộ run lai một hai nghìn không trăm hai mươi lăm ngừng bán giờ cứ theo mốc bảy ngày và miễn phí lần đầu nhé",
+   "entities": {
+    "return_days": 7,
+    "exchange_fee_vnd": 0
+   }
+  },
+  {
+   "id": "H_T45_c2",
+   "scenario_ref": "T45",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "đang ngắm máy hâm sữa phát bốn chức năng cho pha sữa ban đêm nhanh không phải chờ đun nước shop kiểm tra hộ trang kho còn sẵn hàng xuất đi đồng nai không nghen",
+     "entities": {}
+    }
+   ],
+   "full_text": "đang ngắm máy hâm sữa phát bốn chức năng cho pha sữa ban đêm nhanh không phải chờ đun nước shop kiểm tra hộ trang kho còn sẵn hàng xuất đi đồng nai không nghen",
+   "entities": {}
+  },
+  {
+   "id": "H_T45_c4",
+   "scenario_ref": "T45",
+   "customer_region": "nam",
+   "customer_gender": "f",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "lên đơn giao về số hai trăm tám mươi bảy đường võ thị sáu thống nhất biên hòa đồng nai cho chị trang kiểm tra kỹ hàng trước khi xuất kho nghen khi nào bưu tá giao tới biên hòa chị trang gửi đủ tiền mặt luôn nghen",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "lên đơn giao về số hai trăm tám mươi bảy đường võ thị sáu thống nhất biên hòa đồng nai cho chị trang kiểm tra kỹ hàng trước khi xuất kho nghen khi nào bưu tá giao tới biên hòa chị trang gửi đủ tiền mặt luôn nghen",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T24_c2",
+   "scenario_ref": "T24",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "nhà minh ở đồng nai có phòng khách lẫn phòng ngủ nên lấy cặp đôi máy lọc không khí e pia x cộng thêm máy lọc không khí e pia mi ni luôn hôm nay",
+     "entities": {}
+    }
+   ],
+   "full_text": "nhà minh ở đồng nai có phòng khách lẫn phòng ngủ nên lấy cặp đôi máy lọc không khí e pia x cộng thêm máy lọc không khí e pia mi ni luôn hôm nay",
+   "entities": {}
+  },
+  {
+   "id": "H_T24_c4",
+   "scenario_ref": "T24",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "áp khuyến mãi air hai nd năm mươi giảm năm mươi phần trăm cho máy lọc không khí e pia mi ni thành một triệu không trăm chín mươi lăm nghìn giúp minh thu tiền mặt tại số hai trăm phường trảng dài biên hòa đồng nai",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "áp khuyến mãi air hai nd năm mươi giảm năm mươi phần trăm cho máy lọc không khí e pia mi ni thành một triệu không trăm chín mươi lăm nghìn giúp minh thu tiền mặt tại số hai trăm phường trảng dài biên hòa đồng nai",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T12_c2",
+   "scenario_ref": "T12",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "anh hưng hỏi xiao mi bốn lite hôm trước đây nhớ có kèm quà màng lọc miễn phí không em",
+     "entities": {}
+    }
+   ],
+   "full_text": "anh hưng hỏi xiao mi bốn lite hôm trước đây nhớ có kèm quà màng lọc miễn phí không em",
+   "entities": {}
+  },
+  {
+   "id": "H_T12_c4",
+   "scenario_ref": "T12",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bản lite không nằm trong chương trình tặng màng lọc xm combo hả thế thôi anh bỏ qua",
+     "entities": {}
+    }
+   ],
+   "full_text": "bản lite không nằm trong chương trình tặng màng lọc xm combo hả thế thôi anh bỏ qua",
+   "entities": {}
+  },
+  {
+   "id": "H_T15_c2",
+   "scenario_ref": "T15",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alo anh đăng bữa trước hỏi e pia x bốn triệu không trăm mười hai nghìn chục nè nay lấy luôn",
+     "entities": {}
+    }
+   ],
+   "full_text": "alo anh đăng bữa trước hỏi e pia x bốn triệu không trăm mười hai nghìn chục nè nay lấy luôn",
+   "entities": {}
+  },
+  {
+   "id": "H_T15_c4",
+   "scenario_ref": "T15",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ủa tăng lại bốn triệu không trăm mười bảy nghìn rồi hả cứng nhắc vậy tui hông mua nữa",
+     "entities": {}
+    }
+   ],
+   "full_text": "ủa tăng lại bốn triệu không trăm mười bảy nghìn rồi hả cứng nhắc vậy tui hông mua nữa",
+   "entities": {}
+  },
+  {
+   "id": "H_T18_c2",
+   "scenario_ref": "T18",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "tuấn vừa bóc hộp đôi ơ bần cla xích nhận hôm trước size ba mươi chín xỏ vào bị ôm gót hơi chật em ạ",
+     "entities": {}
+    }
+   ],
+   "full_text": "tuấn vừa bóc hộp đôi ơ bần cla xích nhận hôm trước size ba mươi chín xỏ vào bị ôm gót hơi chật em ạ",
+   "entities": {}
+  },
+  {
+   "id": "H_T18_c4",
+   "scenario_ref": "T18",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "lần đổi đầu tiên trong bảy ngày anh xin nâng lên cỡ bốn mươi màu đen cho thoải mái nhé chắc không tính phí đổi đúng không em",
+     "entities": {
+      "return_days": 7
+     }
+    }
+   ],
+   "full_text": "lần đổi đầu tiên trong bảy ngày anh xin nâng lên cỡ bốn mươi màu đen cho thoải mái nhé chắc không tính phí đổi đúng không em",
+   "entities": {
+    "return_days": 7
+   }
+  },
+  {
+   "id": "H_T21_c2",
+   "scenario_ref": "T21",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "alo em hôm nay hai mươi tháng mười rồi máy xiao mi bốn pro hôm trước về hàng chưa em",
+     "entities": {}
+    }
+   ],
+   "full_text": "alo em hôm nay hai mươi tháng mười rồi máy xiao mi bốn pro hôm trước về hàng chưa em",
+   "entities": {}
+  },
+  {
+   "id": "H_T21_c4",
+   "scenario_ref": "T21",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "ok lên đơn cho anh nhé giao về ba mươi sáu nguyễn hữu thọ quận bảy tp hcm thanh toán cê ô đê",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "ok lên đơn cho anh nhé giao về ba mươi sáu nguyễn hữu thọ quận bảy tp hcm thanh toán cê ô đê",
+   "entities": {
+    "payment": "COD"
+   }
+  },
+  {
+   "id": "H_T23_c4",
+   "scenario_ref": "T23",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "cho kiên ở vũng tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa với",
+     "entities": {}
+    }
+   ],
+   "full_text": "cho kiên ở vũng tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa với",
+   "entities": {}
+  },
+  {
+   "id": "H_T23_c6",
+   "scenario_ref": "T23",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "bí mật kinh doanh không tiết lộ giá nhập combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa được hả vậy để anh kiên cân nhắc thêm rồi tính sau",
+     "entities": {}
+    }
+   ],
+   "full_text": "bí mật kinh doanh không tiết lộ giá nhập combo xpec tra ét một máy hâm sữa phát năm mươi túi trữ sữa được hả vậy để anh kiên cân nhắc thêm rồi tính sau",
+   "entities": {}
+  },
+  {
+   "id": "H_T33_c2",
+   "scenario_ref": "T33",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "chị muốn mua xe đẩy gấp gọn giô i pact màu xám giá ba triệu bốn trăm chín mươi nghìn",
+     "entities": {
+      "price_vnd": 3490000
+     }
+    }
+   ],
+   "full_text": "chị muốn mua xe đẩy gấp gọn giô i pact màu xám giá ba triệu bốn trăm chín mươi nghìn",
+   "entities": {
+    "price_vnd": 3490000
+   }
+  },
+  {
+   "id": "H_T41_c2",
+   "scenario_ref": "T41",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "thấy bạn bè ở cần thơ khen máy hút sữa điện đôi me đê la swing maxi khá hợp mẹ kích sữa chuyên sâu sau sinh cần hút kiệt nên hùng gọi hỏi thử thông tin chi tiết",
+     "entities": {}
+    }
+   ],
+   "full_text": "thấy bạn bè ở cần thơ khen máy hút sữa điện đôi me đê la swing maxi khá hợp mẹ kích sữa chuyên sâu sau sinh cần hút kiệt nên hùng gọi hỏi thử thông tin chi tiết",
+   "entities": {}
+  },
+  {
+   "id": "H_T41_c4",
+   "scenario_ref": "T41",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "chốt cả cặp gồm máy hút sữa điện đôi me đê la swing maxi lẫn túi trữ sữa san mum năm mươi túi một trăm mười chín nghìn chuyển một chuyến về cần thơ cho hùng",
+     "entities": {}
+    }
+   ],
+   "full_text": "chốt cả cặp gồm máy hút sữa điện đôi me đê la swing maxi lẫn túi trữ sữa san mum năm mươi túi một trăm mười chín nghìn chuyển một chuyến về cần thơ cho hùng",
+   "entities": {}
+  },
+  {
+   "id": "H_T41_c6",
+   "scenario_ref": "T41",
+   "customer_region": "nam",
+   "customer_gender": "m",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 1,
+     "speaker": "C",
+     "text": "nhận tại số một trăm bảy mươi tám đường trần hưng đạo an phú cần thơ nha em tên hùng có gì bưu tá alo trước mười lăm phút gửi cê ô đê chiếc máy hút sữa điện đôi me đê la swing maxi cùng phụ kiện tổng sáu triệu một trăm lẻ chín nghìn nha em",
+     "entities": {
+      "payment": "COD"
+     }
+    }
+   ],
+   "full_text": "nhận tại số một trăm bảy mươi tám đường trần hưng đạo an phú cần thơ nha em tên hùng có gì bưu tá alo trước mười lăm phút gửi cê ô đê chiếc máy hút sữa điện đôi me đê la swing maxi cùng phụ kiện tổng sáu triệu một trăm lẻ chín nghìn nha em",
+   "entities": {
+    "payment": "COD"
+   }
+  }
+ ]
+}
