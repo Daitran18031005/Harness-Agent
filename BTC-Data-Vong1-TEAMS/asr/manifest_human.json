@@ -1,494 +1,770 @@
 [
  {
-  "file": "Customer_human/Middle_male/T04_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T04_Luot_1.m4a",
   "gt_id": "H_T04_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T04_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T04_Luot_2.m4a",
   "gt_id": "H_T04_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T07_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T07_Luot_1.m4a",
   "gt_id": "H_T07_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T07_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T07_Luot_2.m4a",
   "gt_id": "H_T07_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T11_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T11_Luot_1.m4a",
   "gt_id": "H_T11_c1",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T11_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T11_Luot_2.m4a",
   "gt_id": "H_T11_c3",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T14_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T14_Luot_1.m4a",
   "gt_id": "H_T14_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T14_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T14_Luot_2.m4a",
   "gt_id": "H_T14_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T17_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T17_Luot_1.m4a",
   "gt_id": "H_T17_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T17_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T17_Luot_2.m4a",
   "gt_id": "H_T17_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T27_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T27_Luot_1.m4a",
   "gt_id": "H_T27_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T27_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T27_Luot_2.m4a",
   "gt_id": "H_T27_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T36_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T36_Luot_1.m4a",
   "gt_id": "H_T36_c2",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T36_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T36_Luot_2.m4a",
   "gt_id": "H_T36_c4",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T37_Luot_1.m4a",
+  "file": "Customer_human/Middle_male/id_T37_Luot_1.m4a",
   "gt_id": "H_T37_c1",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
  },
  {
-  "file": "Customer_human/Middle_male/T37_Luot_2.m4a",
+  "file": "Customer_human/Middle_male/id_T37_Luot_2.m4a",
   "gt_id": "H_T37_c3",
-  "source": "human",
-  "region": "trung"
+  "source": "real",
+  "region": "trung",
+  "gender": "m",
+  "folder": "Middle_male"
+ },
+ {
+  "file": "Customer_human/North_female/id_T06_Luot_1.m4a",
+  "gt_id": "H_T06_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T06_Luot_2.m4a",
+  "gt_id": "H_T06_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T10_Luot_1.m4a",
+  "gt_id": "H_T10_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T10_Luot_2.m4a",
+  "gt_id": "H_T10_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T13_Luot_1.m4a",
+  "gt_id": "H_T13_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T13_Luot_2.m4a",
+  "gt_id": "H_T13_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T25_Luot_1.m4a",
+  "gt_id": "H_T25_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T25_Luot_2.m4a",
+  "gt_id": "H_T25_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T30_Luot_1.m4a",
+  "gt_id": "H_T30_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T30_Luot_2.m4a",
+  "gt_id": "H_T30_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T30_Luot_3.m4a",
+  "gt_id": "H_T30_c6",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T33_Luot_1.m4a",
+  "gt_id": "H_T33_c2",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T33_Luot_2.m4a",
+  "gt_id": "H_T33_c4",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
+ },
+ {
+  "file": "Customer_human/North_female/id_T33_Luot_3.m4a",
+  "gt_id": "H_T33_c6",
+  "source": "real",
+  "region": "bac",
+  "gender": "f",
+  "folder": "North_female"
  },
  {
   "file": "Customer_human/North_male/id_T01_Luot_1.m4a",
   "gt_id": "H_T01_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T01_Luot_2.m4a",
   "gt_id": "H_T01_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T01_Luot_3.m4a",
   "gt_id": "H_T01_c6",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T01_Luot_4.m4a",
   "gt_id": "H_T01_c8",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T02_Luot_1.m4a",
   "gt_id": "H_T02_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T02_Luot_2.m4a",
   "gt_id": "H_T02_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T03_Luot_1.m4a",
   "gt_id": "H_T03_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T03_Luot_2.m4a",
   "gt_id": "H_T03_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T16_Luot_1.m4a",
   "gt_id": "H_T16_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T16_Luot_2.m4a",
   "gt_id": "H_T16_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T19_Luot_1.m4a",
   "gt_id": "H_T19_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T19_Luot_2.m4a",
   "gt_id": "H_T19_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T19_Luot_3.m4a",
   "gt_id": "H_T19_c6",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T26_Luot_1.m4a",
   "gt_id": "H_T26_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T26_Luot_2.m4a",
   "gt_id": "H_T26_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T31_Luot_1.m4a",
   "gt_id": "H_T31_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T31_Luot_2.m4a",
   "gt_id": "H_T31_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T31_Luot_3.m4a",
   "gt_id": "H_T31_c6",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T34_Luot_1.m4a",
   "gt_id": "H_T34_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T34_Luot_2.m4a",
   "gt_id": "H_T34_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T34_Luot_3.m4a",
   "gt_id": "H_T34_c6",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T38_Luot_1.m4a",
   "gt_id": "H_T38_c1",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T38_Luot_2.m4a",
   "gt_id": "H_T38_c3",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T38_Luot_3.m4a",
   "gt_id": "H_T38_c5",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T39_Luot_1.m4a",
   "gt_id": "H_T39_c1",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T39_Luot_2.m4a",
   "gt_id": "H_T39_c3",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T39_Luot_3.m4a",
   "gt_id": "H_T39_c5",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T40_Luot_1.m4a",
   "gt_id": "H_T40_c1",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T40_Luot_2.m4a",
   "gt_id": "H_T40_c3",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T42_Luot_1.m4a",
   "gt_id": "H_T42_c1",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T42_Luot_2.m4a",
   "gt_id": "H_T42_c3",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T44_Luot_1.m4a",
   "gt_id": "H_T44_c2",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/North_male/id_T44_Luot_2.m4a",
   "gt_id": "H_T44_c4",
-  "source": "human",
-  "region": "bac"
+  "source": "real",
+  "region": "bac",
+  "gender": "m",
+  "folder": "North_male"
  },
  {
   "file": "Customer_human/South_female/id_T05_Luot_1.m4a",
   "gt_id": "H_T05_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T05_Luot_2.m4a",
   "gt_id": "H_T05_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T08_Luot_1.m4a",
   "gt_id": "H_T08_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T08_Luot_2.m4a",
   "gt_id": "H_T08_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T22_Luot_1.m4a",
   "gt_id": "H_T22_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T22_Luot_2.m4a",
   "gt_id": "H_T22_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T28 Luot_1.m4a",
   "gt_id": "H_T28_c1",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T28 Luot_2.m4a",
   "gt_id": "H_T28_c3",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T29_Luot_1.m4a",
   "gt_id": "H_T29_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T29_Luot_2.m4a",
   "gt_id": "H_T29_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T32_Luot_1.m4a",
   "gt_id": "H_T32_c1",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T32_Luot_2.m4a",
   "gt_id": "H_T32_c3",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T32_Luot_3.m4a",
   "gt_id": "H_T32_c5",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T43_Luot_1.m4a",
   "gt_id": "H_T43_c1",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T43_Luot_2.m4a",
   "gt_id": "H_T43_c3",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T45_Luot_1.m4a",
   "gt_id": "H_T45_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_female/id_T45_Luot_2.m4a",
   "gt_id": "H_T45_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "f",
+  "folder": "South_female"
  },
  {
   "file": "Customer_human/South_male/Id_T24_Luot_2.m4a",
   "gt_id": "H_T24_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/Id_T24_Luot_4.m4a",
   "gt_id": "H_T24_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T12_Luot_2.m4a",
   "gt_id": "H_T12_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T12_Luot_4.m4a",
   "gt_id": "H_T12_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T15_Luot_2.m4a",
   "gt_id": "H_T15_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T15_Luot_4.m4a",
   "gt_id": "H_T15_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T18_Luot_2.m4a",
   "gt_id": "H_T18_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T18_Luot_4.m4a",
   "gt_id": "H_T18_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T21_Luot_2.m4a",
   "gt_id": "H_T21_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T21_Luot_4.m4a",
   "gt_id": "H_T21_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T23_Luot_4.m4a",
   "gt_id": "H_T23_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T23_Luot_6.m4a",
   "gt_id": "H_T23_c6",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T33_Luot_2.m4a",
   "gt_id": "H_T33_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T41_Luot_2.m4a",
   "gt_id": "H_T41_c2",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T41_Luot_4.m4a",
   "gt_id": "H_T41_c4",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  },
  {
   "file": "Customer_human/South_male/id_T41_Luot_6.m4a",
   "gt_id": "H_T41_c6",
-  "source": "human",
-  "region": "nam"
+  "source": "real",
+  "region": "nam",
+  "gender": "m",
+  "folder": "South_male"
  }
 ]

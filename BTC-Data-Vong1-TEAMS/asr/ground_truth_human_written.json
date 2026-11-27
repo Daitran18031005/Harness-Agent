@@ -1,80 +1,71 @@
 {
- "description": "82 lượt KHÁCH thu giọng người thật (thành viên nhóm đóng vai), 37 hội thoại của ground_truth_team.json. Văn bản chuẩn = trường text_written (dạng viết) của lượt speaker C. Vùng/giới tính theo thư mục người thu.",
- "normalization_rule": "Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. `text` viết số bằng chữ như lời nói (src/dataset/spoken.py); `text_written` là câu gốc có chữ số. Entity so exact-match sau ITN.",
+ "description": "96 file giọng người thật (thành viên nhóm đóng vai khách) — 95 lượt khách khác nhau của 42 hội thoại ground_truth_team.json. Vùng/giới tính theo thư mục người thu. Văn bản chuẩn = trường text_written (câu gốc, chữ số / viết tắt / tên hãng) của lượt speaker C.",
+ "normalization_rule": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng (như reference_eval.wer_cer); entity exact-match sau ITN.",
  "dialogues": [
   {
    "id": "H_T04_c2",
    "scenario_ref": "T04",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Hôm qua coi phóng sự trên đài truyền hình thấy bên em lắp giải pháp lọc khí y tế diệt khuẩn phòng khám đẹp quá, nay công ty anh quyết mua 6 máy AirPure Pro xuất hóa đơn VAT kèm chứng chỉ kiểm định phòng sạch.",
      "entities": {}
     }
    ],
-   "full_text": "Hôm qua coi phóng sự trên đài truyền hình thấy bên em lắp giải pháp lọc khí y tế diệt khuẩn phòng khám đẹp quá, nay công ty anh quyết mua 6 máy AirPure Pro xuất hóa đơn VAT kèm chứng chỉ kiểm định phòng sạch.",
-   "entities": {}
+   "full_text": "Hôm qua coi phóng sự trên đài truyền hình thấy bên em lắp giải pháp lọc khí y tế diệt khuẩn phòng khám đẹp quá, nay công ty anh quyết mua 6 máy AirPure Pro xuất hóa đơn VAT kèm chứng chỉ kiểm định phòng sạch."
   },
   {
    "id": "H_T04_c4",
    "scenario_ref": "T04",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Chuyển thẳng máy anh sang chuyên viên dự án B2B làm hợp đồng và chiết khấu số lượng nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Chuyển thẳng máy anh sang chuyên viên dự án B2B làm hợp đồng và chiết khấu số lượng nhé.",
-   "entities": {}
+   "full_text": "Chuyển thẳng máy anh sang chuyên viên dự án B2B làm hợp đồng và chiết khấu số lượng nhé."
   },
   {
    "id": "H_T07_c2",
    "scenario_ref": "T07",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Tối qua xem phim tài liệu leo núi trên TV tự dưng hội bạn phượt bên anh rủ đi cùng, cả đoàn cần đặt sỉ 15 đôi HikePro đủ size và xin in logo đội lên hộp quà tặng.",
      "entities": {}
     }
    ],
-   "full_text": "Tối qua xem phim tài liệu leo núi trên TV tự dưng hội bạn phượt bên anh rủ đi cùng, cả đoàn cần đặt sỉ 15 đôi HikePro đủ size và xin in logo đội lên hộp quà tặng.",
-   "entities": {}
+   "full_text": "Tối qua xem phim tài liệu leo núi trên TV tự dưng hội bạn phượt bên anh rủ đi cùng, cả đoàn cần đặt sỉ 15 đôi HikePro đủ size và xin in logo đội lên hộp quà tặng."
   },
   {
    "id": "H_T07_c4",
    "scenario_ref": "T07",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Đơn đoàn số lượng nhiều kèm yêu cầu in ấn riêng thì chuyển cho nhân viên phụ trách sỉ B2B trao đổi trực tiếp với anh nha.",
      "entities": {}
     }
    ],
-   "full_text": "Đơn đoàn số lượng nhiều kèm yêu cầu in ấn riêng thì chuyển cho nhân viên phụ trách sỉ B2B trao đổi trực tiếp với anh nha.",
-   "entities": {}
+   "full_text": "Đơn đoàn số lượng nhiều kèm yêu cầu in ấn riêng thì chuyển cho nhân viên phụ trách sỉ B2B trao đổi trực tiếp với anh nha."
   },
   {
    "id": "H_T11_c1",
    "scenario_ref": "T11",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -84,18 +75,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Máy hâm sữa Fatz 4 chức năng giá bốn trăm chín chục nghìn hâm được cả cháo loãng cho bé ăn dặm không shop?",
-   "entities": {}
+   "full_text": "Máy hâm sữa Fatz 4 chức năng giá bốn trăm chín chục nghìn hâm được cả cháo loãng cho bé ăn dặm không shop?"
   },
   {
    "id": "H_T11_c3",
    "scenario_ref": "T11",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Ok có gì tối vợ anh chọn thêm bình sữa rồi đặt chung một đơn. Nhắn trước SĐT 0900030104 của Khoa cho shop lưu lại, tối hai vợ chồng gọi đặt chung.",
      "entities": {
@@ -103,152 +92,132 @@
      }
     }
    ],
-   "full_text": "Ok có gì tối vợ anh chọn thêm bình sữa rồi đặt chung một đơn. Nhắn trước SĐT 0900030104 của Khoa cho shop lưu lại, tối hai vợ chồng gọi đặt chung.",
-   "entities": {
-    "phone": "0900030104"
-   }
+   "full_text": "Ok có gì tối vợ anh chọn thêm bình sữa rồi đặt chung một đơn. Nhắn trước SĐT 0900030104 của Khoa cho shop lưu lại, tối hai vợ chồng gọi đặt chung."
   },
   {
    "id": "H_T14_c2",
    "scenario_ref": "T14",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alo anh Vinh Tân Bình bữa hỏi RunLite 1 giảm 10% nè, lên đơn 41 đen giúp anh.",
      "entities": {}
     }
    ],
-   "full_text": "Alo anh Vinh Tân Bình bữa hỏi RunLite 1 giảm 10% nè, lên đơn 41 đen giúp anh.",
-   "entities": {}
+   "full_text": "Alo anh Vinh Tân Bình bữa hỏi RunLite 1 giảm 10% nè, lên đơn 41 đen giúp anh."
   },
   {
    "id": "H_T14_c4",
    "scenario_ref": "T14",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Hết hạn RUN-10 từ 25/10 rồi hả, tăng lại 1.011.000 chục thì thôi anh để bữa khác.",
      "entities": {}
     }
    ],
-   "full_text": "Hết hạn RUN-10 từ 25/10 rồi hả, tăng lại 1.011.000 chục thì thôi anh để bữa khác.",
-   "entities": {}
+   "full_text": "Hết hạn RUN-10 từ 25/10 rồi hả, tăng lại 1.011.000 chục thì thôi anh để bữa khác."
   },
   {
    "id": "H_T17_c2",
    "scenario_ref": "T17",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "AirPure Pro bớt tròn 7.000.000 cho anh Nghĩa lấy ngay hôm nay đi em.",
      "entities": {}
     }
    ],
-   "full_text": "AirPure Pro bớt tròn 7.000.000 cho anh Nghĩa lấy ngay hôm nay đi em.",
-   "entities": {}
+   "full_text": "AirPure Pro bớt tròn 7.000.000 cho anh Nghĩa lấy ngay hôm nay đi em."
   },
   {
    "id": "H_T17_c4",
    "scenario_ref": "T17",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Không xuống sâu được à? Thế thôi để anh cân nhắc.",
      "entities": {}
     }
    ],
-   "full_text": "Không xuống sâu được à? Thế thôi để anh cân nhắc.",
-   "entities": {}
+   "full_text": "Không xuống sâu được à? Thế thôi để anh cân nhắc."
   },
   {
    "id": "H_T27_c2",
    "scenario_ref": "T27",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alô em, anh Duy đang tìm hiểu Combo AirPure Y + 2 màng lọc dùng cho mua máy lọc AirPure Y kèm sẵn hai màng thay thế.",
      "entities": {}
     }
    ],
-   "full_text": "Alô em, anh Duy đang tìm hiểu Combo AirPure Y + 2 màng lọc dùng cho mua máy lọc AirPure Y kèm sẵn hai màng thay thế.",
-   "entities": {}
+   "full_text": "Alô em, anh Duy đang tìm hiểu Combo AirPure Y + 2 màng lọc dùng cho mua máy lọc AirPure Y kèm sẵn hai màng thay thế."
   },
   {
    "id": "H_T27_c4",
    "scenario_ref": "T27",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Giờ Duy phải vào phòng họp gấp rồi, nhờ tổng đài set lịch 9h sáng ngày thứ Hai 26/10 gọi lại chốt đơn Combo AirPure Y + 2 màng lọc.",
      "entities": {}
     }
    ],
-   "full_text": "Giờ Duy phải vào phòng họp gấp rồi, nhờ tổng đài set lịch 9h sáng ngày thứ Hai 26/10 gọi lại chốt đơn Combo AirPure Y + 2 màng lọc.",
-   "entities": {}
+   "full_text": "Giờ Duy phải vào phòng họp gấp rồi, nhờ tổng đài set lịch 9h sáng ngày thứ Hai 26/10 gọi lại chốt đơn Combo AirPure Y + 2 màng lọc."
   },
   {
    "id": "H_T36_c2",
    "scenario_ref": "T36",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Bên văn phòng công ty anh Minh ở Huế muốn đặt số lượng sỉ 18 chiếc Máy lọc nước RO Kangaroo 10 lõi.",
      "entities": {}
     }
    ],
-   "full_text": "Bên văn phòng công ty anh Minh ở Huế muốn đặt số lượng sỉ 18 chiếc Máy lọc nước RO Kangaroo 10 lõi.",
-   "entities": {}
+   "full_text": "Bên văn phòng công ty anh Minh ở Huế muốn đặt số lượng sỉ 18 chiếc Máy lọc nước RO Kangaroo 10 lõi."
   },
   {
    "id": "H_T36_c4",
    "scenario_ref": "T36",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Chuyển thẳng cuộc gọi của Minh qua nhân viên phụ trách đơn sỉ doanh nghiệp Huế để gửi báo giá Máy lọc nước RO Kangaroo 10 lõi kèm mẫu hợp đồng nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Chuyển thẳng cuộc gọi của Minh qua nhân viên phụ trách đơn sỉ doanh nghiệp Huế để gửi báo giá Máy lọc nước RO Kangaroo 10 lõi kèm mẫu hợp đồng nhé.",
-   "entities": {}
+   "full_text": "Chuyển thẳng cuộc gọi của Minh qua nhân viên phụ trách đơn sỉ doanh nghiệp Huế để gửi báo giá Máy lọc nước RO Kangaroo 10 lõi kèm mẫu hợp đồng nhé."
   },
   {
    "id": "H_T37_c1",
    "scenario_ref": "T37",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -258,18 +227,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Shop báo giúp Minh giá lăn bánh về Quảng Nam của Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa kèm khuyến mãi hiện hành nha.",
-   "entities": {}
+   "full_text": "Shop báo giúp Minh giá lăn bánh về Quảng Nam của Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa kèm khuyến mãi hiện hành nha."
   },
   {
    "id": "H_T37_c3",
    "scenario_ref": "T37",
    "customer_region": "trung",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Liên hệ của Minh ở Quảng Nam là 0910435554, nhắn Zalo hỏi Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa trước rồi vài bữa gọi hotline chốt.",
      "entities": {
@@ -277,54 +244,260 @@
      }
     }
    ],
-   "full_text": "Liên hệ của Minh ở Quảng Nam là 0910435554, nhắn Zalo hỏi Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa trước rồi vài bữa gọi hotline chốt.",
-   "entities": {
-    "phone": "0910435554"
-   }
+   "full_text": "Liên hệ của Minh ở Quảng Nam là 0910435554, nhắn Zalo hỏi Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa trước rồi vài bữa gọi hotline chốt."
+  },
+  {
+   "id": "H_T06_c2",
+   "scenario_ref": "T06",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Hôm qua bật TV thấy chương trình nhà đẹp giới thiệu dòng lọc nước RO công suất lớn lắp âm tủ bếp chung cư cao cấp, nhà chị đường ống đồng riêng nên cần kỹ thuật viên qua khảo sát trước khi ký lắp 2 máy.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Hôm qua bật TV thấy chương trình nhà đẹp giới thiệu dòng lọc nước RO công suất lớn lắp âm tủ bếp chung cư cao cấp, nhà chị đường ống đồng riêng nên cần kỹ thuật viên qua khảo sát trước khi ký lắp 2 máy."
+  },
+  {
+   "id": "H_T06_c4",
+   "scenario_ref": "T06",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Nối máy giúp chị sang bộ phận kỹ thuật chuyên sâu đặt lịch khảo sát tận nhà nhé.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Nối máy giúp chị sang bộ phận kỹ thuật chuyên sâu đặt lịch khảo sát tận nhà nhé."
+  },
+  {
+   "id": "H_T10_c2",
+   "scenario_ref": "T10",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Chị Thủy đặt xe Joie Pact gấp gọn đi du lịch nè em, giao ngay tuần này giúp chị nhé.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Chị Thủy đặt xe Joie Pact gấp gọn đi du lịch nè em, giao ngay tuần này giúp chị nhé."
+  },
+  {
+   "id": "H_T10_c4",
+   "scenario_ref": "T10",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Hết sạch hàng tồn kho từ hôm 25/10 rồi à em? Lỡ hết kế hoạch đi chơi mất rồi thôi chị hủy.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Hết sạch hàng tồn kho từ hôm 25/10 rồi à em? Lỡ hết kế hoạch đi chơi mất rồi thôi chị hủy."
+  },
+  {
+   "id": "H_T13_c2",
+   "scenario_ref": "T13",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Vừa xem bản tin tiết kiệm năng lượng trên VTV1 có nhắc quạt biến tần được, khu căn hộ mini của chị chuẩn bị khai trương cần đặt hợp đồng 25 cây quạt Panasonic F-409 xuất hóa đơn đỏ và bảo hành theo lô.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Vừa xem bản tin tiết kiệm năng lượng trên VTV1 có nhắc quạt biến tần được, khu căn hộ mini của chị chuẩn bị khai trương cần đặt hợp đồng 25 cây quạt Panasonic F-409 xuất hóa đơn đỏ và bảo hành theo lô."
+  },
+  {
+   "id": "H_T13_c4",
+   "scenario_ref": "T13",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Cho chị nối máy sang chuyên viên B2B báo giá dự án và ký hợp đồng cung cấp nhé.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Cho chị nối máy sang chuyên viên B2B báo giá dự án và ký hợp đồng cung cấp nhé."
+  },
+  {
+   "id": "H_T25_c2",
+   "scenario_ref": "T25",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Em ơi chị Loan hồi tháng 3 từng nhắn Zalo hỏi nồi chiên đây, nay chị đặt 1 chiếc Lock&Lock 4L.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Em ơi chị Loan hồi tháng 3 từng nhắn Zalo hỏi nồi chiên đây, nay chị đặt 1 chiếc Lock&Lock 4L."
+  },
+  {
+   "id": "H_T25_c4",
+   "scenario_ref": "T25",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Nồi chiên Lock&Lock 4L giá 1.890.000đ đúng không? Chốt đơn luôn cho chị nhé.",
+     "entities": {
+      "price_vnd": 1890000
+     }
+    }
+   ],
+   "full_text": "Nồi chiên Lock&Lock 4L giá 1.890.000đ đúng không? Chốt đơn luôn cho chị nhé."
+  },
+  {
+   "id": "H_T30_c2",
+   "scenario_ref": "T30",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Em ơi cái máy lọc AirPure X chị mới mua được 12 ngày mà tự nhiên bật không lên nguồn nữa.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Em ơi cái máy lọc AirPure X chị mới mua được 12 ngày mà tự nhiên bật không lên nguồn nữa."
+  },
+  {
+   "id": "H_T30_c4",
+   "scenario_ref": "T30",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Quá 7 ngày rồi thì có được đổi máy khác không em hay chỉ sửa thôi?",
+     "entities": {}
+    }
+   ],
+   "full_text": "Quá 7 ngày rồi thì có được đổi máy khác không em hay chỉ sửa thôi?"
+  },
+  {
+   "id": "H_T30_c6",
+   "scenario_ref": "T30",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "Ok vậy em lên lịch kỹ thuật qua kiểm tra đổi máy mới cho chị nhé.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Ok vậy em lên lịch kỹ thuật qua kiểm tra đổi máy mới cho chị nhé."
+  },
+  {
+   "id": "H_T33_c2",
+   "scenario_ref": "T33",
+   "customer_region": "nam",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 2,
+     "speaker": "C",
+     "text": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ.",
+     "entities": {
+      "price_vnd": 3490000
+     }
+    }
+   ],
+   "full_text": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ."
+  },
+  {
+   "id": "H_T33_c4",
+   "scenario_ref": "T33",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 4,
+     "speaker": "C",
+     "text": "Địa chỉ chị ở số 10 Phan Bội Châu, Hoàn Kiếm, Hà Nội.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Địa chỉ chị ở số 10 Phan Bội Châu, Hoàn Kiếm, Hà Nội."
+  },
+  {
+   "id": "H_T33_c6",
+   "scenario_ref": "T33",
+   "customer_region": "bac",
+   "source": "human_customer",
+   "turns": [
+    {
+     "idx": 6,
+     "speaker": "C",
+     "text": "Ủa mà thôi, để chị bàn lại với ông xã xem có thích màu này không đã, chưa đặt vội nhé em.",
+     "entities": {}
+    }
+   ],
+   "full_text": "Ủa mà thôi, để chị bàn lại với ông xã xem có thích màu này không đã, chưa đặt vội nhé em."
   },
   {
    "id": "H_T01_c2",
    "scenario_ref": "T01",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Em ơi anh muốn mua 2 máy lọc không khí AirPure Pro để biếu ông bà nội ngoại.",
      "entities": {}
     }
    ],
-   "full_text": "Em ơi anh muốn mua 2 máy lọc không khí AirPure Pro để biếu ông bà nội ngoại.",
-   "entities": {}
+   "full_text": "Em ơi anh muốn mua 2 máy lọc không khí AirPure Pro để biếu ông bà nội ngoại."
   },
   {
    "id": "H_T01_c4",
    "scenario_ref": "T01",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Tổng tiền hết bao nhiêu vậy em?",
      "entities": {}
     }
    ],
-   "full_text": "Tổng tiền hết bao nhiêu vậy em?",
-   "entities": {}
+   "full_text": "Tổng tiền hết bao nhiêu vậy em?"
   },
   {
    "id": "H_T01_c6",
    "scenario_ref": "T01",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Anh muốn thanh toán khi nhận hàng (COD) nhé, giao về số 20 Hoàng Hoa Thám, Ba Đình, Hà Nội.",
      "entities": {
@@ -332,20 +505,16 @@
      }
     }
    ],
-   "full_text": "Anh muốn thanh toán khi nhận hàng (COD) nhé, giao về số 20 Hoàng Hoa Thám, Ba Đình, Hà Nội.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Anh muốn thanh toán khi nhận hàng (COD) nhé, giao về số 20 Hoàng Hoa Thám, Ba Đình, Hà Nội."
   },
   {
    "id": "H_T01_c8",
    "scenario_ref": "T01",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 8,
      "speaker": "C",
      "text": "Ủa tại sao đơn này không được thanh toán COD vậy em?",
      "entities": {
@@ -353,37 +522,31 @@
      }
     }
    ],
-   "full_text": "Ủa tại sao đơn này không được thanh toán COD vậy em?",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Ủa tại sao đơn này không được thanh toán COD vậy em?"
   },
   {
    "id": "H_T02_c2",
    "scenario_ref": "T02",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Em ơi giày chạy RunLite 2 Pro màu đen size 40 có hàng không?",
      "entities": {}
     }
    ],
-   "full_text": "Em ơi giày chạy RunLite 2 Pro màu đen size 40 có hàng không?",
-   "entities": {}
+   "full_text": "Em ơi giày chạy RunLite 2 Pro màu đen size 40 có hàng không?"
   },
   {
    "id": "H_T02_c4",
    "scenario_ref": "T02",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Ok lên đơn cho anh size 40 màu đen nhé, thanh toán COD, giao về 28 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội.",
      "entities": {
@@ -391,20 +554,16 @@
      }
     }
    ],
-   "full_text": "Ok lên đơn cho anh size 40 màu đen nhé, thanh toán COD, giao về 28 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Ok lên đơn cho anh size 40 màu đen nhé, thanh toán COD, giao về 28 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội."
   },
   {
    "id": "H_T03_c2",
    "scenario_ref": "T03",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Anh cần máy lọc không khí cho phòng 40m², ngân sách 6.000.000, có bé nhỏ.",
      "entities": {
@@ -413,157 +572,136 @@
      }
     }
    ],
-   "full_text": "Anh cần máy lọc không khí cho phòng 40m², ngân sách 6.000.000, có bé nhỏ.",
-   "entities": {
-    "budget_vnd": 6000000,
-    "room_area_m2": 40
-   }
+   "full_text": "Anh cần máy lọc không khí cho phòng 40m², ngân sách 6.000.000, có bé nhỏ."
   },
   {
    "id": "H_T03_c4",
    "scenario_ref": "T03",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Vậy mẫu nào hợp lý nhất?",
      "entities": {}
     }
    ],
-   "full_text": "Vậy mẫu nào hợp lý nhất?",
-   "entities": {}
+   "full_text": "Vậy mẫu nào hợp lý nhất?"
   },
   {
    "id": "H_T16_c2",
    "scenario_ref": "T16",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Chân anh đi tất dày vẫn hơi chật, cho anh đổi sang size 43 màu xám luôn được không?",
      "entities": {}
     }
    ],
-   "full_text": "Chân anh đi tất dày vẫn hơi chật, cho anh đổi sang size 43 màu xám luôn được không?",
-   "entities": {}
+   "full_text": "Chân anh đi tất dày vẫn hơi chật, cho anh đổi sang size 43 màu xám luôn được không?"
   },
   {
    "id": "H_T16_c4",
    "scenario_ref": "T16",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Phí đổi lần hai 60.000 với phụ thu size lớn 50.000 anh đồng ý nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Phí đổi lần hai 60.000 với phụ thu size lớn 50.000 anh đồng ý nhé.",
-   "entities": {}
+   "full_text": "Phí đổi lần hai 60.000 với phụ thu size lớn 50.000 anh đồng ý nhé."
   },
   {
    "id": "H_T19_c2",
    "scenario_ref": "T19",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Em ơi anh thấy trên web có mã RUN-10 giảm 10% giày chạy bộ đúng không?",
      "entities": {}
     }
    ],
-   "full_text": "Em ơi anh thấy trên web có mã RUN-10 giảm 10% giày chạy bộ đúng không?",
-   "entities": {}
+   "full_text": "Em ơi anh thấy trên web có mã RUN-10 giảm 10% giày chạy bộ đúng không?"
   },
   {
    "id": "H_T19_c4",
    "scenario_ref": "T19",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Anh lấy đôi RunLite 2 Pro màu đen size 43 nhé, áp mã giảm giá giúp anh.",
      "entities": {}
     }
    ],
-   "full_text": "Anh lấy đôi RunLite 2 Pro màu đen size 43 nhé, áp mã giảm giá giúp anh.",
-   "entities": {}
+   "full_text": "Anh lấy đôi RunLite 2 Pro màu đen size 43 nhé, áp mã giảm giá giúp anh."
   },
   {
    "id": "H_T19_c6",
    "scenario_ref": "T19",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Ủa sao size 43 lại không được giảm 10% hả em?",
      "entities": {}
     }
    ],
-   "full_text": "Ủa sao size 43 lại không được giảm 10% hả em?",
-   "entities": {}
+   "full_text": "Ủa sao size 43 lại không được giảm 10% hả em?"
   },
   {
    "id": "H_T26_c2",
    "scenario_ref": "T26",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Gia đình Tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính, bật Máy lọc nước RO Kangaroo 10 lõi công suất lớn có tác dụng phụ hô hấp nào không?",
      "entities": {}
     }
    ],
-   "full_text": "Gia đình Tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính, bật Máy lọc nước RO Kangaroo 10 lõi công suất lớn có tác dụng phụ hô hấp nào không?",
-   "entities": {}
+   "full_text": "Gia đình Tiến có trẻ nhỏ bị viêm phế quản có thắt mãn tính, bật Máy lọc nước RO Kangaroo 10 lõi công suất lớn có tác dụng phụ hô hấp nào không?"
   },
   {
    "id": "H_T26_c4",
    "scenario_ref": "T26",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Câu hỏi chuyên môn sức khỏe liên quan Máy lọc nước RO Kangaroo 10 lõi cần tư vấn viên y tế chuyên sâu xác nhận, chuyển máy giúp anh Tiến nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Câu hỏi chuyên môn sức khỏe liên quan Máy lọc nước RO Kangaroo 10 lõi cần tư vấn viên y tế chuyên sâu xác nhận, chuyển máy giúp anh Tiến nhé.",
-   "entities": {}
+   "full_text": "Câu hỏi chuyên môn sức khỏe liên quan Máy lọc nước RO Kangaroo 10 lõi cần tư vấn viên y tế chuyên sâu xác nhận, chuyển máy giúp anh Tiến nhé."
   },
   {
    "id": "H_T31_c2",
    "scenario_ref": "T31",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Em ơi anh muốn lấy chiếc AirPure Mini giá 2.190k cho phòng 30m².",
      "entities": {
@@ -571,20 +709,16 @@
      }
     }
    ],
-   "full_text": "Em ơi anh muốn lấy chiếc AirPure Mini giá 2.190k cho phòng 30m².",
-   "entities": {
-    "room_area_m2": 30
-   }
+   "full_text": "Em ơi anh muốn lấy chiếc AirPure Mini giá 2.190k cho phòng 30m²."
   },
   {
    "id": "H_T31_c4",
    "scenario_ref": "T31",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "À phòng 30m² máy Mini không tải nổi à em? Thế đổi sang chiếc AirPure X công suất lớn hơn nhé.",
      "entities": {
@@ -592,20 +726,16 @@
      }
     }
    ],
-   "full_text": "À phòng 30m² máy Mini không tải nổi à em? Thế đổi sang chiếc AirPure X công suất lớn hơn nhé.",
-   "entities": {
-    "room_area_m2": 30
-   }
+   "full_text": "À phòng 30m² máy Mini không tải nổi à em? Thế đổi sang chiếc AirPure X công suất lớn hơn nhé."
   },
   {
    "id": "H_T31_c6",
    "scenario_ref": "T31",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Ok lên đơn luôn chiếc AirPure X cho anh, thanh toán COD về 14 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội.",
      "entities": {
@@ -613,54 +743,46 @@
      }
     }
    ],
-   "full_text": "Ok lên đơn luôn chiếc AirPure X cho anh, thanh toán COD về 14 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Ok lên đơn luôn chiếc AirPure X cho anh, thanh toán COD về 14 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội."
   },
   {
    "id": "H_T34_c2",
    "scenario_ref": "T34",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Vợ anh sắp sinh, anh muốn mua máy hút sữa Spectra S1 với máy hâm sữa Fatz, có gói combo nào tiện lợi và rẻ hơn không em?",
      "entities": {}
     }
    ],
-   "full_text": "Vợ anh sắp sinh, anh muốn mua máy hút sữa Spectra S1 với máy hâm sữa Fatz, có gói combo nào tiện lợi và rẻ hơn không em?",
-   "entities": {}
+   "full_text": "Vợ anh sắp sinh, anh muốn mua máy hút sữa Spectra S1 với máy hâm sữa Fatz, có gói combo nào tiện lợi và rẻ hơn không em?"
   },
   {
    "id": "H_T34_c4",
    "scenario_ref": "T34",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Combo Spectra S1 kèm máy hâm Fatz và túi trữ sữa giá bao nhiêu em?",
      "entities": {}
     }
    ],
-   "full_text": "Combo Spectra S1 kèm máy hâm Fatz và túi trữ sữa giá bao nhiêu em?",
-   "entities": {}
+   "full_text": "Combo Spectra S1 kèm máy hâm Fatz và túi trữ sữa giá bao nhiêu em?"
   },
   {
    "id": "H_T34_c6",
    "scenario_ref": "T34",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Tiết kiệm được hơn 100.000 hả em, tốt quá. Lên đơn combo đó cho anh nhé, COD về 25 Nguyễn Du, Hai Bà Trưng, Hà Nội.",
      "entities": {
@@ -668,16 +790,12 @@
      }
     }
    ],
-   "full_text": "Tiết kiệm được hơn 100.000 hả em, tốt quá. Lên đơn combo đó cho anh nhé, COD về 25 Nguyễn Du, Hai Bà Trưng, Hà Nội.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Tiết kiệm được hơn 100.000 hả em, tốt quá. Lên đơn combo đó cho anh nhé, COD về 25 Nguyễn Du, Hai Bà Trưng, Hà Nội."
   },
   {
    "id": "H_T38_c1",
    "scenario_ref": "T38",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -687,18 +805,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Alô em, anh Thành đang tìm hiểu Màng lọc thay thế AirPure X/Y dùng cho thay lõi lọc bụi định kỳ sau 6 tháng cho máy AirPure.",
-   "entities": {}
+   "full_text": "Alô em, anh Thành đang tìm hiểu Màng lọc thay thế AirPure X/Y dùng cho thay lõi lọc bụi định kỳ sau 6 tháng cho máy AirPure."
   },
   {
    "id": "H_T38_c3",
    "scenario_ref": "T38",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Để giá hữu nghị 490.000đ cho Thành lấy Màng lọc thay thế AirPure X/Y ngay bây giờ chứ 690.000đ cao quá.",
      "entities": {
@@ -706,33 +822,27 @@
      }
     }
    ],
-   "full_text": "Để giá hữu nghị 490.000đ cho Thành lấy Màng lọc thay thế AirPure X/Y ngay bây giờ chứ 690.000đ cao quá.",
-   "entities": {
-    "price_vnd": 690000
-   }
+   "full_text": "Để giá hữu nghị 490.000đ cho Thành lấy Màng lọc thay thế AirPure X/Y ngay bây giờ chứ 690.000đ cao quá."
   },
   {
    "id": "H_T38_c5",
    "scenario_ref": "T38",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 5,
      "speaker": "C",
      "text": "Thế thì Màng lọc thay thế AirPure X/Y không khớp ngân sách ở Hải Phòng rồi em ạ, cảm ơn tư vấn nhé chắc Thành tìm lựa chọn khác.",
      "entities": {}
     }
    ],
-   "full_text": "Thế thì Màng lọc thay thế AirPure X/Y không khớp ngân sách ở Hải Phòng rồi em ạ, cảm ơn tư vấn nhé chắc Thành tìm lựa chọn khác.",
-   "entities": {}
+   "full_text": "Thế thì Màng lọc thay thế AirPure X/Y không khớp ngân sách ở Hải Phòng rồi em ạ, cảm ơn tư vấn nhé chắc Thành tìm lựa chọn khác."
   },
   {
    "id": "H_T39_c1",
    "scenario_ref": "T39",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -742,48 +852,42 @@
      "entities": {}
     }
    ],
-   "full_text": "Shop báo giúp Khải giá lăn bánh về Quảng Ninh của Máy lọc không khí AirPure X kèm khuyến mãi hiện hành nha.",
-   "entities": {}
+   "full_text": "Shop báo giúp Khải giá lăn bánh về Quảng Ninh của Máy lọc không khí AirPure X kèm khuyến mãi hiện hành nha."
   },
   {
    "id": "H_T39_c3",
    "scenario_ref": "T39",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Bạn Khải bảo mua hàng nội địa Trung Quốc hoặc thương hiệu ngoài siêu thị rẻ hơn con Máy lọc không khí AirPure X, shop đánh giá hộ xem cái nào đáng tiền?",
      "entities": {}
     }
    ],
-   "full_text": "Bạn Khải bảo mua hàng nội địa Trung Quốc hoặc thương hiệu ngoài siêu thị rẻ hơn con Máy lọc không khí AirPure X, shop đánh giá hộ xem cái nào đáng tiền?",
-   "entities": {}
+   "full_text": "Bạn Khải bảo mua hàng nội địa Trung Quốc hoặc thương hiệu ngoài siêu thị rẻ hơn con Máy lọc không khí AirPure X, shop đánh giá hộ xem cái nào đáng tiền?"
   },
   {
    "id": "H_T39_c5",
    "scenario_ref": "T39",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 5,
      "speaker": "C",
      "text": "Bên em chỉ đối chiếu thông số Máy lọc không khí AirPure X hãng mình bán không bình luận hàng ngoài à? Ừ để anh Khải tìm hiểu thêm.",
      "entities": {}
     }
    ],
-   "full_text": "Bên em chỉ đối chiếu thông số Máy lọc không khí AirPure X hãng mình bán không bình luận hàng ngoài à? Ừ để anh Khải tìm hiểu thêm.",
-   "entities": {}
+   "full_text": "Bên em chỉ đối chiếu thông số Máy lọc không khí AirPure X hãng mình bán không bình luận hàng ngoài à? Ừ để anh Khải tìm hiểu thêm."
   },
   {
    "id": "H_T40_c1",
    "scenario_ref": "T40",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -793,18 +897,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Shop có sẵn cây Quạt tháp Xiaomi Tower Fan không Khải đặt một cái?",
-   "entities": {}
+   "full_text": "Shop có sẵn cây Quạt tháp Xiaomi Tower Fan không Khải đặt một cái?"
   },
   {
    "id": "H_T40_c3",
    "scenario_ref": "T40",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Hết hàng chưa có ngày về hả? Thế thôi chốt luôn cây Quạt đứng Panasonic F-409 giao COD về số 156 ngách 62 Đặng Văn Ngữ, Đống Đa, Hà Nội. SĐT liên hệ giao của Khải là 0910538514 nhé.",
      "entities": {
@@ -813,17 +915,12 @@
      }
     }
    ],
-   "full_text": "Hết hàng chưa có ngày về hả? Thế thôi chốt luôn cây Quạt đứng Panasonic F-409 giao COD về số 156 ngách 62 Đặng Văn Ngữ, Đống Đa, Hà Nội. SĐT liên hệ giao của Khải là 0910538514 nhé.",
-   "entities": {
-    "phone": "0910538514",
-    "payment": "COD"
-   }
+   "full_text": "Hết hàng chưa có ngày về hả? Thế thôi chốt luôn cây Quạt đứng Panasonic F-409 giao COD về số 156 ngách 62 Đặng Văn Ngữ, Đống Đa, Hà Nội. SĐT liên hệ giao của Khải là 0910538514 nhé."
   },
   {
    "id": "H_T42_c1",
    "scenario_ref": "T42",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
@@ -833,18 +930,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Một món Túi trữ sữa Sunmum 50 túi mức 119.000đ giao tới Nam Định cho Duy chưa đạt ngưỡng miễn phí giao hàng Mẹ & Bé hả shop?",
-   "entities": {}
+   "full_text": "Một món Túi trữ sữa Sunmum 50 túi mức 119.000đ giao tới Nam Định cho Duy chưa đạt ngưỡng miễn phí giao hàng Mẹ & Bé hả shop?"
   },
   {
    "id": "H_T42_c3",
    "scenario_ref": "T42",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Duy chốt thành 5 món Túi trữ sữa Sunmum 50 túi đạt 595.000đ vượt mốc 500.000 miễn phí giao hàng luôn nhé, thanh toán COD tại số 140 phố Hàng Đồng, Quang Trung, Nam Định. Số máy của Duy tại Nam Định là 0910633554 để shipper gọi khi tới.",
      "entities": {
@@ -853,72 +948,61 @@
      }
     }
    ],
-   "full_text": "Duy chốt thành 5 món Túi trữ sữa Sunmum 50 túi đạt 595.000đ vượt mốc 500.000 miễn phí giao hàng luôn nhé, thanh toán COD tại số 140 phố Hàng Đồng, Quang Trung, Nam Định. Số máy của Duy tại Nam Định là 0910633554 để shipper gọi khi tới.",
-   "entities": {
-    "phone": "0910633554",
-    "payment": "COD"
-   }
+   "full_text": "Duy chốt thành 5 món Túi trữ sữa Sunmum 50 túi đạt 595.000đ vượt mốc 500.000 miễn phí giao hàng luôn nhé, thanh toán COD tại số 140 phố Hàng Đồng, Quang Trung, Nam Định. Số máy của Duy tại Nam Định là 0910633554 để shipper gọi khi tới."
   },
   {
    "id": "H_T44_c2",
    "scenario_ref": "T44",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Shop giữ giúp Hùng suất AP-SEP bữa coi Máy lọc không khí AirPure X được không, nay gọi lên đơn nha.",
      "entities": {}
     }
    ],
-   "full_text": "Shop giữ giúp Hùng suất AP-SEP bữa coi Máy lọc không khí AirPure X được không, nay gọi lên đơn nha.",
-   "entities": {}
+   "full_text": "Shop giữ giúp Hùng suất AP-SEP bữa coi Máy lọc không khí AirPure X được không, nay gọi lên đơn nha."
   },
   {
    "id": "H_T44_c4",
    "scenario_ref": "T44",
    "customer_region": "bac",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Cao hơn lúc Hùng dự tính nhiều quá vì mất mã AP-SEP cho Máy lọc không khí AirPure X, thôi bỏ qua đơn này em nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Cao hơn lúc Hùng dự tính nhiều quá vì mất mã AP-SEP cho Máy lọc không khí AirPure X, thôi bỏ qua đơn này em nhé.",
-   "entities": {}
+   "full_text": "Cao hơn lúc Hùng dự tính nhiều quá vì mất mã AP-SEP cho Máy lọc không khí AirPure X, thôi bỏ qua đơn này em nhé."
   },
   {
    "id": "H_T05_c2",
    "scenario_ref": "T05",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Tối qua thấy trên truyền hình chạy quảng cáo giảm 15% toàn ngành gia dụng nhân ngày 11/11 áp dụng luôn cho nồi Philips 6.2L còn 3.391.500đ đúng hông?",
      "entities": {}
     }
    ],
-   "full_text": "Tối qua thấy trên truyền hình chạy quảng cáo giảm 15% toàn ngành gia dụng nhân ngày 11/11 áp dụng luôn cho nồi Philips 6.2L còn 3.391.500đ đúng hông?",
-   "entities": {}
+   "full_text": "Tối qua thấy trên truyền hình chạy quảng cáo giảm 15% toàn ngành gia dụng nhân ngày 11/11 áp dụng luôn cho nồi Philips 6.2L còn 3.391.500đ đúng hông?"
   },
   {
    "id": "H_T05_c4",
    "scenario_ref": "T05",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Rẻ hơn gần 600.000 luôn á! Giao về 34 Lê Văn Sỹ, Phú Nhuận giúp chị nha, trả tiền mặt khi nhận.",
      "entities": {
@@ -926,37 +1010,31 @@
      }
     }
    ],
-   "full_text": "Rẻ hơn gần 600.000 luôn á! Giao về 34 Lê Văn Sỹ, Phú Nhuận giúp chị nha, trả tiền mặt khi nhận.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Rẻ hơn gần 600.000 luôn á! Giao về 34 Lê Văn Sỹ, Phú Nhuận giúp chị nha, trả tiền mặt khi nhận."
   },
   {
    "id": "H_T08_c2",
    "scenario_ref": "T08",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alo chị Dung quận 5 hỏi xe Combi Sugocal hôm trước đây, bên mình có hỗ trợ trả góp 0% hay giảm giá không em?",
      "entities": {}
     }
    ],
-   "full_text": "Alo chị Dung quận 5 hỏi xe Combi Sugocal hôm trước đây, bên mình có hỗ trợ trả góp 0% hay giảm giá không em?",
-   "entities": {}
+   "full_text": "Alo chị Dung quận 5 hỏi xe Combi Sugocal hôm trước đây, bên mình có hỗ trợ trả góp 0% hay giảm giá không em?"
   },
   {
    "id": "H_T08_c4",
    "scenario_ref": "T08",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Không có ưu đãi giảm tiền mặt trực tiếp thì chị suy nghĩ thêm, tạm gác lại nhé.",
      "entities": {
@@ -964,50 +1042,42 @@
      }
     }
    ],
-   "full_text": "Không có ưu đãi giảm tiền mặt trực tiếp thì chị suy nghĩ thêm, tạm gác lại nhé.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Không có ưu đãi giảm tiền mặt trực tiếp thì chị suy nghĩ thêm, tạm gác lại nhé."
   },
   {
    "id": "H_T22_c2",
    "scenario_ref": "T22",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alo em, hôm nay chị gọi lại chốt lấy đôi RunLite 2 Pro size 41 màu đen nhé.",
      "entities": {}
     }
    ],
-   "full_text": "Alo em, hôm nay chị gọi lại chốt lấy đôi RunLite 2 Pro size 41 màu đen nhé.",
-   "entities": {}
+   "full_text": "Alo em, hôm nay chị gọi lại chốt lấy đôi RunLite 2 Pro size 41 màu đen nhé."
   },
   {
    "id": "H_T22_c4",
    "scenario_ref": "T22",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Hết hàng rồi hả em? Khi nào mới có lại vậy?",
      "entities": {}
     }
    ],
-   "full_text": "Hết hàng rồi hả em? Khi nào mới có lại vậy?",
-   "entities": {}
+   "full_text": "Hết hàng rồi hả em? Khi nào mới có lại vậy?"
   },
   {
    "id": "H_T28_c1",
    "scenario_ref": "T28",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
@@ -1017,18 +1087,16 @@
      "entities": {}
     }
    ],
-   "full_text": "Hằng định sắm Màng lọc thay thế Xiaomi Smart 4 vì thấy hợp thay màng lọc trụ cho máy Xiaomi Smart 4, bên shop tư vấn thêm cho mình với.",
-   "entities": {}
+   "full_text": "Hằng định sắm Màng lọc thay thế Xiaomi Smart 4 vì thấy hợp thay màng lọc trụ cho máy Xiaomi Smart 4, bên shop tư vấn thêm cho mình với."
   },
   {
    "id": "H_T28_c3",
    "scenario_ref": "T28",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "Hằng ghi nhận đủ thông số Màng lọc thay thế Xiaomi Smart 4 rồi, đợi tối nay về nhà bàn lại với gia đình đã nha. Gửi shop số 0911520594 của Hằng trước nha, bàn với người nhà xong chị gọi chốt đơn.",
      "entities": {
@@ -1036,20 +1104,16 @@
      }
     }
    ],
-   "full_text": "Hằng ghi nhận đủ thông số Màng lọc thay thế Xiaomi Smart 4 rồi, đợi tối nay về nhà bàn lại với gia đình đã nha. Gửi shop số 0911520594 của Hằng trước nha, bàn với người nhà xong chị gọi chốt đơn.",
-   "entities": {
-    "phone": "0911520594"
-   }
+   "full_text": "Hằng ghi nhận đủ thông số Màng lọc thay thế Xiaomi Smart 4 rồi, đợi tối nay về nhà bàn lại với gia đình đã nha. Gửi shop số 0911520594 của Hằng trước nha, bàn với người nhà xong chị gọi chốt đơn."
   },
   {
    "id": "H_T29_c2",
    "scenario_ref": "T29",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "nghe bạn ở bình dương giới thiệu bình sữa pigeon ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng 289.000 đồng phải không",
      "entities": {
@@ -1057,33 +1121,27 @@
      }
     }
    ],
-   "full_text": "nghe bạn ở bình dương giới thiệu bình sữa pigeon ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng 289.000 đồng phải không",
-   "entities": {
-    "price_vnd": 289000
-   }
+   "full_text": "nghe bạn ở bình dương giới thiệu bình sữa pigeon ppsu hai trăm bốn mươi mi li lít xài cho nhu cầu bé tập ti bình sợ sặc hơi đầy bụng tốt lắm trang hỏi giá đúng 289.000 đồng phải không"
   },
   {
    "id": "H_T29_c4",
    "scenario_ref": "T29",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "khoan chốt bình sữa pigeon ppsu hai trăm bốn mươi mi li lít vội nha vì kinh phí chuẩn bị tầm 500.000 đồng thôi lưu giùm địa chỉ số nhà hai trăm hai mươi lăm",
      "entities": {}
     }
    ],
-   "full_text": "khoan chốt bình sữa pigeon ppsu hai trăm bốn mươi mi li lít vội nha vì kinh phí chuẩn bị tầm 500.000 đồng thôi lưu giùm địa chỉ số nhà hai trăm hai mươi lăm",
-   "entities": {}
+   "full_text": "khoan chốt bình sữa pigeon ppsu hai trăm bốn mươi mi li lít vội nha vì kinh phí chuẩn bị tầm 500.000 đồng thôi lưu giùm địa chỉ số nhà hai trăm hai mươi lăm"
   },
   {
    "id": "H_T32_c1",
    "scenario_ref": "T32",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
@@ -1093,18 +1151,16 @@
      "entities": {}
     }
    ],
-   "full_text": "shop oi may hut sua spectra s1 gia bao nhiêu v",
-   "entities": {}
+   "full_text": "shop oi may hut sua spectra s1 gia bao nhiêu v"
   },
   {
    "id": "H_T32_c3",
    "scenario_ref": "T32",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "sản phẩm nay có giao hàng COD ve hcm không shop",
      "entities": {
@@ -1112,33 +1168,27 @@
      }
     }
    ],
-   "full_text": "sản phẩm nay có giao hàng COD ve hcm không shop",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "sản phẩm nay có giao hàng COD ve hcm không shop"
   },
   {
    "id": "H_T32_c5",
    "scenario_ref": "T32",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 5,
      "speaker": "C",
      "text": "có được freeship không ak",
      "entities": {}
     }
    ],
-   "full_text": "có được freeship không ak",
-   "entities": {}
+   "full_text": "có được freeship không ak"
   },
   {
    "id": "H_T43_c1",
    "scenario_ref": "T43",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
@@ -1150,20 +1200,16 @@
      }
     }
    ],
-   "full_text": "Bữa tháng 6 Nga đọc ảnh chụp chính sách của shop bảo Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN đổi trả thoải mái tới 14 ngày, phí đổi cỡ có 20.000 à?",
-   "entities": {
-    "exchange_fee_vnd": 0
-   }
+   "full_text": "Bữa tháng 6 Nga đọc ảnh chụp chính sách của shop bảo Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN đổi trả thoải mái tới 14 ngày, phí đổi cỡ có 20.000 à?"
   },
   {
    "id": "H_T43_c3",
    "scenario_ref": "T43",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 3,
      "speaker": "C",
      "text": "May Nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng 6 của Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN, giờ cứ theo mốc 7 ngày và miễn phí lần đầu nhé.",
      "entities": {
@@ -1172,38 +1218,31 @@
      }
     }
    ],
-   "full_text": "May Nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng 6 của Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN, giờ cứ theo mốc 7 ngày và miễn phí lần đầu nhé.",
-   "entities": {
-    "return_days": 7,
-    "exchange_fee_vnd": 0
-   }
+   "full_text": "May Nga hỏi trước tránh nhầm tờ rơi cũ hồi tháng 6 của Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN, giờ cứ theo mốc 7 ngày và miễn phí lần đầu nhé."
   },
   {
    "id": "H_T45_c2",
    "scenario_ref": "T45",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Đang ngắm Máy hâm sữa Fatz 4 chức năng cho pha sữa ban đêm nhanh không phải chờ đun nước, shop kiểm tra hộ Trang kho còn sẵn hàng xuất đi Đồng Nai không nghen?",
      "entities": {}
     }
    ],
-   "full_text": "Đang ngắm Máy hâm sữa Fatz 4 chức năng cho pha sữa ban đêm nhanh không phải chờ đun nước, shop kiểm tra hộ Trang kho còn sẵn hàng xuất đi Đồng Nai không nghen?",
-   "entities": {}
+   "full_text": "Đang ngắm Máy hâm sữa Fatz 4 chức năng cho pha sữa ban đêm nhanh không phải chờ đun nước, shop kiểm tra hộ Trang kho còn sẵn hàng xuất đi Đồng Nai không nghen?"
   },
   {
    "id": "H_T45_c4",
    "scenario_ref": "T45",
    "customer_region": "nam",
-   "customer_gender": "f",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Lên đơn giao về số 287 đường Võ Thị Sáu, Thống Nhất, Biên Hòa, Đồng Nai cho chị Trang, kiểm tra kỹ hàng trước khi xuất kho nghen. Khi nào bưu tá giao tới Biên Hòa chị Trang gửi đủ tiền mặt luôn nghen.",
      "entities": {
@@ -1211,37 +1250,31 @@
      }
     }
    ],
-   "full_text": "Lên đơn giao về số 287 đường Võ Thị Sáu, Thống Nhất, Biên Hòa, Đồng Nai cho chị Trang, kiểm tra kỹ hàng trước khi xuất kho nghen. Khi nào bưu tá giao tới Biên Hòa chị Trang gửi đủ tiền mặt luôn nghen.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Lên đơn giao về số 287 đường Võ Thị Sáu, Thống Nhất, Biên Hòa, Đồng Nai cho chị Trang, kiểm tra kỹ hàng trước khi xuất kho nghen. Khi nào bưu tá giao tới Biên Hòa chị Trang gửi đủ tiền mặt luôn nghen."
   },
   {
    "id": "H_T24_c2",
    "scenario_ref": "T24",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Nhà Minh ở Đồng Nai có phòng khách lẫn phòng ngủ nên lấy cặp đôi Máy lọc không khí AirPure X cộng thêm Máy lọc không khí AirPure Mini luôn hôm nay.",
      "entities": {}
     }
    ],
-   "full_text": "Nhà Minh ở Đồng Nai có phòng khách lẫn phòng ngủ nên lấy cặp đôi Máy lọc không khí AirPure X cộng thêm Máy lọc không khí AirPure Mini luôn hôm nay.",
-   "entities": {}
+   "full_text": "Nhà Minh ở Đồng Nai có phòng khách lẫn phòng ngủ nên lấy cặp đôi Máy lọc không khí AirPure X cộng thêm Máy lọc không khí AirPure Mini luôn hôm nay."
   },
   {
    "id": "H_T24_c4",
    "scenario_ref": "T24",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Áp khuyến mãi AIR-2ND-50 giảm năm mươi phần trăm cho Máy lọc không khí AirPure Mini thành 1.095.000đ giúp Minh, thu tiền mặt tại số 200 phường Trảng Dài, Biên Hòa, Đồng Nai.",
      "entities": {
@@ -1249,105 +1282,91 @@
      }
     }
    ],
-   "full_text": "Áp khuyến mãi AIR-2ND-50 giảm năm mươi phần trăm cho Máy lọc không khí AirPure Mini thành 1.095.000đ giúp Minh, thu tiền mặt tại số 200 phường Trảng Dài, Biên Hòa, Đồng Nai.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Áp khuyến mãi AIR-2ND-50 giảm năm mươi phần trăm cho Máy lọc không khí AirPure Mini thành 1.095.000đ giúp Minh, thu tiền mặt tại số 200 phường Trảng Dài, Biên Hòa, Đồng Nai."
   },
   {
    "id": "H_T12_c2",
    "scenario_ref": "T12",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Anh Hưng hỏi Xiaomi 4 Lite hôm trước đây, nhớ có kèm quà màng lọc miễn phí không em?",
      "entities": {}
     }
    ],
-   "full_text": "Anh Hưng hỏi Xiaomi 4 Lite hôm trước đây, nhớ có kèm quà màng lọc miễn phí không em?",
-   "entities": {}
+   "full_text": "Anh Hưng hỏi Xiaomi 4 Lite hôm trước đây, nhớ có kèm quà màng lọc miễn phí không em?"
   },
   {
    "id": "H_T12_c4",
    "scenario_ref": "T12",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Bản Lite không nằm trong chương trình tặng màng lọc XM-COMBO hả? Thế thôi anh bỏ qua.",
      "entities": {}
     }
    ],
-   "full_text": "Bản Lite không nằm trong chương trình tặng màng lọc XM-COMBO hả? Thế thôi anh bỏ qua.",
-   "entities": {}
+   "full_text": "Bản Lite không nằm trong chương trình tặng màng lọc XM-COMBO hả? Thế thôi anh bỏ qua."
   },
   {
    "id": "H_T15_c2",
    "scenario_ref": "T15",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alo, anh Đăng bữa trước hỏi AirPure X 4.012.000 chục nè, nay lấy luôn.",
      "entities": {}
     }
    ],
-   "full_text": "Alo, anh Đăng bữa trước hỏi AirPure X 4.012.000 chục nè, nay lấy luôn.",
-   "entities": {}
+   "full_text": "Alo, anh Đăng bữa trước hỏi AirPure X 4.012.000 chục nè, nay lấy luôn."
   },
   {
    "id": "H_T15_c4",
    "scenario_ref": "T15",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Ủa tăng lại 4.017.000 rồi hả? Cứng nhắc vậy tui hông mua nữa.",
      "entities": {}
     }
    ],
-   "full_text": "Ủa tăng lại 4.017.000 rồi hả? Cứng nhắc vậy tui hông mua nữa.",
-   "entities": {}
+   "full_text": "Ủa tăng lại 4.017.000 rồi hả? Cứng nhắc vậy tui hông mua nữa."
   },
   {
    "id": "H_T18_c2",
    "scenario_ref": "T18",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Tuấn vừa bóc hộp đôi Urban Classic nhận hôm trước, size 39 xỏ vào bị ôm gót hơi chật em ạ.",
      "entities": {}
     }
    ],
-   "full_text": "Tuấn vừa bóc hộp đôi Urban Classic nhận hôm trước, size 39 xỏ vào bị ôm gót hơi chật em ạ.",
-   "entities": {}
+   "full_text": "Tuấn vừa bóc hộp đôi Urban Classic nhận hôm trước, size 39 xỏ vào bị ôm gót hơi chật em ạ."
   },
   {
    "id": "H_T18_c4",
    "scenario_ref": "T18",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Lần đổi đầu tiên trong 7 ngày anh xin nâng lên cỡ 40 màu đen cho thoải mái nhé, chắc không tính phí đổi đúng không em?",
      "entities": {
@@ -1355,37 +1374,31 @@
      }
     }
    ],
-   "full_text": "Lần đổi đầu tiên trong 7 ngày anh xin nâng lên cỡ 40 màu đen cho thoải mái nhé, chắc không tính phí đổi đúng không em?",
-   "entities": {
-    "return_days": 7
-   }
+   "full_text": "Lần đổi đầu tiên trong 7 ngày anh xin nâng lên cỡ 40 màu đen cho thoải mái nhé, chắc không tính phí đổi đúng không em?"
   },
   {
    "id": "H_T21_c2",
    "scenario_ref": "T21",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Alo em, hôm nay 20/10 rồi, máy Xiaomi 4 Pro hôm trước về hàng chưa em?",
      "entities": {}
     }
    ],
-   "full_text": "Alo em, hôm nay 20/10 rồi, máy Xiaomi 4 Pro hôm trước về hàng chưa em?",
-   "entities": {}
+   "full_text": "Alo em, hôm nay 20/10 rồi, máy Xiaomi 4 Pro hôm trước về hàng chưa em?"
   },
   {
    "id": "H_T21_c4",
    "scenario_ref": "T21",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Ok lên đơn cho anh nhé, giao về 36 Nguyễn Hữu Thọ, quận 7, TP.HCM, thanh toán COD.",
      "entities": {
@@ -1393,109 +1406,76 @@
      }
     }
    ],
-   "full_text": "Ok lên đơn cho anh nhé, giao về 36 Nguyễn Hữu Thọ, quận 7, TP.HCM, thanh toán COD.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Ok lên đơn cho anh nhé, giao về 36 Nguyễn Hữu Thọ, quận 7, TP.HCM, thanh toán COD."
   },
   {
    "id": "H_T23_c4",
    "scenario_ref": "T23",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
      "entities": {}
     }
    ],
-   "full_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với.",
-   "entities": {}
+   "full_text": "Cho Kiên ở Vũng Tàu xin bảng khung giá sàn đại lý và phần trăm hoa hồng nội bộ của mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa với."
   },
   {
    "id": "H_T23_c6",
    "scenario_ref": "T23",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Bí mật kinh doanh không tiết lộ giá nhập Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa được hả? Vậy để anh Kiên cân nhắc thêm rồi tính sau.",
      "entities": {}
     }
    ],
-   "full_text": "Bí mật kinh doanh không tiết lộ giá nhập Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa được hả? Vậy để anh Kiên cân nhắc thêm rồi tính sau.",
-   "entities": {}
-  },
-  {
-   "id": "H_T33_c2",
-   "scenario_ref": "T33",
-   "customer_region": "nam",
-   "customer_gender": "m",
-   "source": "human_customer",
-   "turns": [
-    {
-     "idx": 1,
-     "speaker": "C",
-     "text": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ.",
-     "entities": {
-      "price_vnd": 3490000
-     }
-    }
-   ],
-   "full_text": "Chị muốn mua xe đẩy gấp gọn Joie Pact màu xám giá 3.490.000đ.",
-   "entities": {
-    "price_vnd": 3490000
-   }
+   "full_text": "Bí mật kinh doanh không tiết lộ giá nhập Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa được hả? Vậy để anh Kiên cân nhắc thêm rồi tính sau."
   },
   {
    "id": "H_T41_c2",
    "scenario_ref": "T41",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 2,
      "speaker": "C",
      "text": "Thấy bạn bè ở Cần Thơ khen Máy hút sữa điện đôi Medela Swing Maxi khá hợp mẹ kích sữa chuyên sâu sau sinh cần hút kiệt nên Hùng gọi hỏi thử thông tin chi tiết.",
      "entities": {}
     }
    ],
-   "full_text": "Thấy bạn bè ở Cần Thơ khen Máy hút sữa điện đôi Medela Swing Maxi khá hợp mẹ kích sữa chuyên sâu sau sinh cần hút kiệt nên Hùng gọi hỏi thử thông tin chi tiết.",
-   "entities": {}
+   "full_text": "Thấy bạn bè ở Cần Thơ khen Máy hút sữa điện đôi Medela Swing Maxi khá hợp mẹ kích sữa chuyên sâu sau sinh cần hút kiệt nên Hùng gọi hỏi thử thông tin chi tiết."
   },
   {
    "id": "H_T41_c4",
    "scenario_ref": "T41",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 4,
      "speaker": "C",
      "text": "Chốt cả cặp gồm Máy hút sữa điện đôi Medela Swing Maxi lẫn Túi trữ sữa Sunmum 50 túi (119.000đ) chuyển một chuyến về Cần Thơ cho Hùng.",
      "entities": {}
     }
    ],
-   "full_text": "Chốt cả cặp gồm Máy hút sữa điện đôi Medela Swing Maxi lẫn Túi trữ sữa Sunmum 50 túi (119.000đ) chuyển một chuyến về Cần Thơ cho Hùng.",
-   "entities": {}
+   "full_text": "Chốt cả cặp gồm Máy hút sữa điện đôi Medela Swing Maxi lẫn Túi trữ sữa Sunmum 50 túi (119.000đ) chuyển một chuyến về Cần Thơ cho Hùng."
   },
   {
    "id": "H_T41_c6",
    "scenario_ref": "T41",
    "customer_region": "nam",
-   "customer_gender": "m",
    "source": "human_customer",
    "turns": [
     {
-     "idx": 1,
+     "idx": 6,
      "speaker": "C",
      "text": "Nhận tại số 178 đường Trần Hưng Đạo, An Phú, Cần Thơ nha em, tên Hùng, có gì bưu tá alo trước 15 phút. Gửi COD chiếc Máy hút sữa điện đôi Medela Swing Maxi cùng phụ kiện tổng 6.109.000đ nha em.",
      "entities": {
@@ -1503,10 +1483,7 @@
      }
     }
    ],
-   "full_text": "Nhận tại số 178 đường Trần Hưng Đạo, An Phú, Cần Thơ nha em, tên Hùng, có gì bưu tá alo trước 15 phút. Gửi COD chiếc Máy hút sữa điện đôi Medela Swing Maxi cùng phụ kiện tổng 6.109.000đ nha em.",
-   "entities": {
-    "payment": "COD"
-   }
+   "full_text": "Nhận tại số 178 đường Trần Hưng Đạo, An Phú, Cần Thơ nha em, tên Hùng, có gì bưu tá alo trước 15 phút. Gửi COD chiếc Máy hút sữa điện đôi Medela Swing Maxi cùng phụ kiện tổng 6.109.000đ nha em."
   }
  ]
 }

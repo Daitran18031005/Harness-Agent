@@ -281,19 +281,24 @@ def build_items(args, gts: Dict[str, Any]) -> List[Dict[str, Any]]:
         base = os.path.dirname(os.path.abspath(args.manifest))
         rows = json.load(open(args.manifest, encoding="utf-8"))
         rows = rows.get("files", rows) if isinstance(rows, dict) else rows      # manifest của asr/ (có vỏ) hoặc danh sách thuần
-        seen = {it["id"] for it in items}
+        from_dir = {it["id"] for it in items}
+        seen = set(from_dir)
         for m in rows:
             m = {**m, "gt_id": m.get("gt_id") or m.get("id")}
             if m["gt_id"] not in gts:
                 print(f"[bỏ qua] {m.get('file')}: gt_id không có trong ground truth", file=sys.stderr)
                 continue
-            if os.path.splitext(os.path.basename(m["file"]))[0] in seen:        # đã lấy từ --audio-dir
+            if os.path.splitext(os.path.basename(m["file"]))[0] in from_dir:    # đã lấy từ --audio-dir
                 continue
             path = os.path.join(base, m["file"])
             if not os.path.isfile(path):
                 print(f"[bỏ qua] thiếu file {path}", file=sys.stderr)
                 continue
-            items.append({"id": os.path.splitext(os.path.basename(m["file"]))[0], "gt_id": m["gt_id"], "path": path, "noise": None,
+            iid = os.path.splitext(os.path.basename(m["file"]))[0]
+            if iid in seen:                                                     # cùng tên ở hai thư mục người thu khác nhau
+                iid = os.path.splitext(m["file"])[0].replace("\\", "/").split("/", 1)[-1]
+            seen.add(iid)
+            items.append({"id": iid, "gt_id": m["gt_id"], "path": path, "noise": None,
                           "attrs": {"source": m.get("source") or "team_tts", "region": m.get("region") or "?", "noisy": bool(m.get("noisy", False)), "noise": None,
                                 "split": "dev" if m["gt_id"] in DEV_SET else "unseen"}})
     return items
