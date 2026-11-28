@@ -8,7 +8,7 @@ Agent telesale/CSKH bằng tiếng Việt: nhớ khách qua nhiều cuộc gọi
 |---|---|
 | Mã nguồn + cài đặt, chạy, script khởi tạo dữ liệu | [submission/README.md](submission/README.md) |
 | Dataset: cách sinh, phân bố, hạn chế, xử lý thông tin cá nhân | [submission/DATASET.md](submission/DATASET.md) · dữ liệu: `dataset/`, `BTC-Data-Vong1-TEAMS/test_set/team_eval/` |
-| Tài liệu kiến trúc: sơ đồ, vòng lặp harness, bộ nhớ, tools, quyết định thiết kế | [submission/architecture_docs/](submission/architecture_docs/README.md) (tóm tắt: [ARCHITECTURE.md](submission/ARCHITECTURE.md)) |
+| Tài liệu kiến trúc: sơ đồ, vòng lặp harness, bộ nhớ, tools, quyết định thiết kế | [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md) |
 | Báo cáo đánh giá: chỉ số, baseline, trước/sau cải tiến, ≥ 10 ca sai | [submission/EVALUATION_REPORT.md](submission/EVALUATION_REPORT.md) |
 | Bản PDF gộp tất cả | [submission/BAO_CAO_DU_AN.pdf](submission/BAO_CAO_DU_AN.pdf) |
 
@@ -34,6 +34,14 @@ cp .env.example .env                 # điền OPENAI_API_KEY (demo giao diện 
 python scripts/run_demo.py --reset   # khởi tạo DB demo data/team4shop.db + mở http://127.0.0.1:8000/
 ```
 
-Hoặc bằng Docker (bản CPU, không có reranker GPU): `docker compose -f monitoring/docker-compose.yml up -d --build` → API `:8000`, Grafana `:3000`.
+Hoặc bằng Docker (bản CPU, đã chạy thử 28/11: app + Prometheus + Grafana):
+
+```bash
+cp .env.example .env                                        # điền OPENAI_API_KEY
+docker compose -f monitoring/docker-compose.yml up -d --build
+docker compose -f monitoring/docker-compose.yml exec app python scripts/seed_demo_db.py   # khách demo (lần đầu)
+```
+
+→ giao diện http://127.0.0.1:8000/ · Grafana http://127.0.0.1:3000 (admin/admin) · Prometheus http://127.0.0.1:9090. Bản Docker không có GPU: tra chính sách dùng router LLM + TF-IDF thay reranker Qwen3 (số RAG khác báo cáo, đo trên GPU); cuộc gọi thoại dùng giọng trình duyệt vì `model_TTS/` không mount; `model_ASR/` cần tải trước (xem `submission/README.md`).
 
 Chạy đánh giá, tải model ASR, cấu trúc mã: [submission/README.md](submission/README.md). Nhật ký làm việc: [CHECKING.md](CHECKING.md). README cũ (11/11): [docs/README_CU_2026-11-11.md](docs/README_CU_2026-11-11.md).

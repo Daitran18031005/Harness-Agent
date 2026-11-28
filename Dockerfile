@@ -7,7 +7,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
-RUN useradd -m app && mkdir -p /app/data && chown -R app /app/data
+RUN useradd -m app && mkdir -p /app/data /app/runs && chown -R app /app/data /app/runs
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"
