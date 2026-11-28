@@ -5,6 +5,15 @@
 #   Kết quả đo:      python -m monitoring.trace_exporter --host 0.0.0.0    -> http://localhost:9108/metrics
 # Phải nghe trên 0.0.0.0: container không tới được 127.0.0.1 của máy host (Windows có thể hỏi cho phép tường lửa; số đo không chứa PII).
 services:
+  # App (bản CPU). Khóa API đọc từ ../.env (không đưa vào image). DB giữ ở volume harness-data; model ASR mount chỉ đọc.
+  app:
+    build: ..
+    env_file: ../.env
+    volumes:
+      - harness-data:/app/data
+      - ../model_ASR:/app/model_ASR:ro
+    ports:
+      - "8000:8000"
   prometheus:
     image: prom/prometheus:v2.55.1
     volumes:
@@ -28,3 +37,5 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "3000:3000"
+volumes:
+  harness-data:

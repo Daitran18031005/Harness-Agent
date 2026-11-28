@@ -51,6 +51,15 @@ models:
     source: "OpenRouter, ngày 2026-10-20 (do chủ dự án cung cấp) — KHÔNG phải trang giá OpenAI chính thức"
     needs_official_verification: true   # CẦN ĐỐI CHIẾU GIÁ OPENAI CHÍNH THỨC trước khi dùng số này để báo cáo chi phí
 
+  # Model judge M2 (chủ dự án đổi từ gpt-6-luna sang, 2026-11-28): luna cũng là model sinh dataset → thiên vị cùng model.
+  gpt-6.1-terra:
+    input_usd_per_1m: 1.00
+    cached_input_usd_per_1m: 0.05
+    output_usd_per_1m: 5.00
+    # cached writes 1,25 USD/1M: cost_tracker chưa tính riêng (tính như input 1,00) → ước tính thấp hơn thật tối đa 25 % phần prompt được ghi cache
+    source: "giá do chủ dự án cung cấp 2026-11-28"
+    needs_official_verification: false
+
 # Giá Fast mode (service_tier "fast" = priority), dùng thay bảng "models" khi LLM_SERVICE_TIER=fast.
 # Nguồn: trang giá OpenAI, tab Speed = Fast, Short context (ảnh chủ dự án gửi 2026-11-17).
 fast:

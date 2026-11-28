@@ -1,11 +1,11 @@
 """Chấm cuộc gọi bằng MỘT LLM RIÊNG (LLM-as-a-judge) theo đúng rubric 12 tiêu chí PASS/FAIL của BTC — tách khỏi pipeline: script chỉ đọc trace + kịch bản.
 
-    python scripts/llm_judge.py judge --trace runs/ab/base/full.jsonl --out runs/ab/judge --model gpt-6-luna --max-cost-vnd 5000
+    python scripts/llm_judge.py judge --trace runs/ab/base/full.jsonl --out runs/ab/judge --model gpt-6.1-terra --max-cost-vnd 5000
     #   → judge.json (mọi verdict), judge.md (tỷ lệ đạt từng tiêu chí), manual_20.csv (20 mẫu cho NGƯỜI chấm; cột human_verdict để trống)
     python scripts/llm_judge.py agreement --out runs/ab/judge
     #   → sau khi người điền PASS/FAIL vào manual_20.csv: % đồng thuận + Cohen's kappa (giao thức của BTC: kappa < 0,6 là chưa tin cậy)
 
-Model chấm khác model agent (mặc định gpt-6-luna). LLM tự bỏ qua tiêu chí không áp dụng cho cuộc gọi (verdict "NA")."""
+Model chấm khác model agent (mặc định gpt-6.1-terra). LLM tự bỏ qua tiêu chí không áp dụng cho cuộc gọi (verdict "NA")."""
 import argparse, csv, json, os, random, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -155,7 +155,7 @@ if __name__ == "__main__":
     ap.add_argument("--trace")
     ap.add_argument("--scenarios", default=os.path.join(HERE, "runs", "m1_final2", "scen_all"))
     ap.add_argument("--out", required=True)
-    ap.add_argument("--model", default="gpt-6-luna")
+    ap.add_argument("--model", default="gpt-6.1-terra")
     ap.add_argument("--max-cost-vnd", type=float, default=5000.0)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()

@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+runs/
+data/*.db*
+data/backups/
+Harness-Agent-main/
+ui_legacy/
+model_ASR/
+model_TTS/
+BTC-Data-Vong1-TEAMS/asr/
+dataset/audio/
+*.wav
+*.mp3
