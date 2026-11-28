@@ -10,6 +10,7 @@ Vòng lặp:
 7. Kiểm duyệt (Guardrail Check) -> Đẩy proposal sang Guardrail
 8. Ghi nhớ (Persist) -> Cập nhật Profile, Episodic, Working memory
 """
+from src.harness.lessons import prompt_block as lessons_prompt_block
 import os
 import re
 import json
@@ -2521,7 +2522,7 @@ class HarnessOrchestrator:
         # rồi mới tới [ngữ cảnh Call Brief — đổi theo lượt] và [lời khách]. Trước đây ngữ cảnh đứng TRƯỚC lịch sử nên mỗi khi
         # nó đổi (fact mới, ngày…) thì toàn bộ lịch sử phía sau mất cache.
         return [
-            {"role": "system", "content": system_prompt + ("" if self.retriever is not None else
+            {"role": "system", "content": system_prompt + lessons_prompt_block() + ("" if self.retriever is not None else
                 " LƯU Ý: tool product.shortlist KHÔNG khả dụng — khi tư vấn theo nhu cầu, tra catalog.search rồi tự chọn MỘT sản phẩm phù hợp nhất với điều khách đã nói.")},
             *history,
             {"role": "system", "content": "\n".join(context_lines)},
