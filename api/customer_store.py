@@ -1239,6 +1239,8 @@ class CustomerPortalStore:
                 d["product_advised"] = brief.get("product_advised")
                 d["product_name"] = brief.get("product_name")
                 d["blocker"] = brief.get("blocker")
+                d["handoff_via_web"] = bool(brief.get("handoff_via_web"))
+                d["has_call_meta"] = bool(brief.get("call_meta"))
                 d["source"] = "portal"
                 out.append(d)
             return out
@@ -1400,6 +1402,24 @@ class CustomerPortalStore:
             self._conn.commit()
         return self.get_conversation(conversation_id)
 
+    def update_handoff_brief(
+        self,
+        conversation_id: str,
+        brief_dict: Optional[Dict[str, Any]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        now = datetime.now().isoformat(timespec="seconds")
+        brief_json = json.dumps(brief_dict or {}, ensure_ascii=False)
+        with self._lock:
+            cur = self._conn.execute(
+                "UPDATE conversations SET handoff_brief_json = ?, updated_at = ? "
+                "WHERE conversation_id = ?",
+                (brief_json, now, conversation_id),
+            )
+            if cur.rowcount == 0:
+                return None
+            self._conn.commit()
+        return self.get_conversation(conversation_id)
+
     def end_handoff(
         self,
         conversation_id: str,
@@ -1467,6 +1487,8 @@ class CustomerPortalStore:
                 d["product_advised"] = brief.get("product_advised")
                 d["product_name"] = brief.get("product_name")
                 d["blocker"] = brief.get("blocker")
+                d["handoff_via_web"] = bool(brief.get("handoff_via_web"))
+                d["has_call_meta"] = bool(brief.get("call_meta"))
                 d["source"] = "portal"
                 out.append(d)
             return out

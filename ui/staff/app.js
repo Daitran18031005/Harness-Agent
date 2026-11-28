@@ -377,7 +377,7 @@ function syncTopbar() {
   $("topbar-view-title").hidden = inChat;
   const dc = inChat ? state.detail.conversation : null;
   $("end-handoff-btn").hidden = !(dc && dc.handoff_status === "active");
-  if (dc) $("end-handoff-btn").textContent = dc.channel === "hotline" ? "Kết thúc cuộc gọi" : "↩ Trả lại AI";
+  if (dc) $("end-handoff-btn").textContent = (dc.channel === "hotline" && !dc.handoff_via_web) ? "Kết thúc cuộc gọi" : "↩ Trả lại AI";
   $("takeover-btn").hidden = !(dc && dc.handoff_status !== "active" && !dc.ended);
 
   if (!inChat) {
@@ -457,11 +457,12 @@ function renderHandoffQueue() {
   for (const c of state.conversations) {
     const isActive = c.handoff_status === "active";
     const isAi = !isActive && !c.ended;
-    const isCall = Boolean(c.is_call || c.channel === "hotline");
+    const isWebHandoff = Boolean(c.handoff_via_web);
+    const isCall = !isWebHandoff && Boolean(c.is_call || c.channel === "hotline");
     const isSelected = state.selectedId === c.conversation_id;
     const statusClass = isAi ? "status-ai" : !isActive ? "status-ended" : isCall ? "status-call-active" : "status-active";
     const cls = `handoff-card ${statusClass}${isSelected ? " selected" : ""}`;
-    const statusText = isAi ? "🤖 AI đang xử lý" : !isActive ? "Đã kết thúc" : isCall ? "📞 Đang gọi" : "Đang diễn ra";
+    const statusText = isAi ? "🤖 AI đang xử lý" : !isActive ? "Đã kết thúc" : isCall ? "📞 Đang gọi" : isWebHandoff ? "💬 Chat Web (từ Hotline)" : "Đang diễn ra";
     const preview = (c.last_message_content || c.handoff_reason || c.title || "Chưa có tin nhắn").trim();
 
     const card = el(
@@ -483,7 +484,9 @@ function renderHandoffQueue() {
         { class: "ho-card-meta" },
         el("span", { class: "ho-chip" }, c.contact_id || "—"),
         c.handoff_ticket_id ? el("span", { class: "ho-chip" }, c.handoff_ticket_id) : null,
-        isCall
+        isWebHandoff
+          ? el("span", { class: "ho-chip call-badge" }, "📞→💬 Hotline → Web")
+          : isCall
           ? el("span", { class: "ho-chip call-badge" }, "📞 Cuộc gọi")
           : el("span", {}, c.channel_label || c.channel || "Web"),
         el("span", { style: "margin-left:auto" }, formatTimeShort(c.last_message_at || c.updated_at))
@@ -580,11 +583,16 @@ function updateCallTimerTick() {
   timerEl.textContent = formatSec(elapsed);
 }
 
+function isVoiceConsoleConv(conv, callMeta) {
+  if (!conv || conv.handoff_via_web) return false;
+  return conv.channel === "hotline" || Boolean(callMeta);
+}
+
 function renderVoiceCallConsole() {
   const consoleEl = $("voice-call-console");
   const detail = state.detail;
   const conv = detail && detail.conversation;
-  const isCall = Boolean(detail && conv && (conv.channel === "hotline" || detail.call_meta));
+  const isCall = Boolean(detail && isVoiceConsoleConv(conv, detail.call_meta));
   consoleEl.hidden = !isCall;
   const player = $("call-audio-player");
 
@@ -672,7 +680,7 @@ function renderThread() {
   const detail = state.detail;
   const hasDetail = !!detail;
   const conv = detail && detail.conversation;
-  const isCall = Boolean(hasDetail && conv && (conv.channel === "hotline" || detail.call_meta));
+  const isCall = Boolean(hasDetail && isVoiceConsoleConv(conv, detail.call_meta));
   $("chat-empty-state").hidden = hasDetail;
   $("chat-thread").hidden = !hasDetail || (isCall && !state.callTranscriptOpen);
   $("chat-dock").hidden = !hasDetail || isCall;
@@ -1035,7 +1043,7 @@ function renderSuggestion(sug) {
   box.replaceChildren();
   const badge = $("suggest-source-badge");
   const isCall = Boolean(
-    state.detail && state.detail.conversation && (state.detail.conversation.channel === "hotline" || state.detail.call_meta),
+    state.detail && isVoiceConsoleConv(state.detail.conversation, state.detail.call_meta),
   );
   $("suggest-question-input").placeholder = isCall
     ? "Hỏi nhanh AI khi đang nghe máy (VD: Khách đòi giảm giá?)..."
@@ -1343,7 +1351,9 @@ async function pollTick() {
       const fresh = await api("/api/staff/conversations/" + encodeURIComponent(state.selectedId));
       const oldMsgs = state.detail.messages || [];
       const newMsgs = fresh.messages || [];
-      const statusChanged = fresh.conversation.handoff_status !== state.detail.conversation.handoff_status;
+      const statusChanged =
+        fresh.conversation.handoff_status !== state.detail.conversation.handoff_status ||
+        Boolean(fresh.conversation.handoff_via_web) !== Boolean(state.detail.conversation.handoff_via_web);
       const msgChanged =
         newMsgs.length !== oldMsgs.length ||
         (newMsgs.length && oldMsgs.length && newMsgs[newMsgs.length - 1].id !== oldMsgs[oldMsgs.length - 1].id);

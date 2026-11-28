@@ -40,6 +40,7 @@ from .customer_routes import (
     _product_display,
     _sanitize_ui_prefs,
     _validate_email,
+    build_handoff_brief_snapshot,
     merge_customer_orders,
     query_promotions_and_policies,
 )
@@ -363,6 +364,7 @@ def _build_rule_based_suggestion(
     messages: List[Dict[str, Any]],
     staff_question: Optional[str],
     policy_hints: List[Dict[str, str]],
+    channel_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Sinh gợi ý phản hồi rõ ràng, bám sát Call Brief khi không dùng LLM hoặc dự phòng."""
     addr = call_brief.get("display_name") or call_brief.get("honorific") or "anh/chị"
@@ -449,7 +451,7 @@ def _build_rule_based_suggestion(
 
     return {
         "source": "rule_based",
-        "channel_mode": "voice_call" if call_brief.get("channel") == "hotline" else "text_chat",
+        "channel_mode": channel_mode or ("voice_call" if call_brief.get("channel") == "hotline" else "text_chat"),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "staff_question": (staff_question or "").strip() or None,
         "analysis": " ".join(analysis_parts),
@@ -718,9 +720,11 @@ def list_staff_conversations(
     store = _store(request)
     items = store.list_handoff_conversations(status=status, limit=80, channel=channel or None)
     for it in items:
-        it["channel_label"] = CHANNEL_LABELS.get(it.get("channel") or "web_chat", it.get("channel") or "web_chat")
+        handoff_via_web = bool(it.get("handoff_via_web"))
+        it["handoff_via_web"] = handoff_via_web
+        it["channel_label"] = "Hotline → Web" if handoff_via_web else CHANNEL_LABELS.get(it.get("channel") or "web_chat", it.get("channel") or "web_chat")
         it["display_name"] = _display_name(it.get("honorific"), it.get("customer_name"))
-        it["is_call"] = (it.get("channel") == "hotline")
+        it["is_call"] = (it.get("channel") == "hotline" and not handoff_via_web)
     return {
         "conversations": items,
         "counts": store.count_handoffs(channel=channel or None),
@@ -735,12 +739,15 @@ def get_staff_conversation(conversation_id: str, request: Request) -> Dict[str, 
     conv = store.get_conversation(conversation_id)
     if conv is None:
         raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
-    call_meta = (conv.get("handoff_brief") or {}).get("call_meta")
+    hb = conv.get("handoff_brief") or {}
+    call_meta = hb.get("call_meta")
+    handoff_via_web = bool(hb.get("handoff_via_web"))
     last_suggestion = conv.pop("last_suggestion", None)
     messages = conv.pop("messages", [])
     ctx = _build_staff_brief_context(request, conv)
     conv.pop("handoff_brief", None)
-    conv["channel_label"] = CHANNEL_LABELS.get(conv.get("channel") or "web_chat", conv.get("channel") or "web_chat")
+    conv["handoff_via_web"] = handoff_via_web
+    conv["channel_label"] = "Hotline → Web" if handoff_via_web else CHANNEL_LABELS.get(conv.get("channel") or "web_chat", conv.get("channel") or "web_chat")
     conv["display_name"] = ctx["call_brief"]["display_name"]
     return {
         "conversation": conv,
@@ -825,8 +832,26 @@ def takeover_staff_conversation(conversation_id: str, request: Request) -> Dict[
                 logger.debug("[staff] end_call khi tiếp nhận lỗi %s", conversation_id, exc_info=True)
             sess.ended = True
     ticket_id = "HT-" + uuid.uuid4().hex[:6].upper()
-    store.start_handoff(conversation_id, ticket_id, f"{staff['display_name']} chủ động tiếp nhận", conv.get("handoff_brief") or {}, assigned_staff_name=staff["display_name"])
-    text = f"{staff['display_name']} đã tiếp nhận cuộc trò chuyện (Mã phiếu {ticket_id})."
+    brief = dict(conv.get("handoff_brief") or {})
+    if conv.get("channel") == "hotline" and not brief.get("call_meta"):
+        if not brief:
+            brief = build_handoff_brief_snapshot(
+                request,
+                conv["contact_id"],
+                InputChannel.HOTLINE,
+                conv.get("call_date") or DEFAULT_REF_DATE,
+                account=store.get_public_account_by_phone(conv["contact_id"]),
+                call_brief_dict=conv.get("last_call_brief"),
+                extra_reason=f"{staff['display_name']} chủ động tiếp nhận",
+            )
+        brief["handoff_via_web"] = True
+        text = (
+            f"{staff['display_name']} đã tiếp nhận cuộc gọi (Mã phiếu {ticket_id}) — "
+            "khách hàng đăng nhập trang web bằng SĐT để chat trực tiếp tại đây."
+        )
+    else:
+        text = f"{staff['display_name']} đã tiếp nhận cuộc trò chuyện (Mã phiếu {ticket_id})."
+    store.start_handoff(conversation_id, ticket_id, f"{staff['display_name']} chủ động tiếp nhận", brief, assigned_staff_name=staff["display_name"])
     store.add_message(conversation_id, "system", text, sender_name="Hệ thống", assigned_staff_name=staff["display_name"])
     from .channel_routes import send_outbound_for_conversation
 
@@ -862,8 +887,9 @@ def end_staff_conversation(
         except Exception:
             logger.debug("[staff] finalize on end skipped for %s", conversation_id, exc_info=True)
 
-    is_call = conv.get("channel") == "hotline"
-    # Cuộc gọi: cúp máy là xong. Chat (web/Zalo/FB): trả lại cho AI, cuộc chat vẫn mở để khách nhắn tiếp.
+    handoff_via_web = bool((conv.get("handoff_brief") or {}).get("handoff_via_web"))
+    is_call = conv.get("channel") == "hotline" and not handoff_via_web
+    # Cuộc gọi thuần: cúp máy là xong. Chat (web/Zalo/FB hoặc Hotline chuyển Web): trả lại cho AI, cuộc chat vẫn mở để khách nhắn tiếp.
     store.end_handoff(conversation_id, staff_name=staff_name, close_conversation=is_call)
     note_suffix = f" Ghi chú: {note}" if note else ""
     text = (f"{staff_name} đã kết thúc cuộc gọi.{note_suffix}" if is_call else
@@ -922,7 +948,8 @@ def suggest_staff_reply(
     p = _pipeline(request)
     llm = getattr(p, "llm_client", None)
     suggestion_payload: Optional[Dict[str, Any]] = None
-    is_voice_call = (conv.get("channel") == "hotline") or bool((conv.get("handoff_brief") or {}).get("call_meta"))
+    hb = conv.get("handoff_brief") or {}
+    is_voice_call = (conv.get("channel") == "hotline" or bool(hb.get("call_meta"))) and not bool(hb.get("handoff_via_web"))
     channel_mode = "voice_call" if is_voice_call else "text_chat"
 
     if llm is not None and getattr(llm, "available", False) and hasattr(llm, "complete_json"):
@@ -1012,7 +1039,7 @@ def suggest_staff_reply(
             logger.warning("[staff] LLM suggest lỗi — dùng rule-based fallback", exc_info=True)
 
     if suggestion_payload is None:
-        suggestion_payload = _build_rule_based_suggestion(call_brief, messages, staff_question, policy_hints)
+        suggestion_payload = _build_rule_based_suggestion(call_brief, messages, staff_question, policy_hints, channel_mode=channel_mode)
 
     store.save_suggestion(conversation_id, suggestion_payload)
     return {"suggestion": suggestion_payload, "cached": False}

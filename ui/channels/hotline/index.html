@@ -1,375 +1,207 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team4Shop — Gọi hotline (giả lập)</title>
-<style>
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #e2e8f0; display: grid; place-items: center; }
-  .phone { width: min(420px, 100vw); min-height: min(780px, 100vh); background: #111827; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; overflow: hidden; }
-  .top { padding: 22px 20px 14px; text-align: center; background: linear-gradient(180deg, #16a34a33, transparent); }
-  .top h1 { margin: 0; font-size: 18px; }
-  .top .sub { color: #94a3b8; font-size: 13px; }
-  .dial { padding: 18px 20px; display: grid; gap: 10px; }
-  label { font-size: 13px; color: #94a3b8; }
-  input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: inherit; font: inherit; }
-  .btn { border: 0; border-radius: 999px; padding: 12px 18px; font: inherit; font-weight: 600; cursor: pointer; color: #fff; }
-  .btn.call { background: #16a34a; } .btn.hang { background: #dc2626; } .btn:disabled { opacity: .5; cursor: default; }
-  .status { margin: 0 20px; padding: 8px 12px; border-radius: 12px; background: #1e293b; font-size: 13px; min-height: 36px; display: flex; gap: 8px; align-items: center; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; flex: none; }
-  .dot.live { background: #22c55e; animation: pulse 1s infinite; } .dot.busy { background: #f59e0b; animation: pulse .6s infinite; } .dot.rec { background: #ef4444; animation: pulse .5s infinite; }
-  @keyframes pulse { 50% { opacity: .35; } }
-  .brief { margin: 10px 20px 0; padding: 10px 12px; border-radius: 12px; background: #16a34a1f; border: 1px solid #16a34a66; font-size: 13px; }
-  .thread { flex: 1; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; }
-  .msg.me { align-self: flex-end; background: #2563eb; }
-  .msg.ai { align-self: flex-start; background: #1f2937; border: 1px solid #334155; }
-  .msg .t { display: block; font-size: 11px; color: #94a3b8; margin-top: 3px; }
-  .controls { padding: 14px 20px 22px; display: grid; gap: 10px; justify-items: center; }
-  .meter { width: 100%; height: 8px; border-radius: 99px; background: #1e293b; overflow: hidden; }
-  .level { height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #f59e0b); transition: width .08s; }
-  .row { display: flex; gap: 10px; }
-  .btn.mute { background: #334155; }
-  .talk { width: 120px; height: 120px; border-radius: 50%; border: 0; background: #1d4ed8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; user-select: none; touch-action: none; }
-  .talk.rec { background: #dc2626; transform: scale(1.06); }
-  .talk:disabled { opacity: .45; cursor: default; }
-  .hint { font-size: 12px; color: #94a3b8; text-align: center; }
-  .warn { color: #fbbf24; font-size: 12px; text-align: center; padding: 0 20px; }
-  :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team4Shop — Gọi Hotline</title>
+  <link rel="stylesheet" href="./styles.css?v=20261128">
 </head>
 <body>
-<main class="phone">
-  <div class="top">
-    <h1>📞 Hotline Team4Shop</h1>
-    <div class="sub">Giả lập cuộc gọi rảnh tay: giọng nói → ASR Gipformer → Trợ lý AI → TTS VieNeu (đọc từng cụm)</div>
-    <div class="sub"><a href="/ui/channels/" style="color:#86efac">← Các kênh khác</a> · <a href="/ui/staff/" target="_blank" style="color:#86efac">Nhân viên (lọc 📞 Hotline)</a></div>
+  <div class="hotline-shell">
+    <!-- Top Storefront-Matched Navigation Bar -->
+    <header class="shop-header">
+      <div class="header-left">
+        <a class="brand-logo" href="/ui/customer/" title="Về trang bán hàng Team4Shop">
+          <span class="brand-mark">Team4</span>
+          <span>Shop</span>
+        </a>
+        <span class="header-badge" data-i18n="header_badge">Hotline</span>
+      </div>
+
+      <nav class="header-right" aria-label="Điều hướng Hotline">
+        <button type="button" class="hdr-btn active" id="nav-call-btn" data-i18n="nav_call">📞 Cuộc gọi</button>
+        <button type="button" class="hdr-btn" id="nav-brief-btn" data-i18n="nav_brief">📋 Call Brief</button>
+        <button type="button" class="hdr-btn" id="nav-settings-btn" data-i18n="nav_settings">⚙️ Cài đặt</button>
+        <a class="hdr-btn" href="/ui/channels/" id="nav-channels-link" data-i18n="nav_channels">Các kênh khác</a>
+        <a class="hdr-btn" href="/ui/staff/" target="_blank" rel="noopener" id="nav-staff-link" data-i18n="nav_staff">Nhân viên</a>
+      </nav>
+    </header>
+
+    <main class="hotline-workspace">
+      <!-- VIEW 1: VOICE CALL -->
+      <section class="view-call" id="view-call" aria-label="Cuộc gọi Hotline">
+        <div class="phone">
+          <div class="top">
+            <div>
+              <h1 data-i18n="call_title">📞 Hotline Team4Shop</h1>
+              <div class="sub" data-i18n="call_sub">Giọng nói rảnh tay → ASR → Trợ lý AI → TTS (chuyển chat web khi hand-off)</div>
+            </div>
+            <button type="button" class="subtle-btn" id="quick-brief-btn" data-i18n="quick_brief">Xem Call Brief</button>
+          </div>
+
+          <form class="dial" id="dial">
+            <label for="phone" data-i18n="dial_phone_label">Số gọi đến (caller ID)</label>
+            <input id="phone" class="field-input" inputmode="tel" autocomplete="off" value="0984726714" required>
+            <label for="name" data-i18n="dial_name_label">Tên khách (tuỳ chọn, khi số chưa có hồ sơ)</label>
+            <input id="name" class="field-input" autocomplete="off" placeholder="VD: Chị Lan">
+            <button class="btn call" id="call-btn" type="submit" data-i18n="dial_submit">📞 Gọi</button>
+          </form>
+
+          <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="status">Chưa gọi</span></div>
+          <div id="warn" class="warn"></div>
+          <div class="brief" id="brief" hidden title="Bấm để xem chi tiết Call Brief"></div>
+          <div class="handoff-card" id="handoff-card" hidden></div>
+          <div class="thread" id="thread" aria-live="polite"></div>
+
+          <div class="controls" id="controls" hidden>
+            <div class="meter" aria-hidden="true"><div class="level" id="level"></div></div>
+            <div class="hint" data-i18n="call_hint">Rảnh tay: cứ nói tự nhiên, ngừng ~0,7 giây là trợ lý trả lời. Nói chen lúc trợ lý đang nói thì trợ lý dừng lại.</div>
+            <div class="row">
+              <button class="btn mute" id="mute" type="button" aria-pressed="false">🔇 Tắt mic</button>
+              <button class="btn hang" id="hang" type="button" data-i18n="hang_btn">Cúp máy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALL BRIEF -->
+      <section class="view-panel" id="view-brief" aria-label="Call Brief tư vấn" hidden>
+        <div class="panel-container">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="brief_title">Call Brief phiên tư vấn</h2>
+              <p class="panel-sub" data-i18n="brief_sub">Tóm tắt nhu cầu, sản phẩm đã xem và ghi nhớ dài hạn từ các lần liên hệ trước theo SĐT.</p>
+            </div>
+            <div class="panel-actions">
+              <span class="card-code" id="brief-phone-badge">0984726714</span>
+              <button type="button" class="btn-secondary" id="brief-refresh-btn" data-i18n="refresh_btn">Làm mới</button>
+              <button type="button" class="btn-primary" id="brief-back-btn" data-i18n="back_call">← Quay lại cuộc gọi</button>
+            </div>
+          </div>
+          <div class="panel-body" id="brief-content"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SETTINGS (Matched with Storefront Appearance & Language) -->
+      <section class="view-panel" id="view-settings" aria-label="Cài đặt giao diện Hotline" hidden>
+        <div class="panel-container">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="settings_title">Cài đặt giao diện</h2>
+              <p class="panel-sub" data-i18n="settings_sub">Tùy chỉnh màu sắc, phông chữ, cỡ chữ, nền trang và ngôn ngữ — đồng bộ với trang bán hàng.</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn-primary" id="settings-back-btn" data-i18n="back_call">← Quay lại cuộc gọi</button>
+            </div>
+          </div>
+
+          <div class="appearance-grid">
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_accent">Chỉnh sửa màu chủ đạo</h3>
+                <span class="field-hint">Áp dụng cho nút gọi, nút chính và điểm nhấn</span>
+              </div>
+              <div class="swatch-row" id="accent-swatches">
+                <button type="button" class="color-swatch" data-accent="#e47911" style="--sw:#e47911" title="Cam Amazon" aria-label="Màu Cam"></button>
+                <button type="button" class="color-swatch" data-accent="#5b5ce6" style="--sw:#5b5ce6" title="Tím Indigo" aria-label="Màu Tím Indigo"></button>
+                <button type="button" class="color-swatch" data-accent="#3b82f6" style="--sw:#3b82f6" title="Xanh dương" aria-label="Màu Xanh dương"></button>
+                <button type="button" class="color-swatch" data-accent="#10b981" style="--sw:#10b981" title="Xanh ngọc" aria-label="Màu Xanh ngọc"></button>
+                <button type="button" class="color-swatch" data-accent="#ec4899" style="--sw:#ec4899" title="Hồng Rose" aria-label="Màu Hồng"></button>
+                <button type="button" class="color-swatch" data-accent="#ef4444" style="--sw:#ef4444" title="Đỏ" aria-label="Màu Đỏ"></button>
+                <label class="custom-color-wrap" title="Chọn màu tùy chỉnh">
+                  <input type="color" id="custom-accent-picker" value="#e47911">
+                  <span>Tự chọn</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_font">Phông chữ</h3>
+                <span class="field-hint">Đổi kiểu chữ toàn trang và khung cuộc gọi</span>
+              </div>
+              <div class="option-grid" id="font-family-options">
+                <button type="button" class="option-card" data-font="system">Mặc định hệ thống</button>
+                <button type="button" class="option-card" data-font="clean">Hiện đại gọn (Sans)</button>
+                <button type="button" class="option-card" data-font="serif">Cổ điển dễ đọc (Serif)</button>
+                <button type="button" class="option-card" data-font="mono">Kỹ thuật (Monospace)</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_size">Cỡ chữ</h3>
+                <span class="field-hint">Điều chỉnh độ lớn chữ hiển thị</span>
+              </div>
+              <div class="option-grid" id="font-size-options">
+                <button type="button" class="option-card" data-size="sm">Nhỏ (13px)</button>
+                <button type="button" class="option-card" data-size="md">Vừa (14.5px)</button>
+                <button type="button" class="option-card" data-size="lg">Lớn (16px)</button>
+                <button type="button" class="option-card" data-size="xl">Rất lớn (18px)</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_bg">Nền trang &amp; khung gọi</h3>
+                <span class="field-hint">Chọn nền sáng cửa hàng, nền tối hoặc màu nền tự chọn</span>
+              </div>
+              <div class="bg-grid" id="chat-bg-options">
+                <button type="button" class="bg-card" data-bg="light">
+                  <span class="bg-dot" style="background:#eaeded"></span><span>Sáng cửa hàng</span>
+                </button>
+                <button type="button" class="bg-card" data-bg="pure_black">
+                  <span class="bg-dot" style="background:#000000"></span><span>Đen thuần</span>
+                </button>
+                <button type="button" class="bg-card" data-bg="charcoal">
+                  <span class="bg-dot" style="background:#121318"></span><span>Than chì</span>
+                </button>
+                <button type="button" class="bg-card" data-bg="midnight">
+                  <span class="bg-dot" style="background:#081020"></span><span>Xanh đêm</span>
+                </button>
+                <button type="button" class="bg-card" data-bg="plum">
+                  <span class="bg-dot" style="background:#130b1c"></span><span>Tím đêm</span>
+                </button>
+                <label class="bg-card custom-bg-card">
+                  <input type="color" id="custom-bg-picker" value="#eaeded">
+                  <span>Tự chọn nền</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_lang">Ngôn ngữ</h3>
+                <span class="field-hint">Chuyển đổi nhãn hiển thị Tiếng Việt / English</span>
+              </div>
+              <div class="lang-switch">
+                <button type="button" class="lang-btn active" id="lang-vi-btn" data-lang="vi">Tiếng Việt</button>
+                <button type="button" class="lang-btn" id="lang-en-btn" data-lang="en">English</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-block-head">
+                <h3 data-i18n="set_preview">Xem trước hội thoại</h3>
+              </div>
+              <div class="preview-chat-box">
+                <div class="preview-msg user">Alo em, hôm trước chị hỏi máy lọc không khí AirPure Y đó.</div>
+                <div class="preview-msg bot">Dạ em chào chị Hoa, sản phẩm AirPure Y hôm nay còn hàng giá 5.200.000đ ạ.</div>
+              </div>
+            </div>
+
+            <div class="settings-form-actions">
+              <button type="button" class="btn-secondary" id="reset-appearance-btn" data-i18n="reset_btn">Khôi phục mặc định</button>
+              <button type="button" class="btn-primary" id="save-appearance-btn" data-i18n="save_btn">Lưu giao diện</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <form class="dial" id="dial">
-    <label for="phone">Số gọi đến (caller ID)</label>
-    <input id="phone" inputmode="tel" autocomplete="off" value="0984726714" required>
-    <label for="name">Tên khách (tuỳ chọn, khi số chưa có hồ sơ)</label>
-    <input id="name" autocomplete="off" placeholder="VD: Chị Lan">
-    <button class="btn call" id="call-btn" type="submit">📞 Gọi</button>
-  </form>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="status">Chưa gọi</span></div>
-  <div id="warn" class="warn"></div>
-  <div class="brief" id="brief" hidden></div>
-  <div class="thread" id="thread" aria-live="polite"></div>
-
-  <div class="controls" id="controls" hidden>
-    <div class="meter" aria-hidden="true"><div class="level" id="level"></div></div>
-    <div class="hint">Rảnh tay: cứ nói tự nhiên, ngừng ~0,7 giây là trợ lý trả lời. Nói chen lúc trợ lý đang nói thì trợ lý dừng lại.</div>
-    <div class="row">
-      <button class="btn mute" id="mute" type="button" aria-pressed="false">🔇 Tắt mic</button>
-      <button class="btn hang" id="hang" type="button">Cúp máy</button>
-    </div>
-  </div>
-</main>
-<script>
-"use strict";
-// Cuộc gọi rảnh tay: VAD trên trình duyệt tự bắt đầu/kết thúc lượt nói, server trả từng sự kiện (NDJSON),
-// đọc câu trả lời theo từng cụm ngay khi có, câu đệm khi Agent chậm, khách nói chen thì trợ lý im.
-const $ = (id) => document.getElementById(id);
-const VAD = { startMs: 120, specMs: 200, endSilenceMs: 700, preRollMs: 300, minSpeechMs: 400, fillerAfterMs: 1200, bargeMs: 250 };
-let convId = null, micStream = null, ctx = null, proc = null, muted = false;
-let state = "idle";            // idle | listening | speaking | busy
-let noise = 0.005, aboveMs = 0, belowMs = 0, speechMs = 0;
-let preRoll = [], speech = [];
-let playQueue = [], playing = null, playToken = 0, filler = null;
-
-function setStatus(text, kind) { $("status").textContent = text; $("dot").className = "dot " + (kind || ""); }
-function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-function addMsg(who, text, meta) {
-  const m = el("div", "msg " + who, text);
-  const t = el("span", "t", meta || "");
-  m.append(t);
-  $("thread").append(m);
-  $("thread").scrollTop = $("thread").scrollHeight;
-  return t;
-}
-async function api(path, opts) {
-  const r = await fetch(path, opts);
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.detail || ("Lỗi " + r.status));
-  return data;
-}
-
-// ---------------- phát âm thanh theo hàng đợi ----------------
-function playOne(item) {
-  return new Promise((resolve) => {
-    if (item.audio_b64) {
-      const a = new Audio("data:" + item.audio_mime + ";base64," + item.audio_b64);
-      playing = { stop: () => { a.pause(); resolve(); } };
-      a.onended = a.onerror = resolve;
-      a.play().catch(resolve);
-    } else if (window.speechSynthesis && item.text) {
-      const u = new SpeechSynthesisUtterance(item.text);
-      u.lang = "vi-VN";
-      playing = { stop: () => { speechSynthesis.cancel(); resolve(); } };
-      u.onend = u.onerror = resolve;
-      speechSynthesis.speak(u);
-    } else resolve();
-  });
-}
-async function drain(token) {
-  while (playQueue.length && token === playToken) {
-    const item = playQueue.shift();
-    if (item.onStart) item.onStart();
-    await playOne(item);
-    playing = null;
-  }
-}
-function enqueue(item) {
-  playQueue.push(item);
-  if (!playing && playQueue.length === 1) drain(playToken);
-}
-function stopSpeaking() {
-  playToken++;
-  playQueue = [];
-  if (playing) playing.stop();
-  playing = null;
-}
-const isPlaying = () => !!playing || playQueue.length > 0;
-
-// ---------------- micro + VAD ----------------
-async function openMic() {
-  micStream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const src = ctx.createMediaStreamSource(micStream);
-  proc = ctx.createScriptProcessor(2048, 1, 1);
-  proc.onaudioprocess = (e) => onFrame(e.inputBuffer.getChannelData(0));
-  src.connect(proc);
-  proc.connect(ctx.destination);   // ScriptProcessor chỉ chạy khi nối tới đích; đầu ra là im lặng
-}
-function closeMic() {
-  if (proc) { proc.disconnect(); proc = null; }
-  if (ctx) { ctx.close(); ctx = null; }
-  if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
-}
-
-function onFrame(input) {
-  if (!convId || muted) return;
-  const frame = new Float32Array(input);
-  const ms = (frame.length / ctx.sampleRate) * 1000;
-  let sum = 0;
-  for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
-  const rms = Math.sqrt(sum / frame.length);
-  const on = Math.max(0.015, noise * 3.5), off = on * 0.6;
-  $("level").style.width = Math.min(100, (rms / (on * 2)) * 100) + "%";
-
-  if (state === "busy") return;                       // đang xử lý lượt trước: bỏ qua micro
-  if (state === "listening" || state === "idle") {
-    if (rms < on) noise = noise * 0.98 + rms * 0.02;  // ước lượng tiếng nền khi không nói
-    preRoll.push(frame);
-    while (preRoll.length * ms > VAD.preRollMs) preRoll.shift();
-    aboveMs = rms > (isPlaying() ? on * 1.5 : on) ? aboveMs + ms : 0;
-    if (aboveMs >= (isPlaying() ? VAD.bargeMs : VAD.startMs)) {
-      if (isPlaying()) stopSpeaking();                 // khách nói chen → trợ lý im
-      state = "speaking";
-      speech = preRoll.slice();
-      preRoll = [];
-      belowMs = 0;
-      speechMs = aboveMs;
-      setStatus("Đang nghe khách nói…", "rec");
-    }
-    return;
-  }
-  // state === "speaking"
-  speech.push(frame);
-  speechMs += ms;
-  belowMs = rms < off ? belowMs + ms : 0;
-  // Chạy trước (bước A): khách vừa im specMs → gửi âm thanh để server chạy lượt ngay; nói tiếp → hủy. Tool ghi + chốt bộ nhớ chờ lúc chốt câu.
-  if (!spec && belowMs >= VAD.specMs && speechMs - belowMs >= VAD.minSpeechMs) spec = speculate(speech.slice(), ctx.sampleRate);
-  else if (spec && belowMs === 0) abortSpec();
-  if (belowMs >= VAD.endSilenceMs) {
-    const audio = speech, draft = spec;
-    speech = [];
-    spec = null;
-    aboveMs = 0;
-    if (speechMs - belowMs < VAD.minSpeechMs) { state = "listening"; setStatus("Đang nghe máy…", "live"); return; }
-    state = "busy";
-    sendTurn(audio, ctx.sampleRate, performance.now(), draft);
-  }
-}
-
-let spec = null;   // Promise<draft_id | null> của lượt chạy trước đang mở
-function speculate(frames, rate) {
-  const fd = new FormData();
-  fd.append("file", toWav16k(frames, rate), "spec.wav");
-  return fetch(`/api/call/${encodeURIComponent(convId)}/speculate`, { method: "POST", body: fd })
-    .then((r) => (r.ok ? r.json() : {})).then((j) => j.draft_id || null).catch(() => null);
-}
-function abortSpec() {
-  spec = null;
-  fetch(`/api/call/${encodeURIComponent(convId)}/speculate/abort`, { method: "POST" }).catch(() => {});
-}
-
-function toWav16k(frames, rate) {
-  const total = frames.reduce((n, f) => n + f.length, 0);
-  const all = new Float32Array(total);
-  let o = 0;
-  for (const f of frames) { all.set(f, o); o += f.length; }
-  const ratio = rate / 16000, n = Math.floor(total / ratio);
-  const pcm = new Int16Array(n);
-  for (let i = 0; i < n; i++) {
-    const a = Math.floor(i * ratio), b = Math.min(total, Math.floor((i + 1) * ratio));
-    let s = 0;
-    for (let j = a; j < b; j++) s += all[j];
-    const v = Math.max(-1, Math.min(1, s / Math.max(1, b - a)));
-    pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
-  }
-  const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf);
-  const w = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
-  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
-  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-  w(36, "data"); dv.setUint32(40, pcm.length * 2, true);
-  new Int16Array(buf, 44).set(pcm);
-  return new Blob([buf], { type: "audio/wav" });
-}
-
-// ---------------- một lượt: gửi âm thanh, đọc sự kiện ----------------
-async function sendTurn(frames, rate, tEnd, draft) {
-  setStatus("Đang nhận dạng giọng nói (Gipformer)…", "busy");
-  const token = playToken;
-  let firstAudioAt = null, firstKind = "", contentAt = null, fillerTimer = null, aiMeta = null, asrMs = 0, agentMs = 0, tts0 = 0;
-  const markFirst = (kind) => { if (firstAudioAt === null) { firstAudioAt = performance.now(); firstKind = kind; } };
-  fillerTimer = setTimeout(() => {   // Agent chưa có câu trả lời sau 1,2 s → câu đệm cho khách khỏi tưởng rớt máy
-    if (filler && contentAt === null && token === playToken) enqueue({ ...filler, onStart: () => markFirst("câu đệm") });
-  }, VAD.fillerAfterMs);
-  const fmt = () => {
-    if (!aiMeta) return;
-    const parts = [`ASR ${asrMs} ms`, `Agent ${agentMs} ms`, `TTS cụm đầu ${tts0} ms`];
-    if (firstAudioAt !== null) parts.push(`âm thanh đầu ${Math.round(firstAudioAt - tEnd)} ms (${firstKind})`);
-    if (contentAt !== null) parts.push(`nội dung ${Math.round(contentAt - tEnd)} ms`);
-    aiMeta.textContent = parts.join(" · ");
-  };
-  try {
-    const fd = new FormData();
-    fd.append("file", toWav16k(frames, rate), "turn.wav");
-    const draftId = draft ? await draft : null;        // server so bản ASR cuối với bản nháp: khớp thì dùng kết quả đã chạy trước
-    if (draftId) fd.append("draft_id", draftId);
-    const r = await fetch(`/api/call/${encodeURIComponent(convId)}/turn_stream`, { method: "POST", body: fd });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("Lỗi " + r.status));
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let nl;
-      while ((nl = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, nl).trim();
-        buf = buf.slice(nl + 1);
-        if (!line) continue;
-        const ev = JSON.parse(line);
-        if (ev.stage === "asr") {
-          asrMs = ev.asr_ms;
-          if (ev.transcript) addMsg("me", ev.transcript, `ASR ${ev.asr_ms} ms`);
-          setStatus("Trợ lý đang xử lý (tra sản phẩm, giá, chính sách)…", "busy");
-        } else if (ev.stage === "agent") {
-          agentMs = ev.agent_ms;
-          aiMeta = addMsg("ai", ev.answer, "");
-          setStatus(ev.handoff_active ? "Đã chuyển máy cho nhân viên…" : "Trợ lý đang nói…", "live");
-        } else if (ev.stage === "audio") {
-          if (ev.index === 0) tts0 = ev.tts_ms;
-          if (token !== playToken) continue;           // khách đã nói chen: bỏ phần còn lại
-          enqueue({ ...ev, onStart: () => { markFirst(ev.ack ? "câu xác nhận" : "nội dung"); if (!ev.ack && contentAt === null) contentAt = performance.now(); fmt(); } });
-        } else if (ev.stage === "error") {
-          throw new Error(ev.detail);
-        }
-        fmt();
-      }
-    }
-  } catch (err) {
-    setStatus("Lỗi: " + err.message, "");
-  } finally {
-    clearTimeout(fillerTimer);
-    if (convId) { state = "listening"; }
-    const wait = () => {                                // trạng thái nghe khi trợ lý nói xong
-      if (!convId) return;
-      if (isPlaying()) return setTimeout(wait, 200);
-      if (state === "listening") setStatus("Đang nghe máy — cứ nói tự nhiên", "live");
-    };
-    wait();
-  }
-}
-
-// ---------------- gọi / cúp máy ----------------
-async function checkStatus() {
-  try {
-    const s = await api("/api/call/status");
-    const w = [];
-    if (!s.asr) w.push("ASR Gipformer chưa sẵn sàng (thiếu model_ASR/).");
-    if (!s.tts) w.push("TTS VieNeu chưa sẵn sàng — đang dùng giọng đọc của trình duyệt.");
-    $("warn").textContent = w.join(" ");
-  } catch (e) { $("warn").textContent = e.message; }
-}
-
-$("dial").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("call-btn").disabled = true;
-  $("thread").replaceChildren();
-  $("brief").hidden = true;
-  setStatus("Đang kết nối…", "busy");
-  try {
-    await openMic();
-    const res = await api("/api/call/start", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone: $("phone").value.trim(), name: $("name").value.trim() || null }),
-    });
-    convId = res.conversation_id;
-    api("/api/call/filler").then((f) => { filler = f; }).catch(() => {});
-    if (res.has_history) {
-      const b = res.brief;
-      const parts = [`Khách cũ: ${b.customer_name || ""}`, `${b.previous_calls_count || 0} cuộc trước`];
-      if (b.last_call_date) parts.push(`gần nhất ${b.last_call_date}`);
-      if (b.product_advised) parts.push(`đã tư vấn ${b.product_advised}`);
-      $("brief").textContent = "📋 Call Brief — " + parts.join(" · ");
-      $("brief").hidden = false;
-    }
-    $("dial").hidden = true;
-    $("controls").hidden = false;
-    addMsg("ai", res.greeting, res.has_history ? "Lời chào theo Call Brief" : "Lời chào");
-    state = "listening";
-    setStatus("Trợ lý đang chào…", "live");
-    enqueue({ ...res, text: res.greeting, onStart: () => {} });
-  } catch (err) {
-    closeMic();
-    setStatus("Không gọi được: " + err.message, "");
-    $("call-btn").disabled = false;
-  }
-});
-
-$("mute").addEventListener("click", () => {
-  muted = !muted;
-  $("mute").textContent = muted ? "🎙️ Bật mic" : "🔇 Tắt mic";
-  $("mute").setAttribute("aria-pressed", String(muted));
-  if (muted) { state = state === "busy" ? "busy" : "listening"; speech = []; setStatus("Mic đang tắt", ""); }
-  else setStatus("Đang nghe máy — cứ nói tự nhiên", "live");
-});
-
-$("hang").addEventListener("click", async () => {
-  stopSpeaking();
-  closeMic();
-  const id = convId;
-  convId = null;
-  state = "idle";
-  if (id) { try { await api(`/api/call/${encodeURIComponent(id)}/end`, { method: "POST" }); } catch (_) {} }
-  $("controls").hidden = true;
-  $("dial").hidden = false;
-  $("call-btn").disabled = false;
-  setStatus("Đã cúp máy — gọi lại để nghe Call Brief của cuộc vừa rồi", "");
-});
-
-checkStatus();
-</script>
+  <script src="./app.js?v=20261128" defer></script>
 </body>
 </html>

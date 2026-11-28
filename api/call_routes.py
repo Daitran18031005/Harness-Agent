@@ -16,6 +16,7 @@ import threading
 import time
 import uuid
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
@@ -24,7 +25,16 @@ from pydantic import BaseModel, Field
 from src.channels.normalizer import InputChannel
 from src.harness.speculation import same_utterance
 
-from .customer_routes import CUSTOMER_ASR_MAX_BYTES, CustomerChatRequest, _catalog_maps, run_customer_turn
+from .customer_routes import (
+    CHANNEL_LABELS,
+    CUSTOMER_ASR_MAX_BYTES,
+    CustomerChatRequest,
+    OUTCOME_LABELS,
+    _catalog_maps,
+    _enrich_customer_call_brief,
+    _product_display,
+    run_customer_turn,
+)
 from .customer_store import normalize_phone
 from .routes import _pipeline
 
@@ -35,8 +45,28 @@ DEFAULT_GREETING = "Dạ Team4Shop xin nghe, em có thể hỗ trợ gì cho anh
 # Thông báo đầu cuộc gọi (NĐ 13/2023: chủ thể dữ liệu được biết việc xử lý; minh bạch là trợ lý AI). Câu nằm trong tin nhắn chào đã lưu → là bản ghi đã thông báo.
 AI_NOTICE = "Em là trợ lý AI của shop, cuộc gọi được ghi lại để hỗ trợ mình tốt hơn ạ."
 NOT_HEARD = "Dạ em chưa nghe rõ, anh chị nói lại giúp em được không ạ?"
-WAITING_STAFF = "Dạ em đã chuyển máy, nhân viên sẽ trao đổi trực tiếp với anh chị ngay ạ."
+WEB_HANDOFF_GUIDE = (
+    "Anh chị vui lòng đăng nhập vào trang web bán hàng Team4Shop bằng số điện thoại đang gọi "
+    "để chat trực tiếp với nhân viên hỗ trợ ạ, toàn bộ nội dung cuộc gọi em đã chuyển sẵn sang đó rồi ạ."
+)
+WAITING_STAFF = "Dạ em đã chuyển yêu cầu sang nhân viên hỗ trợ. " + WEB_HANDOFF_GUIDE
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+def _web_chat_url(phone: str) -> str:
+    return f"/ui/customer/?phone={quote(str(phone or ''), safe='')}&handoff=1"
+
+
+def _with_web_handoff_guide(answer: Optional[str], handoff_active: bool) -> str:
+    text = (answer or "").strip()
+    if not handoff_active:
+        return text
+    if not text:
+        return WAITING_STAFF
+    low = text.lower()
+    if "trang web" in low and "điện thoại" in low:
+        return text
+    return f"{text} {WEB_HANDOFF_GUIDE}"
 
 
 class CallStart(BaseModel):
@@ -94,7 +124,7 @@ def _call_conv(store: Any, conversation_id: str) -> Dict[str, Any]:
     conv = store.get_conversation(conversation_id)
     if conv is None or conv.get("channel") != "hotline":
         raise HTTPException(404, "Không tìm thấy cuộc gọi.")
-    if conv.get("ended"):
+    if conv.get("ended") or (conv.get("handoff_brief") or {}).get("call_ended"):
         raise HTTPException(409, "Cuộc gọi đã kết thúc.")
     return conv
 
@@ -127,6 +157,81 @@ def call_status(request: Request) -> Dict[str, Any]:
     from src.channels import offline_asr, tts
 
     return {"asr": offline_asr.is_available(), "asr_backend": offline_asr._backend_name(), "tts": tts.is_available()}
+
+
+@router.get("/brief")
+def call_brief(request: Request, phone: str, conversation_id: Optional[str] = None) -> Dict[str, Any]:
+    """Xem Call Brief & trí nhớ dài hạn theo SĐT đang nhập / đang gọi (chỉ máy chạy server)."""
+    _require_local(request)
+    num = normalize_phone(phone)
+    if len(num) != 10 or not num.startswith("0"):
+        raise HTTPException(422, "Số điện thoại không hợp lệ (cần 10 số, bắt đầu bằng 0).")
+
+    store, p = _store(request), _pipeline(request)
+    cdate = _catalog_maps()["reference_date"]
+
+    conv: Optional[Dict[str, Any]] = None
+    if conversation_id and conversation_id.strip():
+        cand = store.get_conversation(conversation_id.strip())
+        if cand is not None and cand.get("contact_id") == num:
+            conv = cand
+    if conv is None:
+        convs = store.list_conversations(contact_id=num, limit=1)
+        if convs:
+            conv = store.get_conversation(convs[0]["conversation_id"])
+
+    acc = _caller(store, num, (conv or {}).get("customer_name"))
+    live_brief: Dict[str, Any] = {}
+    recent_episodes: List[Dict[str, Any]] = []
+    cid: Optional[str] = acc.get("customer_id") or (conv or {}).get("customer_id")
+    prev_count = 0
+    cust_name = "Quý khách"
+    prod_advised = None
+
+    with p.lock:
+        try:
+            identity, brief_obj = p.preview_brief(num, InputChannel.HOTLINE, cdate)
+            live_brief = brief_obj.to_dict()
+            prev_count = int(getattr(brief_obj, "previous_calls_count", 0) or 0)
+            cust_name = getattr(brief_obj, "customer_name", None) or "Quý khách"
+            prod_advised = getattr(brief_obj, "product_advised", None)
+            if not getattr(identity, "is_ambiguous", False) and getattr(identity, "customer_id", None):
+                cid = identity.customer_id
+        except Exception:
+            logger.debug("[call_brief] preview_brief failed", exc_info=True)
+        if cid:
+            try:
+                tl = p.timeline(cid)
+                for ep in reversed((tl.get("episodes") or [])[-5:]):
+                    recent_episodes.append({
+                        "session_id": ep.session_id,
+                        "call_date": ep.call_date,
+                        "channel": CHANNEL_LABELS.get(ep.channel or "", ep.channel or ""),
+                        "customer_goal": ep.customer_goal or "",
+                        "product_name": _product_display(ep.product_advised) if ep.product_advised else None,
+                        "price_quoted_vnd": ep.price_quoted_vnd,
+                        "outcome": OUTCOME_LABELS.get(ep.outcome or "", ep.outcome or ""),
+                        "summary": ep.summary or "",
+                    })
+            except Exception:
+                recent_episodes = []
+
+    saved_brief = (conv or {}).get("last_call_brief") or {}
+    merged_brief = {**saved_brief, **{k: v for k, v in live_brief.items() if v not in (None, "", [], {})}}
+    enriched = _enrich_customer_call_brief(merged_brief, acc)
+    has_history = bool(
+        prev_count
+        or (cust_name and cust_name != "Quý khách")
+        or prod_advised
+        or recent_episodes
+    )
+    return {
+        "phone": num,
+        "conversation_id": conv["conversation_id"] if conv else None,
+        "has_history": has_history,
+        "call_brief": enriched,
+        "recent_episodes": recent_episodes,
+    }
 
 
 def _explain_errors(fn):
@@ -249,9 +354,19 @@ def call_turn(conversation_id: str, request: Request, file: UploadFile = File(..
     res = run_customer_turn(request, acc, CustomerChatRequest(
         conversation_id=conversation_id, channel="hotline", message=llm_text, is_audio=True))
     agent_ms = round((time.perf_counter() - t1) * 1000)
-    answer = res.get("answer") or (WAITING_STAFF if res.get("handoff_active") else "")
-    out = {"transcript": transcript, "transcript_raw": raw, "answer": answer, "handoff_active": bool(res.get("handoff_active")),
-           "asr_ms": asr_ms, "agent_ms": agent_ms, **_audio(answer)}
+    handoff = bool(res.get("handoff_active"))
+    answer = _with_web_handoff_guide(res.get("answer"), handoff)
+    out = {
+        "transcript": transcript,
+        "transcript_raw": raw,
+        "answer": answer,
+        "handoff_active": handoff,
+        "handoff_ticket_id": res.get("handoff_ticket_id"),
+        "web_chat_url": _web_chat_url(conv["contact_id"]) if handoff else None,
+        "asr_ms": asr_ms,
+        "agent_ms": agent_ms,
+        **_audio(answer),
+    }
     out["total_ms"] = asr_ms + agent_ms + out["tts_ms"]
     return out
 
@@ -487,14 +602,25 @@ def call_turn_stream(conversation_id: str, request: Request, file: UploadFile = 
                     else:
                         res = val
                         break
-                answer = res.get("answer") or (WAITING_STAFF if res.get("handoff_active") else "")
                 handoff = bool(res.get("handoff_active"))
+                answer = _with_web_handoff_guide(res.get("answer"), handoff)
                 agent_ms = since()
             else:
                 answer, handoff, agent_ms = NOT_HEARD, conv.get("handoff_status") == "active", 0
+            ticket_id = res.get("handoff_ticket_id") if transcript else conv.get("handoff_ticket_id")
             rest = remaining_after(answer, spoken)
-            yield line({"stage": "agent", "answer": answer, "handoff_active": handoff, "agent_ms": agent_ms,
-                        "speculative": bool(transcript) and spec_head_ms > 0, "spec_head_ms": spec_head_ms if transcript else 0, "early_text": spoken, "early_mismatch": bool(spoken) and not answer.startswith(spoken)})
+            yield line({
+                "stage": "agent",
+                "answer": answer,
+                "handoff_active": handoff,
+                "handoff_ticket_id": ticket_id,
+                "web_chat_url": _web_chat_url(conv["contact_id"]) if handoff else None,
+                "agent_ms": agent_ms,
+                "speculative": bool(transcript) and spec_head_ms > 0,
+                "spec_head_ms": spec_head_ms if transcript else 0,
+                "early_text": spoken,
+                "early_mismatch": bool(spoken) and not answer.startswith(spoken),
+            })
             for i, chunk in enumerate(rest, start=idx):
                 yield line({"stage": "audio", "index": i, "text": chunk, **_audio(chunk), "at_ms": since()})
             yield line({"stage": "done"})
@@ -512,8 +638,12 @@ def end_call(conversation_id: str, request: Request) -> Dict[str, Any]:
     conv = store.get_conversation(conversation_id)
     if conv is None or conv.get("channel") != "hotline":
         raise HTTPException(404, "Không tìm thấy cuộc gọi.")
-    if conv.get("ended"):
-        return {"conversation_id": conversation_id, "ended": True}
+    if conv.get("ended") or (conv.get("handoff_brief") or {}).get("call_ended"):
+        return {
+            "conversation_id": conversation_id,
+            "ended": True,
+            "handoff_active": conv.get("handoff_status") == "active",
+        }
     sess = request.app.state.sessions.get(conv["session_id"]) if conv.get("session_id") else None
     with p.lock:
         if sess and not sess.ended:
@@ -522,7 +652,23 @@ def end_call(conversation_id: str, request: Request) -> Dict[str, Any]:
             except Exception:
                 logger.warning("[call] chốt cuộc gọi lỗi %s", conversation_id, exc_info=True)
             sess.ended = True
+    hb = dict(conv.get("handoff_brief") or {})
     if conv.get("handoff_status") == "active":
+        if hb.get("handoff_via_web"):
+            hb["call_ended"] = True
+            store.update_handoff_brief(conversation_id, hb)
+            store.add_message(
+                conversation_id,
+                "system",
+                "Khách đã cúp máy Hotline — phiên hand-off vẫn đang mở để chat trực tiếp trên web.",
+                sender_name="Hệ thống",
+            )
+            return {
+                "conversation_id": conversation_id,
+                "ended": True,
+                "handoff_active": True,
+                "web_chat_url": _web_chat_url(conv["contact_id"]),
+            }
         store.end_handoff(conversation_id, close_conversation=True)
     else:
         store.mark_ended(conversation_id)

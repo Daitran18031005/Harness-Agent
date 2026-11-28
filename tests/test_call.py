@@ -131,6 +131,241 @@ class CallTest(unittest.TestCase):
         with wave.open(io.BytesIO(data)) as w:
             self.assertEqual((w.getframerate(), w.getnframes(), w.getsampwidth()), (48000, 4, 2))
 
+    def test_hotline_handoff_redirects_to_web_chat_and_survives_hangup(self):
+        import json
+        from api.staff_routes import DEMO_STAFF_CREDS, seed_demo_accounts
+
+        phone = "0911888777"
+        with mock.patch("src.channels.tts.synthesize_wav", return_value=None):
+            start_res = self.client.post("/api/call/start", json={"phone": phone})
+        self.assertEqual(start_res.status_code, 200, start_res.text)
+        cid = start_res.json()["conversation_id"]
+
+        fake_call_result = {
+            "customer_id": "CUST-CALL-WEB1",
+            "normalized_input": "cho anh gặp nhân viên hỗ trợ nhé",
+            "call_brief": {
+                "customer_name": "Quý khách",
+                "honorific": "anh",
+                "phone": phone,
+                "product_advised": "SKU-AP-Y",
+            },
+            "answer": "Dạ em chuyển anh sang nhân viên hỗ trợ ngay ạ.",
+            "tool_calls": [
+                {
+                    "name": "handoff.transfer",
+                    "args": {
+                        "brief": {
+                            "product_advised": "SKU-AP-Y",
+                            "escalation_reason": "Khách hotline yêu cầu gặp nhân viên",
+                            "next_action": "Nhân viên hỗ trợ trực tiếp trên web",
+                        }
+                    },
+                    "result": {"ticket_id": "HT-CALL-WEB1", "status": "queued", "brief_ok": True},
+                }
+            ],
+            "trace": {"scenario_id": "CUSTOMER-PORTAL", "call": "call_1", "turn": 1, "tool_calls": [], "memory_writes": []},
+        }
+        with mock.patch("src.channels.offline_asr.is_available", return_value=True), \
+                mock.patch("src.channels.offline_asr.transcribe_audio", return_value="CHO ANH GẶP NHÂN VIÊN HỖ TRỢ NHÉ"), \
+                mock.patch("src.channels.tts.synthesize_wav", return_value=b"RIFFfake"), \
+                mock.patch.object(self.app.state.pipeline, "handle_incoming_request", return_value=fake_call_result):
+            stream_res = self.client.post(
+                f"/api/call/{cid}/turn_stream",
+                files={"file": ("turn.wav", b"x" * 3000, "audio/wav")},
+            )
+        self.assertEqual(stream_res.status_code, 200, stream_res.text)
+        events = [json.loads(line) for line in stream_res.text.splitlines() if line.strip()]
+        agent_ev = next(e for e in events if e["stage"] == "agent")
+        self.assertTrue(agent_ev["handoff_active"])
+        self.assertEqual(agent_ev["handoff_ticket_id"], "HT-CALL-WEB1")
+        self.assertEqual(agent_ev["web_chat_url"], f"/ui/customer/?phone={phone}&handoff=1")
+        self.assertIn("trang web", agent_ev["answer"].lower())
+        self.assertIn("điện thoại", agent_ev["answer"].lower())
+
+        staff_client = TestClient(self.app)
+        self.addCleanup(staff_client.close)
+        seed_demo_accounts(self.store)
+        login_res = staff_client.post(
+            "/api/staff/auth/login",
+            json={"username": DEMO_STAFF_CREDS["username"], "password": DEMO_STAFF_CREDS["password"]},
+        )
+        self.assertEqual(login_res.status_code, 200, login_res.text)
+
+        queue_res = staff_client.get("/api/staff/conversations", params={"status": "active"})
+        self.assertEqual(queue_res.status_code, 200, queue_res.text)
+        item = next((c for c in queue_res.json()["conversations"] if c["conversation_id"] == cid), None)
+        self.assertIsNotNone(item, queue_res.json())
+        self.assertEqual(item["channel"], "hotline")
+        self.assertTrue(item["handoff_via_web"])
+        self.assertFalse(item["is_call"])
+        self.assertEqual(item["channel_label"], "Hotline → Web")
+
+        detail_res = staff_client.get(f"/api/staff/conversations/{cid}")
+        self.assertEqual(detail_res.status_code, 200, detail_res.text)
+        self.assertTrue(detail_res.json()["conversation"]["handoff_via_web"])
+        self.assertEqual(detail_res.json()["conversation"]["channel_label"], "Hotline → Web")
+
+        sug_res = staff_client.post(f"/api/staff/conversations/{cid}/suggest", json={})
+        self.assertEqual(sug_res.status_code, 200, sug_res.text)
+        self.assertEqual(sug_res.json()["suggestion"]["channel_mode"], "text_chat")
+
+        end_call_res = self.client.post(f"/api/call/{cid}/end")
+        self.assertEqual(end_call_res.status_code, 200, end_call_res.text)
+        self.assertTrue(end_call_res.json()["ended"])
+        self.assertTrue(end_call_res.json()["handoff_active"])
+        with mock.patch("src.channels.offline_asr.is_available", return_value=True):
+            self.assertEqual(
+                self.client.post(f"/api/call/{cid}/turn", files={"file": ("t.webm", b"x" * 3000)}).status_code,
+                409,
+            )
+
+        conv_after_hangup = self.store.get_conversation(cid)
+        self.assertEqual(conv_after_hangup["handoff_status"], "active")
+        self.assertFalse(conv_after_hangup["ended"])
+        self.assertTrue((conv_after_hangup.get("handoff_brief") or {}).get("call_ended"))
+
+        cust_client = TestClient(self.app)
+        self.addCleanup(cust_client.close)
+        chk = cust_client.post("/api/customer/auth/check-phone", json={"phone": phone})
+        self.assertEqual(chk.status_code, 200, chk.text)
+        self.assertEqual(chk.json()["status"], "activate")
+
+        act = cust_client.post(
+            "/api/customer/auth/activate",
+            json={"phone": phone, "confirm_name": "Minh Tuấn", "password": "secret123"},
+        )
+        self.assertEqual(act.status_code, 200, act.text)
+        self.assertTrue(act.json()["authenticated"])
+
+        cust_convs = cust_client.get("/api/customer/conversations").json()["conversations"]
+        self.assertTrue(any(c["conversation_id"] == cid and c["handoff_status"] == "active" for c in cust_convs))
+
+        c_msg = cust_client.post(
+            "/api/customer/chat",
+            json={"conversation_id": cid, "channel": "web_chat", "message": "Anh vào web rồi đây em"},
+        )
+        self.assertEqual(c_msg.status_code, 200, c_msg.text)
+        self.assertTrue(c_msg.json()["handoff_active"])
+        self.assertIsNone(c_msg.json()["answer"])
+
+        s_rep = staff_client.post(
+            f"/api/staff/conversations/{cid}/reply",
+            json={"message": "Dạ em đã thấy nội dung cuộc gọi của anh rồi ạ!"},
+        )
+        self.assertEqual(s_rep.status_code, 200, s_rep.text)
+
+        cust_view = cust_client.get(f"/api/customer/conversations/{cid}").json()["conversation"]
+        self.assertTrue(
+            any(m["role"] == "staff" and "đã thấy nội dung cuộc gọi" in m["content"] for m in cust_view["messages"])
+        )
+
+        staff_end = staff_client.post(f"/api/staff/conversations/{cid}/end", json={})
+        self.assertEqual(staff_end.status_code, 200, staff_end.text)
+        self.assertEqual(staff_end.json()["handoff_status"], "ended")
+        self.assertFalse(staff_end.json()["ended"])
+
+    def test_staff_takeover_live_hotline_opens_web_handoff(self):
+        from api.staff_routes import DEMO_STAFF_CREDS, seed_demo_accounts
+
+        phone = "0911999888"
+        with mock.patch("src.channels.tts.synthesize_wav", return_value=None):
+            start_res = self.client.post("/api/call/start", json={"phone": phone})
+        self.assertEqual(start_res.status_code, 200, start_res.text)
+        cid = start_res.json()["conversation_id"]
+
+        staff_client = TestClient(self.app)
+        self.addCleanup(staff_client.close)
+        seed_demo_accounts(self.store)
+        self.assertEqual(
+            staff_client.post(
+                "/api/staff/auth/login",
+                json={"username": DEMO_STAFF_CREDS["username"], "password": DEMO_STAFF_CREDS["password"]},
+            ).status_code,
+            200,
+        )
+
+        tk = staff_client.post(f"/api/staff/conversations/{cid}/takeover")
+        self.assertEqual(tk.status_code, 200, tk.text)
+        self.assertEqual(tk.json()["handoff_status"], "active")
+
+        detail = staff_client.get(f"/api/staff/conversations/{cid}").json()
+        self.assertTrue(detail["conversation"]["handoff_via_web"])
+
+        hang = self.client.post(f"/api/call/{cid}/end")
+        self.assertEqual(hang.status_code, 200, hang.text)
+        self.assertTrue(hang.json()["ended"])
+        self.assertTrue(hang.json()["handoff_active"])
+
+        conv = self.store.get_conversation(cid)
+        self.assertEqual(conv["handoff_status"], "active")
+        self.assertFalse(conv["ended"])
+
+        rep = staff_client.post(
+            f"/api/staff/conversations/{cid}/reply",
+            json={"message": "Chào anh, mình trao đổi tiếp trên web nhé ạ."},
+        )
+        self.assertEqual(rep.status_code, 200, rep.text)
+
+        cust_client = TestClient(self.app)
+        self.addCleanup(cust_client.close)
+        self.assertEqual(
+            cust_client.post("/api/customer/auth/check-phone", json={"phone": phone}).json()["status"],
+            "activate",
+        )
+        self.assertEqual(
+            cust_client.post(
+                "/api/customer/auth/activate",
+                json={"phone": phone, "confirm_name": "Khách Mới", "password": "secret123"},
+            ).status_code,
+            200,
+        )
+        cust_msgs = cust_client.get(f"/api/customer/conversations/{cid}").json()["conversation"]["messages"]
+        self.assertTrue(any(m["role"] == "staff" and "trao đổi tiếp trên web" in m["content"] for m in cust_msgs))
+
+    def test_call_brief_endpoint_and_hotline_static_assets(self):
+        import re
+        from api.staff_routes import seed_demo_accounts
+        from scripts.seed_demo_db import seed_demo
+
+        p = self.app.state.pipeline
+        seed_demo(p.memory, reset=True, operator=p.memory.as_caller("Operator"))
+        seed_demo_accounts(self.store)
+
+        res = self.client.get("/api/call/brief", params={"phone": "0984726714"})
+        self.assertEqual(res.status_code, 200, res.text)
+        body = res.json()
+        self.assertEqual(body["phone"], "0984726714")
+        self.assertTrue(body["has_history"])
+        self.assertEqual(body["call_brief"]["product_advised"], "SKU-AP-Y")
+        self.assertTrue(body["recent_episodes"])
+        self.assertNotIn("password_hash", res.text)
+        self.assertNotIn("bank_account", res.text)
+
+        self.assertEqual(self.client.get("/api/call/brief", params={"phone": "123"}).status_code, 422)
+        self.assertEqual(
+            self.client.get("/api/call/brief", params={"phone": "0984726714"}, headers={"X-Forwarded-For": "1.2.3.4"}).status_code,
+            403,
+        )
+
+        page = self.client.get("/ui/channels/hotline/")
+        css = self.client.get("/ui/channels/hotline/styles.css")
+        js = self.client.get("/ui/channels/hotline/app.js")
+        self.assertEqual((page.status_code, css.status_code, js.status_code), (200, 200, 200))
+        self.assertIn("--bg-main: #eaeded", css.text)
+        self.assertIn("--header-bg: #131921", css.text)
+        self.assertIn('id="nav-brief-btn"', page.text)
+        self.assertIn('id="nav-settings-btn"', page.text)
+        self.assertIn('id="view-brief"', page.text)
+        self.assertIn('id="view-settings"', page.text)
+        self.assertIn("harness_customer_ui_prefs_v2", js.text)
+        self.assertNotIn("innerHTML", page.text)
+        self.assertNotIn("innerHTML", js.text)
+
+        ids = set(re.findall(r'id="([\w-]+)"', page.text))
+        used = set(re.findall(r'\$\("([\w-]+)"\)', js.text))
+        self.assertTrue(used and used <= ids, f"Missing DOM IDs in hotline/index.html: {used - ids}")
+
 
 if __name__ == "__main__":
     unittest.main()

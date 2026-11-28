@@ -340,6 +340,26 @@ def _lookup_prior_customer(request: Request, phone: str) -> Dict[str, Any]:
             }
     except Exception:
         logger.debug("[customer_auth] không kiểm tra được preview_brief cho %s", phone[:4] + "****", exc_info=True)
+
+    store = _store(request)
+    prior_conv = store.find_active_handoff(phone)
+    if prior_conv is None:
+        convs = store.list_conversations(contact_id=phone, limit=1)
+        prior_conv = convs[0] if convs else None
+    if prior_conv is not None:
+        raw_name = (prior_conv.get("customer_name") or "").strip()
+        cname = "" if raw_name in ("", "Quý khách", "Khách gọi hotline") else raw_name
+        return {
+            "found": True,
+            "ambiguous": False,
+            "candidates": [
+                {
+                    "customer_id": prior_conv.get("customer_id"),
+                    "name": cname,
+                    "honorific": prior_conv.get("honorific"),
+                }
+            ],
+        }
     return {"found": False, "ambiguous": False, "candidates": []}
 
 
@@ -989,7 +1009,9 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
         if conv["contact_id"] != contact and (not acc.get("customer_id") or conv.get("customer_id") != acc.get("customer_id")):
             raise HTTPException(403, "Bạn không có quyền truy cập cuộc trò chuyện này.")
         cdate = conv["call_date"]
-        ch = InputChannel(conv["channel"])
+        handoff_via_web = bool((conv.get("handoff_brief") or {}).get("handoff_via_web"))
+        if not (handoff_via_web and body.channel == "web_chat"):
+            ch = InputChannel(conv["channel"])
 
     if conv is None:
         # Khách đăng nhập lại / mở chat mới khi đang chờ nhân viên → nối vào phiếu đang mở, không tạo cuộc mới
@@ -1123,11 +1145,22 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
                 call_brief_dict=result.get("call_brief"),
             )
             reason = (tool_brief or {}).get("escalation_reason") or "Chuyển nhân viên bán hàng hỗ trợ trực tiếp"
+            if ch == InputChannel.HOTLINE:
+                snap["handoff_via_web"] = True
+                handoff_sys_text = (
+                    f"Đã chuyển từ cuộc gọi Hotline sang chat trực tiếp với nhân viên trên web "
+                    f"(Mã phiếu {handoff_ticket_id}). Khách hàng đăng nhập trang web bằng SĐT để tiếp tục trao đổi."
+                )
+            else:
+                handoff_sys_text = (
+                    f"Đã chuyển sang nhân viên bán hàng (Mã phiếu {handoff_ticket_id}). "
+                    "Nhân viên sẽ trực tiếp trò chuyện với bạn tại đây."
+                )
             store.start_handoff(conv["conversation_id"], handoff_ticket_id, reason, snap)
             store.add_message(
                 conv["conversation_id"],
                 "system",
-                f"Đã chuyển sang nhân viên bán hàng (Mã phiếu {handoff_ticket_id}). Nhân viên sẽ trực tiếp trò chuyện với bạn tại đây.",
+                handoff_sys_text,
                 sender_name="Hệ thống",
             )
             sess.ended = True

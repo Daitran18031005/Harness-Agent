@@ -1037,14 +1037,13 @@ async function onAuthenticated(account, message) {
   showToast(message || `Chào mừng ${account.name}!`);
 }
 
-async function handleCheckPhone(e) {
-  e.preventDefault();
+async function checkPhoneNumber(rawPhone) {
   showAuthError("");
-  const rawPhone = $("auth-phone-input").value.trim();
-  if (!rawPhone) return;
+  const phone = String(rawPhone || "").trim();
+  if (!phone) return;
   $("auth-check-btn").disabled = true;
   try {
-    const res = await sendJson("POST", "/api/customer/auth/check-phone", { phone: rawPhone });
+    const res = await sendJson("POST", "/api/customer/auth/check-phone", { phone });
     state.pendingPhone = res.phone;
     if (res.status === "login") {
       $("auth-login-phone").textContent = res.phone;
@@ -1066,6 +1065,11 @@ async function handleCheckPhone(e) {
   } finally {
     $("auth-check-btn").disabled = false;
   }
+}
+
+async function handleCheckPhone(e) {
+  e.preventDefault();
+  await checkPhoneNumber($("auth-phone-input").value.trim());
 }
 
 async function handleLogin(e) {
@@ -1287,7 +1291,12 @@ async function resumeOpenConversation() {
   const portal = state.conversations.filter((c) => c.source === "portal");
   // đang chờ nhân viên > còn mở > gần nhất (đã đóng vẫn hiện lịch sử; khách nhắn tiếp thì AI trả lời trong cuộc đó)
   const target = portal.find((c) => c.handoff_status === "active") || portal.find((c) => !c.ended) || portal[0];
-  if (target) await openConversation(target.conversation_id);
+  if (target) {
+    await openConversation(target.conversation_id);
+    if (target.handoff_status === "active") {
+      setChatDrawerOpen(true);
+    }
+  }
 }
 
 async function openConversation(conversationId) {
@@ -2129,6 +2138,31 @@ function bindEvents() {
   $("auth-step-register").addEventListener("submit", handleRegister);
 }
 
+async function handleIncomingHandoffParams() {
+  const params = new URLSearchParams(window.location.search);
+  const phone = (params.get("phone") || "").trim();
+  const wantsHandoff = params.get("handoff") === "1";
+  if (!phone && !wantsHandoff) return;
+
+  window.history.replaceState({}, "", window.location.pathname);
+  if (!state.authenticated) {
+    setChatDrawerOpen(true);
+    openAuthModal("phone");
+    if (phone) {
+      $("auth-phone-input").value = phone;
+      await checkPhoneNumber(phone);
+    }
+    return;
+  }
+
+  await resumeOpenConversation();
+  const cleanUrlPhone = phone.replace(/\D/g, "");
+  const cleanAccPhone = String((state.account && state.account.phone) || "").replace(/\D/g, "");
+  if (cleanUrlPhone && cleanAccPhone && cleanUrlPhone !== cleanAccPhone) {
+    showToast(`Bạn đang đăng nhập bằng ${state.account.phone}. Hãy đăng xuất và đăng nhập bằng ${phone} để vào phiên hand-off từ cuộc gọi.`);
+  }
+}
+
 async function init() {
   loadLocalPrefs();
   if (window.innerWidth <= 980) {
@@ -2152,6 +2186,7 @@ async function init() {
   if (state.authenticated) {
     await resumeOpenConversation();
   }
+  await handleIncomingHandoffParams();
 }
 
 init();
