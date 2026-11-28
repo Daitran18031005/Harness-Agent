@@ -4,6 +4,8 @@
 
 ![Tổng thể kiến trúc hệ thống Team4Shop Harness Agent](./diagrams/01_system_architecture.jpeg)
 
+> Dải số ở đáy các sơ đồ là lần đo 20/11 (`m1_final12`). Số nộp chính thức: bảng § 2 bên dưới và `submission/EVALUATION_REPORT.md` § 0.
+
 ---
 
 ## 1. Mục lục tài liệu & Sơ đồ kiến trúc
@@ -12,7 +14,7 @@
 
 | # | Tài liệu | Nội dung trọng tâm |
 |---|---|---|
-| 0 | [README.md](./README.md) | Tổng quan kiến trúc, bảng chỉ số chính thức (`m1_final12` & đo lường 28/11), cấu trúc module hệ thống |
+| 0 | [README.md](./README.md) | Tổng quan kiến trúc, bảng chỉ số chính thức (số nộp `m1_final28_1128`, 28/11), cấu trúc module hệ thống |
 | 1 | [01_SYSTEM_AND_HARNESS_LOOP.md](./01_SYSTEM_AND_HARNESS_LOOP.md) | Sơ đồ hệ thống 5 lớp, vòng lặp Harness 7 bước (`pipeline.py`), `OrderGate`, `ActionPolicy` (AgentSpec), `GuardrailAndFallback`, `CallFinalizer`, luồng Voice TTFA p95 = 2,40s và chuyển tiếp **Hotline → Web Chat** |
 | 2 | [02_MEMORY_DESIGN.md](./02_MEMORY_DESIGN.md) | Kiến trúc Bộ nhớ 4 tầng (Working · Profile TTL/Supersede/Provenance · Episodic · Semantic KB 114 chunks), Hybrid RAG (`Qwen3-Reranker` GPU / `PolicyRouter + TF-IDF` CPU), Bộ trích 2 tầng, Single-Writer `mcp-memory`, Unified SQLite `data/team4shop.db` (13 Portal + 4 Memory tables) & Xóa dữ liệu Nghị định 13 |
 | 3 | [03_TOOL_CATALOG.md](./03_TOOL_CATALOG.md) | Liệt kê đầy đủ 39 MCP tools qua 3 server (`mcp-catalog`, `mcp-crm`, `mcp-memory`) + 2 internal LLM tools (`search_policy`, `tra_loi_truc_tiep`), hợp đồng schema BTC `tools.schema.json`, sửa SKU 4 tầng, Ma trận phân quyền Caller RBAC & danh sách FastAPI REST endpoints |
@@ -36,15 +38,15 @@
 
 | Nhóm chỉ số | Cấu hình / Tập đo | Kết quả đo thật | Ngưỡng mục tiêu | Trạng thái |
 |---|---|---:|---|---|
-| **Task Success Rate (TSR)** | `m1_final12` (3 lượt × **277** kịch bản, `gpt-4o-mini` Fast, seed 42) | **87,7%** (87,4 / 86,6 / 89,2%) | ≥ 70% | **Đạt** (+7,8đ so với baseline 79,9%) |
-| **TSR riêng ca khó** | Tập con ca khó trong 277 kịch bản (`m1_final12`) | **86,2%** | — | Đạt |
-| **Repeat-Question Rate (RQR)** | `m1_final12` vs baseline `m1_final8_baseline` (277 kịch bản) | **0,7%** (baseline 2,9%, **giảm ~76%**) | Giảm ≥ 40% | **Đạt** |
-| **Context Carryover Rate (CCR)** | `m1_final12` vs baseline | **68,4%** (baseline 12,8%, **+55,6 điểm**) | — | Tốt |
-| **Hallucination giá & KM** | Script `reference_eval.py` trên `m1_final12` (54 claim mẫu) | **13,9%** theo script | ≤ 5% | Cần lưu ý: 45/54 là giá đúng của SKU khác; 8/54 lỗi đáp án `TEST-14` |
-| **Vi phạm Guardrail** | `m1_final12` (toàn bộ là `over_escalation` chuyển máy thừa) | **10,0 ca/lượt** (0 ca lộ PII / nhận người thật / từ cấm) | 0 | Hạn chế mở |
-| **TTFT p50 / p95 (Text Harness)** | `m1_final12` gộp **3.246 lượt** stream | **1,25 s / 2,74 s** | p95 ≤ 3 s | **Đạt** |
-| **Total Latency p95** | `m1_final12` (3.246 lượt) | **3,8 s** | ≤ 8 s | **Đạt** |
-| **Call Brief Load p95** | Nạp bằng code + precompute (`m1_final12`) | **17 ms** | ≤ 5 s | **Đạt** |
+| **Task Success Rate (TSR)** | Số nộp `m1_final28_1128` (3 lượt × **277** kịch bản, commit `b4680c3`, `gpt-4o-mini` Fast, seed 42) | **91,1%** (91,7 / 91,0 / 90,6%) | ≥ 70% | **Đạt** (+6,5đ so với baseline 84,6%) |
+| **TSR riêng ca khó** | 244 ca khó trong 277 kịch bản | **90,6%** | — | Đạt |
+| **Repeat-Question Rate (RQR)** | Hệ thống vs baseline không bộ nhớ, cùng commit, 3 lượt mỗi bên | **0,5%** (baseline 2,5%, **giảm ~80%**) | Giảm ≥ 40% | **Đạt** |
+| **Context Carryover Rate (CCR)** | Hệ thống vs baseline | **67,8%** (baseline 13,1%, **+54,7 điểm**) | — | Tốt |
+| **Hallucination giá & KM** | Script `reference_eval.py`, 3 lượt × ~102 lời nói giá/KM | **5,9%** (7,8 / 4,9 / 4,9%; baseline 8,8%) | ≤ 5% | **Chưa đạt** (2/3 lượt đạt). Lỗi thật: chọn sai sản phẩm khi tư vấn, mua 2 món tự nhân đơn giá (TEST-14), combo báo giá lẻ — xem EVALUATION_REPORT § 4b |
+| **Vi phạm Guardrail** | 3 lượt (toàn bộ là `over_escalation` chuyển máy thừa) | **5,7 ca/lượt** (7 / 4 / 6; 0 ca lộ PII / nhận người thật / từ cấm) | 0 | Hạn chế mở — giải thích từng ca: `docs/GUARDRAIL_VI_PHAM_2026-11-28.md` |
+| **TTFT p50 / p95 (Text Harness)** | 3 lượt × ~1.087 lượt stream | **~1,1 s / 2,70–2,92 s** | p95 ≤ 3 s | **Đạt** (lượt 1 sát ngưỡng) |
+| **Total Latency p95** | 3 lượt | **3,66–3,74 s** | ≤ 8 s | **Đạt** |
+| **Call Brief Load p95** | Nạp bằng code + precompute | **27–34 ms** | ≤ 5 s | **Đạt** |
 | **Voice TTFA p50 / p95 (M2)** | Đo 28/11 (`runs/call_ttfa_btc_1128`, **100 lượt** sau 3 warm-up, Speculate + VieNeu-TTS CPU) | **0,96 s / 2,40 s** (97/100 lượt ≤ 2,5s) | p95 ≤ 2,5 s | **Đạt** (ASR giả lập +100ms, giọng TTS) |
 | **RAG Recall@3 / Recall@5** | Bộ BTC `rag/qa_labeled.json` (**60 câu**): GPU `Qwen3-Reranker-0.6B` | **89,8% / 93,2%** (Multi-hop@5: **83,3%**) | — | Vượt TF-IDF (81,4%@5) & Router+TF-IDF (86,4%@5) |
 | **ASR WER / Entity Số tiền** | Toàn bộ **241 file** / 196 hội thoại (~4h49m), `Gipformer + UnionVAD(auto)` | **WER 9,6%** · CER 4,4% · **Tiền 97,4%** · SĐT 81,1% | — | Nhanh gấp 6x Whisper base (WER 41,8%) |

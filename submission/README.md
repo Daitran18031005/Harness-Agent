@@ -8,16 +8,17 @@ Bộ hồ sơ nộp (thư mục `submission/`):
 | Tài liệu | Nội dung |
 |---|---|
 | [README.md](README.md) | file này: cài đặt, chạy, cấu trúc mã |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | sơ đồ hệ thống, vòng lặp harness, vì sao MCP / không A2A |
+| [ARCHITECTURE.md](ARCHITECTURE.md) · [architecture_docs/](architecture_docs/README.md) | tóm tắt + bộ đầy đủ: sơ đồ hệ thống, vòng lặp harness, bộ nhớ, 39 tool MCP, 12 quyết định thiết kế |
 | [DATASET.md](DATASET.md) | dataset: cách sinh, phân bố, hạn chế, xử lý thông tin cá nhân |
 | [EVALUATION_REPORT.md](EVALUATION_REPORT.md) | bảng chỉ số, so baseline, trước/sau cải tiến, ca hệ thống làm sai, chi phí, tác động kinh doanh, ASR, bộ 452 kịch bản |
 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | kịch bản video demo 5–8 phút (2 cuộc gọi cùng một khách) |
-| [slides.html](slides.html) | 15 slide (mở bằng trình duyệt, ←/→ để chuyển, in ra PDF được) |
+| [BAO_CAO_DU_AN.pdf](BAO_CAO_DU_AN.pdf) | bản PDF gộp README + kiến trúc + dataset + báo cáo đánh giá (tạo lại: `python scripts/build_report_pdf.py`) |
+| [reports/](reports/README.md) | 17 báo cáo phụ: sinh kịch bản kiểm thử, benchmark ASR/TTS, sinh audio |
 
-> **Trung thực về phạm vi:** số liệu chính thức là `runs/m1_final12/cmp/` (commit `84cb3f7`, 20/11) — **3 lượt × 277 kịch bản**, 1 seed (42):
-> TSR 87,7 % · RQR 0,7 % · CCR 68,4 % · TTFT p95 2,74 s · Total p95 3,8 s — **đạt** mọi ngưỡng trừ hai chỗ: Hallucination giá & KM 13,9 % so với ≤ 5 %
-> (phân tích ở EVALUATION_REPORT mục 4: 45/54 claim bị tính sai thực ra là giá đúng của sản phẩm khác) và **guardrail 10 ca chuyển máy thừa** so với ngưỡng 0.
-> Baseline đo trên commit trước (`a31204e`), không cùng commit số nộp. Audio/ASR đã đo đủ (241 file, gipformer WER 9,6 % · entity số tiền 97,4 %) nhưng
+> **Trung thực về phạm vi:** số nộp là `runs/m1_final28_1128/` (commit `b4680c3`, 28/11) — **3 lượt × 277 kịch bản**, hệ thống và baseline không bộ nhớ cùng commit, 1 seed (42):
+> TSR 91,1 % (baseline 84,6 %) · RQR 0,5 % (baseline 2,5 %, giảm ~80 %) · CCR 67,8 % · TTFT p95 2,70–2,92 s · Total p95 ≤ 3,74 s · TTFA cuộc gọi p95 2,40 s — **đạt** mọi ngưỡng trừ hai chỗ: Hallucination giá & KM **5,9 %** so với ≤ 5 % (2/3 lượt đạt; EVALUATION_REPORT § 4b)
+> và **guardrail 5,7 ca/lượt, toàn bộ là chuyển máy thừa** so với ngưỡng 0 (giải thích từng ca: `docs/GUARDRAIL_VI_PHAM_2026-11-28.md`).
+> Audio/ASR đã đo đủ (241 file, gipformer WER 9,6 % · entity số tiền 97,4 %) nhưng
 > **toàn bộ là TTS, không có ghi âm thật**. TTFA cuộc gọi thoại (M2) p95 2,40 s — đạt ≤ 2,5 s (EVALUATION_REPORT mục 3.1). LLM-judge (gpt-6.1-terra) và so sánh cơ chế cải tiến
 > trên 277 kịch bản đang đo (`runs/m1_final28_1128`, 28/11), chưa có số; **video demo chưa quay**. Mục 6 nêu đủ.
 
@@ -67,7 +68,7 @@ Theo hướng dẫn của BTC (11/2026), sau lượt khách cuối của mỗi c
 `--max-cost-vnd` là trần cứng (mặc định 20.000 VND; kiểm trước mỗi lần gọi API, gồm cả router chính sách); chạm trần thì dừng và giữ trace đã chạy.
 Chấm lại từ trace không tốn LLM: `python -m evaluation --trace runs/my/sample/full.jsonl`.
 
-Khởi tạo dữ liệu: catalog/chính sách/CRM đọc thẳng từ `BTC-Data-Vong1-TEAMS/`; `python scripts/seed_demo_db.py` (hoặc `run_demo.py --reset`) tạo DB demo `data/demo.db`.
+Khởi tạo dữ liệu: catalog/chính sách/CRM đọc thẳng từ `BTC-Data-Vong1-TEAMS/`; `python scripts/seed_demo_db.py` (hoặc `run_demo.py --reset`) tạo DB demo `data/team4shop.db`.
 Vòng cải tiến (Knowledge Gap Loop): `python scripts/knowledge_gap.py collect --trace <trace>` → người duyệt `data/knowledge_gaps.json` → `python scripts/knowledge_gap.py apply`.
 
 ## 4. Cấu trúc mã
@@ -95,8 +96,8 @@ python scripts/package_submission.py        # ../Code_submission.zip; loại .en
 
 ## 6. Chưa làm / hạn chế đã biết
 
-- **Chỉ số chưa đạt ngưỡng** (số nộp `m1_final12`, 3 lượt × 277 kịch bản): Hallucination giá & KM 13,9 % theo script (≤ 5 %; 45/54 claim bị tính sai là giá đúng của sản phẩm khác — xem báo cáo mục 4); guardrail 10 ca chuyển máy thừa (ngưỡng 0). TTFT p95 2,74 s và Total p95 3,8 s đã đạt.
-- **Một seed (42)**, 3 lượt lặp; baseline đo trên commit trước (`a31204e`).
+- **Chỉ số chưa đạt ngưỡng** (số nộp `m1_final28_1128`, 3 lượt × 277 kịch bản): Hallucination giá & KM 5,9 % (≤ 5 %; lỗi thật: chọn sai sản phẩm khi tư vấn, mua 2 món tự nhân đơn giá, combo báo giá lẻ — báo cáo § 4b; bản sửa thử không nhận — § 0a); guardrail 5,7 ca/lượt chuyển máy thừa (ngưỡng 0).
+- **Một seed (42)**, 3 lượt lặp mỗi cấu hình.
 - **Audio / ASR**: 244 file TTS / 197 hội thoại / 4,9 giờ, 3 miền, 45 file có nhiễu mô phỏng (vượt ngưỡng ≥ 40 cuộc / ≥ 1 giờ). WER/CER/Entity đo trên 241 file (3 file `extra/` boost·combined không vào bảng): gipformer `auto` WER 9,6 % · CER 4,4 % · entity số tiền 97,4 %. Hạn chế: **không có ghi âm điện thoại thật**, nhiễu và băng thông là mô phỏng. Chi tiết: [DATASET.md](DATASET.md), [../docs/ASR_WER_2026-11-22.md](../docs/ASR_WER_2026-11-22.md).
 - **Vòng cải tiến**: Knowledge Gap Loop và Sổ bài học (người duyệt 9/44 bài, cờ `LESSONS=on`) đã có mã; so sánh không cơ chế (A) với Knowledge Gap (B) trên 277 kịch bản đang đo 28/11, chưa có số. Cấu hình Knowledge Gap + Sổ bài học không kịp đo.
 - LLM-judge 12 tiêu chí (`scripts/llm_judge.py`, gpt-6.1-terra) đang chấm; chưa có tỷ lệ đồng thuận với người (Cohen's kappa).

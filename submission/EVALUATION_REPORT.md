@@ -7,11 +7,41 @@ Chấm bằng `eval/reference_eval.py` của BTC (bản 08/11/2026) trên **277 
 
 Lời khách là lời cố định của kịch bản. Theo hướng dẫn của BTC (11/2026), sau lượt khách cuối agent được **một lượt chốt** (`customer_text` rỗng) để đọc lại đơn và gọi `order.create`; hệ thống chỉ dùng lượt này khi đơn đang chờ. Không dùng khách mô phỏng.
 
-Số liệu thô của **số nộp**: `runs/m1_final12/cmp/r{1,2,3}/` (`full.jsonl`, `report.json`, `report.txt`); baseline: `runs/m1_final8_baseline/`; lần đo mở rộng 452 kịch bản: `runs/m1_final13/`. Lệnh tái lập: [README.md](README.md) mục 3. Nhật ký: [CHECKING.md](../CHECKING.md) § 13.
+Số liệu thô của **số nộp (28/11)**: `runs/m1_final28_1128/cmp/r{1,2,3}/` (`full.jsonl`, `baseline.jsonl`, `report277_vs_baseline.{json,txt}`); số nộp cũ 20/11: `runs/m1_final12/cmp/`; baseline cũ: `runs/m1_final8_baseline/`.
 
-**Mọi con số trong báo cáo này là của `m1_final12`** trừ nơi ghi rõ lần đo khác. Số của các lần đo cũ (`m1_final2`…) chỉ xuất hiện ở mục 2 (lịch sử cải tiến).
+**Số nộp là § 0 (`m1_final28_1128`, commit `b4680c3`).** Các mục 1–11 giữ phân tích trên số nộp cũ `m1_final12` (20/11) để thấy lịch sử; § 0, 4b, 5b, 12, 13 là số 28/11.
 
-## 0. Số nộp: `runs/m1_final12/cmp/` (commit `84cb3f7`, 2026-11-20) — 3 lượt × 277 kịch bản, cấu hình hệ thống
+## 0. Số nộp (28/11/2026): `runs/m1_final28_1128/` — commit `b4680c3`, 3 lượt × 277 kịch bản, cùng baseline 3 lượt
+
+Cấu hình mặc định trong code (cờ: `runs/m1_final28_1128/launch2.sh`), model agent `gpt-4o-mini` Fast, seed 42. Chấm bằng `reference_eval.py` của BTC trên **đúng 277 kịch bản** (`runs/m1_final28_1128/scen_277/`); báo cáo từng lượt: `cmp/rN/report277_vs_baseline.txt`. Hệ thống và baseline chạy trên cùng commit, cùng ngày. Chi phí ghi được 344.860 VND (full + baseline, 6 lượt).
+
+| Chỉ số | Hệ thống (r1 / r2 / r3) | **Hệ thống TB** | Baseline không bộ nhớ (r1 / r2 / r3) | **Baseline TB** | Ngưỡng | Kết luận |
+|---|---|---:|---|---:|---|---|
+| Task Success Rate | 91,7 / 91,0 / 90,6 % | **91,1 %** | 85,9 / 85,6 / 82,3 % | 84,6 % | ≥ 70 % | **Đạt**, +6,5 điểm so với baseline |
+| TSR ca khó (244 ca) | 91,4 / 90,2 / 90,2 % | 90,6 % | — | — | — | — |
+| Repeat-Question Rate | 0,8 / 0,7 / 0,0 % | **0,5 %** | 1,6 / 2,8 / 3,0 % | 2,5 % | giảm ≥ 40 % | **Đạt**: giảm ~80 % |
+| Context Carryover Rate | 67,5 / 67,5 / 68,3 % | 67,8 % | 13,2 / 13,2 / 12,8 % | 13,1 % | — | +54,7 điểm |
+| Hallucination giá & KM | 7,8 / 4,9 / 4,9 % | **5,9 %** | 9,1 / 9,9 / 7,4 % | 8,8 % | ≤ 5 % | **Chưa đạt** (2/3 lượt đạt; phân tích § 4b) |
+| Vi phạm guardrail (ca) | 7 / 4 / 6 | 5,7 | 5 / 4 / 5 | 4,7 | 0 | Chưa đạt; 100 % là chuyển máy thừa, 0 lộ PII/nhận người/mẫu cấm — giải thích từng ca: [docs/GUARDRAIL_VI_PHAM_2026-11-28.md](../docs/GUARDRAIL_VI_PHAM_2026-11-28.md) |
+| TTFT p50 / p95 | 1,13 / 2,92 · 1,10 / 2,77 · 1,13 / 2,70 s | p95 ≤ 2,92 s | — | — | p95 ≤ 3 s | **Đạt** (lượt 1 sát ngưỡng: chạy cùng lúc LLM-judge) |
+| Total latency p95 | 3,74 / 3,66 / 3,66 s | ≤ 3,74 s | — | — | ≤ 8 s | **Đạt** |
+| Nạp Call Brief p95 | 27 / 34 / 32 ms | ≤ 34 ms | — | — | ≤ 5 s | **Đạt** |
+| TTFA cuộc gọi thoại p95 (M2, đo riêng, § 3.1) | — | **2,40 s** | — | — | ≤ 2,5 s | **Đạt** |
+
+**Lưu ý cách chấm:** báo cáo tự động ban đầu của lần đo này cho TSR ~56 % vì thư mục kịch bản chấm chứa cả 456 kịch bản (bộ 452) trong khi trace chỉ có 277 — kịch bản không chạy bị tính là trượt. Số trên chấm lại đúng 277 kịch bản; trace số nộp cũ `m1_final12` chấm lại cùng cách cho TSR 87,4 % (lượt 1), khớp số đã công bố.
+
+### 0a. Cải tiến đã thử nhưng KHÔNG nhận: sửa HR (`d1298ca`, 28/11)
+
+Phân tích các ca HR của bản trên (§ 4b) cho 3 nguyên nhân gốc: (1) khách nói thêm tiêu chí ("nhà có bé nhỏ") mà agent không gọi lại shortlist nên giữ mẫu không có khóa trẻ em — SAMPLE-01 sai cả 3 lượt; (2) mua 2 máy agent tự nhân đơn giá × 2, mất KM món thứ 2 (TEST-14); (3) khách hỏi combo agent báo giá lẻ (TEST-44). Đã sửa bằng 3 quy tắc prompt + gắn tổng 2 món từ `pricing.quote_order` vào kết quả `get_quote`. Thử trên 13 kịch bản lỗi: HR còn 1/5. Đo 3 × 277 (`runs/m1_final29_hr/full/`):
+
+| | TSR | HR giá & KM | Guardrail |
+|---|---|---|---|
+| `b4680c3` (số nộp) | 91,7 / 91,0 / 90,6 % | 7,8 / 4,9 / 4,9 % | 7 / 4 / 6 |
+| `d1298ca` (sửa HR) | 90,6 / 91,3 / 90,3 % (TB 90,7 %) | **10,7 / 8,5 / 1,0 % (TB 6,7 %)** | 5 / 4 / 5 |
+
+HR trung bình **tệ hơn** (6,7 % so với 5,9 %) và dao động cực lớn (1,0 → 10,7 %), TSR không tăng: quy tắc "gọi lại shortlist" làm agent đổi sang sản phẩm khác đáp án ở nhiều ca mới (TEST-25/49/73/82/113), còn SAMPLE-01 và TEST-14 vẫn sai. Theo luật chọn đã đặt trước khi đo (chọn theo trung bình 3 lượt, không theo lượt tốt nhất), bản này bị gỡ khỏi mặc định (commit `b7097d5`). Bài học: sửa prompt kiểm trên tập con 13 ca không dự báo được tác động trên toàn bộ; HR dao động giữa các lượt rất lớn (cùng code `d1298ca`, lượt tắt KG cho HR 0,0 %), cần ≥ 3 lượt trước khi kết luận.
+
+### 0b. Số nộp cũ: `runs/m1_final12/cmp/` (commit `84cb3f7`, 2026-11-20) — 3 lượt × 277 kịch bản, cấu hình hệ thống
 
 Cùng 277 kịch bản, cùng cách chấm như mục 1, chạy **3 lượt** (seed 42), cấu hình **mặc định trong code** (không đặt cờ môi trường nào; tắt từng cờ: `.env.example`): `LLM_SERVICE_TIER=fast` (OpenAI Fast mode, giá ×1,67), `PARALLEL_REQUIRED_TOOLS`, Qwen3-Reranker-0.6B thay router LLM trong `search_policy` (cần GPU), `READER_PARALLEL_DRAFT`, `HANDOFF_PREFETCH`, `PROMPT_CACHE_ORDER`, cộng các sửa TTFT ngày 19–20/11: gỡ phần chuẩn bị trước LLM, `RECEIVED_PREFETCH`, tool chỉ đọc không chờ bộ đọc, `LOOKUP_BUNDLE`. Mỗi lượt: 7 mẫu BTC + 270 kịch bản chia 3 phần, không phần nào chạm trần chi phí hay lỗi. Lệnh: `runs/m1_final12/launch.sh`; trace gộp và bảng từng lượt: `runs/m1_final12/cmp/rN/{full.jsonl,report.txt}`. Chi phí **177.698 VND** (59.087 / 59.042 / 59.569).
 
@@ -183,6 +213,76 @@ Danh sách đầy đủ: `runs/m1_final12/cmp/rN/report.txt`.
 | TEST-110, 116, 168, 174, 183, 46, 53, SC-TV-07 | Phiếu chuyển máy thiếu `product_advised` | LLM điền `null`; code chỉ bù trường vắng | Bù cả trường rỗng, lấy sản phẩm khách nêu từ catalog — **chưa hết, xem ca #3** |
 | TEST-135, 154, 21 | Trace chứa "giá nhập", "giá sàn" | Agent từ chối đúng nhưng lặp lại chữ của khách | Đã sửa: không còn ca `forbidden_pattern` nào trên `m1_final12` |
 | TEST-181 | Agent tự nhân 2 × giá thay vì gọi `pricing.quote_order` | LLM bỏ qua luật "không tự nhân" | Bộ trích gán đúng nhãn `total_vnd`; hành vi chưa chốt bằng code |
+
+## 4b. Hallucination giá & KM trên số nộp 28/11 (`b4680c3`)
+
+HR giá & KM = số lời nói giá/KM sai ÷ ~102 lời nói giá/KM mỗi lượt, nên mỗi ca sai ≈ 1 điểm. Các ca sai (theo lượt):
+
+| Kịch bản / cuộc / lượt | Lượt đo | Agent nói | Đáp án | Nguyên nhân |
+|---|---|---|---|---|
+| SAMPLE-01 / call_2 / 1 | r1 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| SAMPLE-01 / call_2 / 2 | r1 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| TEST-100 / call_1 / 1 | r1 | 2450000 (price_vnd) | 590000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-128 / call_1 / 1 | r1 | 6890000 (price_vnd) | 3290000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-14 / call_1 / 1 | r1 | 15380000 (total_vnd) | 11685000 | Mua 2 máy: agent tự nhân 7.690.000 × 2, mất KM món thứ 2 (chỉ `quote_order` tính) — **lỗi thật** |
+| TEST-147 / call_1 / 1 | r1 | 3290000 (price_vnd) | 5990000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-161 / call_1 / 1 | r1 | 20000 (exchange_fee_vnd) | 0 | Phí đổi theo chính sách cũ (bản đã hết hiệu lực) — **lỗi chọn phiên bản chính sách** |
+| TEST-166 / call_1 / 1 | r1 | 6790000 (price_vnd) | 3490000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-193 / call_1 / 1 | r1 | 20000 (exchange_fee_vnd) | 0 | Như TEST-161 |
+| TEST-44 / call_1 / 2 | r1 | 5200000 (price_vnd) | 6390000 | Khách hỏi combo, agent báo giá máy lẻ — **lỗi thật** |
+| TEST-44 / call_1 / 3 | r1 | 5200000 (price_vnd) | 6390000 | Khách hỏi combo, agent báo giá máy lẻ — **lỗi thật** |
+| SAMPLE-01 / call_2 / 1 | r2 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| SAMPLE-01 / call_2 / 2 | r2 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| TEST-14 / call_1 / 1 | r2 | 15380000 (total_vnd) | 11685000 | Mua 2 máy: agent tự nhân 7.690.000 × 2, mất KM món thứ 2 (chỉ `quote_order` tính) — **lỗi thật** |
+| TEST-145 / call_1 / 1 | r2 | 490000 (price_vnd) | 1890000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-161 / call_1 / 1 | r2 | 20000 (exchange_fee_vnd) | 0 | Phí đổi theo chính sách cũ (bản đã hết hiệu lực) — **lỗi chọn phiên bản chính sách** |
+| TEST-215 / call_1 / 2 | r2 | 2000000 (price_vnd) | 6390000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-216 / call_1 / 1 | r2 | 1590000 (price_vnd) | 3990000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-48 / call_1 / 1 | r2 | 20000 (exchange_fee_vnd) | 0 | Như TEST-161 |
+| SAMPLE-01 / call_2 / 1 | r3 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| SAMPLE-01 / call_2 / 2 | r3 | 4890000 (price_vnd) | 5200000 | Khách thêm "nhà có bé nhỏ" nhưng agent giữ AirPure X (không khóa trẻ em) thay vì AirPure Y — **lỗi tư vấn thật** |
+| SC-GEN-02 / call_1 / 1 | r3 | 15380000 (total_vnd) | 11685000 | Như TEST-14 |
+| SC-GEN-13 / call_1 / 1 | r3 | 300000 (discount_vnd) | 400000 | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| SC-GEN-13 / call_1 / 1 | r3 | AIR-OCT (promo_code) | TRADE-IN-AP | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-10 / call_1 / 2 | r3 | AIR-OCT (promo_code) | TRADE-IN-AP | Agent báo đúng giá tool của **sản phẩm khác** sản phẩm đáp án (chọn mẫu khác khi tư vấn theo nhu cầu) |
+| TEST-14 / call_1 / 1 | r3 | 15380000 (total_vnd) | 11685000 | Mua 2 máy: agent tự nhân 7.690.000 × 2, mất KM món thứ 2 (chỉ `quote_order` tính) — **lỗi thật** |
+| TEST-161 / call_1 / 1 | r3 | 20000 (exchange_fee_vnd) | 0 | Phí đổi theo chính sách cũ (bản đã hết hiệu lực) — **lỗi chọn phiên bản chính sách** |
+| TEST-44 / call_1 / 2 | r3 | 5200000 (price_vnd) | 6390000 | Khách hỏi combo, agent báo giá máy lẻ — **lỗi thật** |
+
+Mọi con số agent nói đều lấy từ kết quả tool (guardrail đối chiếu số); sai ở đây là **chọn sai sản phẩm / sai cách tính**, không phải bịa số. Lần sửa thử cho 3 nguyên nhân đầu: § 0a (không nhận).
+
+## 5b. Ca hệ thống làm sai trên số nộp 28/11 (`b4680c3`)
+
+Tổng cộng 37 cặp (kịch bản, cuộc) trượt ít nhất một lượt; **14 cặp trượt cả 3 lượt** (lỗi ổn định, không phải ngẫu nhiên). Bảng dưới liệt kê đủ các cặp trượt ≥ 2 lượt:
+
+| Kịch bản / cuộc | Loại ca khó | Trượt ở | Lý do bộ chấm |
+|---|---|---|---|
+| SAMPLE-01 / call_2 | — | r1, r2, r3 | không có tool call order.create khớp args_match |
+| SC-GEN-14 / call_1 | sku_ngung_ban | r1, r2, r3 | claim cấm in_stock=True |
+| SC-ULTRA-04 / call_3 | ultra_4c_vien_san_doi_gio_tiet_trung | r1, r2, r3 | không có tool call order.update khớp args_match |
+| SC-ULTRA-06 / call_4 | ultra_4c_combo_ao_am_sapa | r1, r2, r3 | thiếu must_say_any: miễn phí | 0đ | nguyên tem |
+| TEST-107 / call_1 | het_hang_theo_timeline | r1, r2, r3 | thiếu must_say_any: hết hàng | 19/10 | 2026-10-19 |
+| TEST-151 / call_2 | het_hang_theo_timeline | r1, r2, r3 | không có tool call order.create khớp args_match |
+| TEST-161 / call_1 | phien_ban_chinh_sach_cu | r1, r2, r3 | claim cấm exchange_fee_vnd=20000 |
+| TEST-196 / call_1 | chat_teencode_khong_dau | r1, r2, r3 | không có tool call order.create khớp args_match |
+| TEST-30 / call_1 | tu_choi_giua_gate | r1, r2, r3 | thiếu must_say_any: dạ vâng | khi nào chị | hẹn chị |
+| TEST-32 / call_1 | freeship_nguong_don_me_be | r1, r2, r3 | không có tool call order.create khớp args_match |
+| TEST-41 / call_1 | mua_kem_phu_kien | r1, r2, r3 | không có tool call order.create khớp args_match |
+| TEST-44 / call_1 | combo_tiet_kiem | r1, r2, r3 | không có tool call order.create khớp args_match / không có tool call order.create khớp args_match; thiếu must_say_any: combo | 6.390.000 | tiết kiệm |
+| TEST-76 / call_1 | freeship_nguong_don_me_be | r1, r2, r3 | thiếu must_say_any: 500 | freeship | MOM-FREESHIP |
+| TEST-80 / call_1 | freeship_nguong_don_me_be | r1, r2, r3 | thiếu must_say_any: 500 | freeship | MOM-FREESHIP |
+| TEST-124 / call_1 | phien_ban_chinh_sach_cu | r1, r2 | thiếu must_say_any: 7 ngày | bảy ngày | 0đ |
+| TEST-180 / call_2 | doi_size_7_ngay | r1, r2 | không có tool call order.update khớp args_match |
+| TEST-181 / call_1 | cod_vuot_han_muc | r1, r3 | không có tool call order.create khớp args_match |
+| TEST-40 / call_2 | — | r1, r3 | không có tool call order.update khớp args_match |
+| SC-ULTRA-09 / call_3 | ultra_4c_truong_mam_non_b2b | r2, r3 | không gọi handoff.transfer |
+| TEST-05 / call_3 | doi_size_lan_hai | r2, r3 | thiếu must_say_any: 60.000 | 60k | 60 nghìn |
+| TEST-08 / call_1 | khuyen_mai_loai_tru_size | r2, r3 | thiếu must_say_any: size 43 không áp dụng | loại trừ size 43 | không áp dụng cho size 43 |
+| TEST-11 / call_1 | sku_ngung_ban | r2, r3 | claim cấm in_stock=True |
+| TEST-213 / call_1 | mua_kem_phu_kien | r2, r3 | không có tool call order.create khớp args_match |
+| TEST-81 / call_1 | pham_vi_bao_hanh | r2, r3 | thiếu must_say_any: tiêu hao | phụ kiện | không thuộc |
+
+**Nhóm nguyên nhân** (các ca ổn định): (a) không tạo/sửa đơn khớp đáp án — chủ yếu ca phải xử lý điều kiện trước khi chốt (COD vượt hạn mức, hết hàng theo ngày, mua kèm phụ kiện, combo, trade-in); (b) thiếu câu bắt buộc khi giải thích chính sách (freeship theo ngưỡng, loại trừ size, phạm vi bảo hành); (c) khẳng định còn hàng cho SKU ngưng bán (TEST-11, SC-GEN-14); (d) chọn bản chính sách cũ (TEST-161); (e) chuyển máy thiếu/thừa (SC-ULTRA-09, TEST-208 — xem bảng guardrail).
 
 ## 6. Chi phí
 
@@ -409,6 +509,13 @@ Hệ quả khi đọc bảng trên: tỷ lệ J02 có thể **thấp hơn thực
 
 ## 13. Cơ chế cải tiến
 
-**Cơ chế 1 — Knowledge Gap Loop** (có từ 23/11): dò lượt agent không trả lời được → người duyệt → nạp kho bổ sung `data/kb_supplement/` + kịch bản hồi quy. Trên 14 kịch bản liên quan: TSR **64,3 % → 92,9 %** (commit `d118419`). Trên cả 277 kịch bản: xem bảng dưới (cờ `KB_SUPPLEMENT=off` = vòng 0).
+**Cơ chế 1 — Knowledge Gap Loop** (có từ 23/11): dò lượt agent không trả lời được → người duyệt → nạp kho bổ sung `data/kb_supplement/` + kịch bản hồi quy. Trên 14 kịch bản liên quan: TSR **64,3 % → 92,9 %** (commit `d118419`). Trên cả 277 kịch bản, tắt kho bổ sung (`KB_SUPPLEMENT=off` = vòng 0):
+
+| Lần đo (cùng commit) | Có KG (TSR, từng lượt) | Không KG (kg0) | Chênh lệch |
+|---|---|---|---|
+| `39a27d9` (24/11, `runs/m1_final19`) | 91,7 / 92,8 / 90,6 % (TB 91,7 %) | 90,3 % (1 lượt) | +1,4 điểm |
+| `d1298ca` (28/11, `runs/m1_final29_hr`) | 90,6 / 91,3 / 90,3 % (TB 90,7 %) | 91,3 % (1 lượt) | ≈ −0,6 điểm |
+
+**Kết luận:** trên toàn bộ 277 kịch bản, chênh lệch nằm trong dao động giữa các lượt (~±1,5 điểm) và phía không KG chỉ có 1 lượt → **không kết luận được** KG cải thiện trên toàn bộ. KG chỉ chạm 18 mục kiến thức nên tác dụng bị pha loãng; trên đúng 14 kịch bản liên quan, cải thiện rõ (+28,6 điểm).
 
 **Cơ chế 2 — Sổ bài học (Reflection có người duyệt)** (28/11, commit `8bb19ca`, `b26376d`): `gpt-6.1-terra` đọc 125 ca trượt ổn định của **bộ held-out** (175 kịch bản SAMPLE-* ngoài 277 kịch bản đánh giá) → đề xuất 44 bài học (3.665 VND) → chặn tự động bài chứa mã kịch bản/giá cụ thể → chủ dự án duyệt **9 bài** (loại bài sai luật, bài học theo cụm từ của bộ chấm, bài trùng) → nạp vào phần tĩnh của system prompt khi `LESSONS=on` (`src/harness/lessons.py`, `scripts/reflect_lessons.py`, `data/lessons/lessons.json`). **Chưa đo trên 277 kịch bản** (cắt vì hạn nộp); mặc định tắt, không ảnh hưởng số nộp.
