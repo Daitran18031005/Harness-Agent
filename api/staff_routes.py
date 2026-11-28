@@ -676,8 +676,8 @@ def staff_auth_login(body: StaffLoginRequest, request: Request, response: Respon
     staff = store.authenticate_staff(body.username, body.password)
     if staff is None:
         raise HTTPException(401, "Tên đăng nhập hoặc mật khẩu nhân viên không đúng.")
-    token = store.create_staff_session(staff["staff_id"])
-    _set_staff_cookie(response, token)
+    sid = store.create_staff_session(staff["staff_id"])
+    _set_staff_cookie(response, sid)
     return {"authenticated": True, "staff": staff}
 
 

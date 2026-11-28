@@ -30,6 +30,9 @@ EXCLUDED_DIR_PATTERNS = ["backup_*", "__pycache__", ".pytest_cache", ".git", ".v
 EXCLUDED_FILE_PATTERNS = [".env", ".env.*", "*.pyc", "runs/demo.jsonl", "runs/ui_session.jsonl"]
 KEEP_FILES = {".env.example"}
 DB_PATTERNS = ["data/*.db*"]   # gồm .db-wal, .db-shm và bản sao lưu .db.pre_v2.bak
+# Audio do nhóm sinh (≈ 1,6 GB) phát qua link Drive trong tài liệu Word; giữ asr/audio/ (4 file D01–D04 của BTC). --include-audio để kèm.
+AUDIO_PATTERNS = ["BTC-Data-Vong1-TEAMS/asr/*.wav", "BTC-Data-Vong1-TEAMS/asr/*.mp3", "BTC-Data-Vong1-TEAMS/asr/*.flac"]
+AUDIO_KEEP_PREFIX = "BTC-Data-Vong1-TEAMS/asr/audio/"
 MODEL_DIRS = ("model_ASR", "models")   # trọng số ASR: gói nộp kèm mặc định (--no-model để bỏ); repo Git thì không chứa (.gitignore)
 # LICENSE của Gipformer: TÁC GIẢ KHÔNG PHÁT HÀNH file này (GitHub và HF đều 404) nên bản gốc không bao giờ có. Gói nộp chấp nhận
 # `LICENSE_STATUS: derived-from-author-declaration` (mẫu MIT dựng theo tuyên bố của tác giả) NẾU `NOTICE.md` ghi đủ bằng chứng; vẫn chấp nhận
@@ -81,7 +84,7 @@ def _match(rel: str, patterns: List[str]) -> bool:
 
 
 def collect_files(root: str, include_db: bool, out_path: Optional[str] = None,
-                  include_model: bool = False) -> Tuple[List[str], Dict[str, int]]:
+                  include_model: bool = False, include_audio: bool = True) -> Tuple[List[str], Dict[str, int]]:
     """Trả về (danh sách đường dẫn tương đối được đưa vào gói, số lượng bị loại theo nhóm)."""
     included: List[str] = []
     skipped = {"dirs": 0, "files": 0}
@@ -105,6 +108,10 @@ def collect_files(root: str, include_db: bool, out_path: Optional[str] = None,
                     continue
                 if not include_model and rel.split("/", 1)[0] in MODEL_DIRS:
                     skipped["model_files"] = skipped.get("model_files", 0) + 1
+                    continue
+                if (not include_audio and any(fnmatch.fnmatch(rel, p) for p in AUDIO_PATTERNS)
+                        and not rel.startswith(AUDIO_KEEP_PREFIX)):
+                    skipped["audio_files"] = skipped.get("audio_files", 0) + 1
                     continue
             included.append(rel)
     return sorted(included), skipped
@@ -157,11 +164,12 @@ def _is_model_binary(rel: str) -> bool:
     return rel.split("/", 1)[0] in MODEL_DIRS and rel.lower().endswith((".onnx", ".model"))
 
 
-def build_package(root: str, out_path: str, include_db: bool = False, include_model: bool = False) -> Dict[str, object]:
+def build_package(root: str, out_path: str, include_db: bool = False, include_model: bool = False,
+                  include_audio: bool = True) -> Dict[str, object]:
     root = os.path.abspath(root)
     out_path = os.path.abspath(out_path)
     secret_values = load_env_secret_values(root)
-    files, skipped = collect_files(root, include_db, out_path, include_model)
+    files, skipped = collect_files(root, include_db, out_path, include_model, include_audio)
     if include_model:
         # Trọng số nhị phân: không quét "khóa bí mật" trên 73 MB nhị phân, thay bằng kiểm SHA-256 đúng như khi nạp model.
         from src.channels.audio_vad import SILERO_SHA256_PREFIX
@@ -222,12 +230,15 @@ def main(argv=None) -> int:
     ap.add_argument("--no-model", action="store_true",
                     help="KHÔNG kèm model_ASR/. Mặc định gói nộp kèm model (kiểm SHA-256 + có LICENSE và README của tác giả); "
                          "repo Git vẫn không chứa model (đã nằm trong .gitignore)")
+    ap.add_argument("--include-audio", action="store_true",
+                    help="Kèm audio .wav/.mp3 do nhóm sinh (≈ 1,6 GB). Mặc định loại: audio phát qua link Drive")
     ap.add_argument("--include-model", action="store_true", help=argparse.SUPPRESS)   # giữ để tương thích lệnh cũ (nay là mặc định)
     args = ap.parse_args(argv)
 
     root = os.path.abspath(args.root)
     out = args.out or os.path.join(os.path.dirname(root), "Code_submission.zip")
-    result = build_package(root, out, include_db=args.include_db, include_model=not args.no_model)
+    result = build_package(root, out, include_db=args.include_db, include_model=not args.no_model,
+                           include_audio=args.include_audio)
 
     if not result["ok"]:
         print("✖ KHÔNG tạo gói. Lý do (khóa bí mật / file bị cấm / model hoặc LICENSE chưa hợp lệ):")

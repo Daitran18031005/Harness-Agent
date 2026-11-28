@@ -23,7 +23,7 @@ Lấy địa chỉ `https://xxxx.ngrok-free.app`. Nên dùng **tên miền tĩnh
 2. Vào developers.facebook.com → **Tạo ứng dụng** (loại Business) → thêm sản phẩm **Messenger**.
 3. Messenger → Cài đặt → **Mã truy cập**: kết nối Page, bấm *Tạo mã* → đó là `FB_PAGE_ACCESS_TOKEN`.
 4. Cài đặt ứng dụng → Thông tin cơ bản → **Khoá bí mật của ứng dụng** → `FB_APP_SECRET`.
-5. Tự đặt một chuỗi bất kỳ làm `FB_VERIFY_TOKEN` (ví dụ `team4shop-verify-2026`).
+5. Tự đặt một chuỗi bất kỳ làm `FB_VERIFY_TOKEN` (ví dụ `<chuoi-tu-dat>`).
 6. Điền `.env`, **khởi động lại server**, rồi Messenger → Cài đặt → **Webhook**: URL gọi lại = URL ở bảng trên, Mã xác minh = `FB_VERIFY_TOKEN` → *Xác minh và lưu*. Đăng ký trường **messages** cho Page.
 7. App đang ở chế độ phát triển: chỉ tài khoản có vai trò trong app (quản trị viên / người thử nghiệm) nhắn được. Đủ cho demo; muốn khách thật nhắn thì phải gửi duyệt quyền `pages_messaging`.
 
@@ -45,7 +45,7 @@ Lấy SĐT đã xác minh: tạo **form yêu cầu thông tin** trong OA (tên +
 ```
 FB_PAGE_ACCESS_TOKEN=...
 FB_APP_SECRET=...
-FB_VERIFY_TOKEN=team4shop-verify-2026
+FB_VERIFY_TOKEN=<chuoi-tu-dat>
 FB_MESSENGER_URL=https://m.me/<tên-người-dùng-hoặc-ID-Trang>   # link nút "Messenger" cho khách
 ZALO_OA_URL=https://zalo.me/<ID-OA>                         # link nút "Zalo" cho khách
 ZALO_OA_ACCESS_TOKEN=...

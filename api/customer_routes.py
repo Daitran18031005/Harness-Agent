@@ -634,8 +634,8 @@ def auth_activate(body: ActivateRequest, request: Request, response: Response) -
         customer_id=matched.get("customer_id"),
         channel="web_chat",
     )
-    token = store.create_auth_session(acc["account_id"])
-    _set_auth_cookie(response, token)
+    sid = store.create_auth_session(acc["account_id"])
+    _set_auth_cookie(response, sid)
     return {"authenticated": True, "account": acc}
 
 
@@ -663,8 +663,8 @@ def auth_register(body: RegisterRequest, request: Request, response: Response) -
         customer_id=cid,
         channel="web_chat",
     )
-    token = store.create_auth_session(acc["account_id"])
-    _set_auth_cookie(response, token)
+    sid = store.create_auth_session(acc["account_id"])
+    _set_auth_cookie(response, sid)
     return {"authenticated": True, "account": acc}
 
 
@@ -676,8 +676,8 @@ def auth_login(body: LoginRequest, request: Request, response: Response) -> Dict
     acc = store.authenticate(phone, body.password)
     if acc is None:
         raise HTTPException(401, "Số điện thoại hoặc mật khẩu không đúng.")
-    token = store.create_auth_session(acc["account_id"])
-    _set_auth_cookie(response, token)
+    sid = store.create_auth_session(acc["account_id"])
+    _set_auth_cookie(response, sid)
     return {"authenticated": True, "account": acc}
 
 

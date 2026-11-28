@@ -56,6 +56,16 @@ class PackageSubmissionTest(_PackageBase):
         self.assertNotIn("data/harness_memory.db", names)
         self.assertNotIn("runs/demo.jsonl", names)
 
+    def test_team_audio_excluded_but_btc_audio_kept(self):
+        write(self.root, "BTC-Data-Vong1-TEAMS/asr/clean/T01.wav", b"RIFF")
+        write(self.root, "BTC-Data-Vong1-TEAMS/asr/audio/D01.wav", b"RIFF")
+        write(self.root, "BTC-Data-Vong1-TEAMS/asr/manifest.json", "{}")
+        files, skipped = pkg.collect_files(self.root, False, include_audio=False)
+        self.assertNotIn("BTC-Data-Vong1-TEAMS/asr/clean/T01.wav", files)
+        self.assertIn("BTC-Data-Vong1-TEAMS/asr/audio/D01.wav", files)
+        self.assertIn("BTC-Data-Vong1-TEAMS/asr/manifest.json", files)
+        self.assertEqual(skipped["audio_files"], 1)
+
     def test_include_db_flag(self):
         res = pkg.build_package(self.root, self.out, include_db=True)
         self.assertTrue(res["ok"])
