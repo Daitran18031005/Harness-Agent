@@ -15,6 +15,7 @@ IdentityResolver không đổi. Khác biệt:
 Vận chuyển (`MEMORY_TRANSPORT` hoặc tham số `transport`): `local` = MemoryService trong tiến trình (mặc định cho test), `inproc` = cùng giao thức MCP qua luồng
 bộ nhớ trong cùng tiến trình, `stdio` = server là TIẾN TRÌNH RIÊNG (`python -m mcp_servers.memory_server`; mặc định của main.py/UI/run_eval.py).
 """
+import logging
 import asyncio
 import atexit
 import json
@@ -58,6 +59,7 @@ class MemoryLink:
         self.calls: Counter = Counter()          # số lời gọi theo tool (đo chi phí MCP của bộ nhớ)
         self.ms_by_tool: Counter = Counter()     # tổng thời gian (ms) theo tool — tách lời gọi nhẹ khỏi lời gọi nặng (memory.open dựng KB)
         self.total_ms = 0.0
+        self.gen = 0                             # tăng mỗi lần restart(): kho mở trên server cũ phải mở lại
         self.registry = None                     # (inproc) StoreRegistry của server — để test đọc trạng thái phía server
         self.server_guard = None
         self._client: Any = None
@@ -100,6 +102,23 @@ class MemoryLink:
         except BaseException as e:                       # noqa: BLE001 — báo lỗi khởi động cho luồng chính
             self._startup_error = e
             self._ready.set()
+
+    def restart(self) -> None:
+        """Server con chết (stdio 'Connection closed'): dựng lại kết nối + tiến trình mới trên cùng vòng lặp nền."""
+        if self.transport != "stdio" or self._closed:
+            return
+        if self._stop is not None:
+            self._loop.call_soon_threadsafe(self._stop.set)
+            try:
+                self._supervisor.result(timeout=10)
+            except Exception:
+                pass
+        self._ready.clear()
+        self._startup_error = None
+        self.gen += 1
+        self._supervisor = asyncio.run_coroutine_threadsafe(self._supervise(), self._loop)
+        if not self._ready.wait(self.timeout_s) or self._startup_error is not None:
+            raise MemoryServerError(f"không mở lại được mcp-memory: {self._startup_error}")
 
     def close(self) -> None:
         if self._closed:
@@ -201,6 +220,8 @@ class RemoteMemoryService:
         info = link.call("memory.open", {"enable_persistence": enable_persistence, "db_path": path, "policy_dir": policy_dir}, caller)
         self._raise_on_error(info, "memory.open", caller)
         self._shared = _Shared(link, info)
+        self._shared.gen = link.gen
+        self._shared.open_args = {"enable_persistence": enable_persistence, "db_path": path, "policy_dir": policy_dir}
 
     # ------------------------------------------------------------------ view theo caller
     def as_caller(self, caller: str) -> "RemoteMemoryService":
@@ -230,9 +251,26 @@ class RemoteMemoryService:
             raise MemoryServerError(f"{tool}: {res['error']}: {res.get('details', '')}")
 
     def _call(self, tool: str, **args: Any) -> Dict[str, Any]:
-        res = self._shared.link.call(tool, {"store_id": self._shared.store_id, **args}, self.caller)
+        sh = self._shared
+        if getattr(sh, "gen", 0) != sh.link.gen:
+            self._reopen()
+        res = sh.link.call(tool, {"store_id": sh.store_id, **args}, self.caller)
+        if "Connection closed" in str(res.get("details", "")):
+            # mcp-memory chết giữa phiên (demo 28/11): mở lại server + kho rồi gọi lại MỘT lần; giao dịch lượt đang dở trên server cũ mất
+            logging.getLogger("harness.memory").error("[mcp-memory] mất kết nối — mở lại server và kho")
+            with _LINKS_LOCK:
+                if getattr(sh, "gen", 0) == sh.link.gen:
+                    sh.link.restart()
+            self._reopen()
+            res = sh.link.call(tool, {"store_id": sh.store_id, **args}, self.caller)
         self._raise_on_error(res, tool, self.caller)
         return res
+
+    def _reopen(self) -> None:
+        sh = self._shared
+        info = sh.link.call("memory.open", sh.open_args, "HarnessCore")
+        self._raise_on_error(info, "memory.open", "HarnessCore")
+        sh.store_id, sh.gen = info["store_id"], sh.link.gen
 
     def _brief(self, include: List[str], customer_id: str = "", on_date: Optional[str] = None, session_id: Optional[str] = None) -> Dict[str, Any]:
         return self._call("memory.get_call_brief", customer_id=customer_id, on_date=on_date, session_id=session_id, include=include)
