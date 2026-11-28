@@ -57,3 +57,6 @@ BTC-Data-Vong1-TEAMS/asr/noisy/
 BTC-Data-Vong1-TEAMS/asr/extra/
 BTC-Data-Vong1-TEAMS/asr/phone/
 BTC-Data-Vong1-TEAMS/asr/phone_demo/
+
+# Trọng số TTS VieNeu (~313 MB), chép tay theo HUONG_DAN_CHAY_DEMO.md
+model_TTS/
