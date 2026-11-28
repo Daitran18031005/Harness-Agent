@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống
 
+> **Bộ tài liệu kiến trúc đầy đủ (28/11):** [architecture_docs/](architecture_docs/README.md) — sơ đồ hệ thống và vòng lặp harness, thiết kế bộ nhớ, danh mục 39 tool MCP + phân quyền, 12 quyết định thiết kế kèm lý do. File này là bản tóm tắt.
+
 Mô tả đúng với mã hiện tại (chi tiết từng thành phần: [../docs/PIPELINE.md](../docs/PIPELINE.md); số liệu và quyết định: [../CHECKING.md](../CHECKING.md)).
 
 ## 1. Sơ đồ

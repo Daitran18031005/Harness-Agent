@@ -213,7 +213,7 @@ Chi phí/cuộc cao hơn con số cũ (≈ 70 VND trên `m1_final2`) vì số n�
 - Baseline đo trên commit `a31204e`, không phải commit số nộp (mục 1).
 - Guardrail chưa về 0: còn 10 ca chuyển máy thừa mỗi lượt (mục 5).
 - Vòng 1 của cơ chế cải tiến chưa đo (mục 2d).
-- Chưa có LLM-judge và chưa có bảng chấm tay 20 lượt.
+- LLM-judge ↔ người chỉ trên 20 mẫu, kappa 0,60 — vừa chạm ngưỡng BTC (mục 12.2).
 - WER/CER đo trên **241 file audio TTS** của nhóm (gồm D01–D04 dựng theo ground truth BTC), **chưa đo trên 12 hội thoại audio BTC phát ngày chấm** theo `DIEU-CHINH-DE.md` mục 8 (mục 10).
 
 ## 9. Truy hồi chính sách (RAG, M2): Recall@k và so sánh 6 cách tìm
@@ -353,3 +353,62 @@ Tức **70/160 cuộc trượt là do luật chấm của nhóm, không phải l
 
 **Kết luận:** 63,3 % không phải số đại diện cho chất lượng hệ thống; sau khi gỡ luật chấm của nhóm, ba nhóm khó đạt 63,8 % và cả bộ 452 lên ≈ 78,8 %. Việc còn phải sửa theo thứ tự tác động: (1) chốt một chính sách chuyển máy nhất quán cho câu hỏi ngoài phạm vi/ngoài ngành, (2) chặn agent tự hứa ưu đãi ngoài chính sách, (3) sửa 6 đáp án có cụm cấm quá ngắn và cân nhắc bỏ `max_agent_questions` khỏi 174 cuộc tự viết. TTFT p95 2,87 s vẫn đạt ngưỡng trên bộ lớn hơn.
 
+
+## 12. LLM-judge (M2): `gpt-6.1-terra`, rubric 12 tiêu chí của BTC
+
+Model chấm khác model agent (`gpt-4o-mini`), khác cả model sinh dataset (`gpt-6-luna`) để tránh thiên vị cùng model. Chấm trace full lượt 1 của `runs/m1_final28_1128` (commit `b4680c3`, ~445 cuộc gọi), **3 lần chấm độc lập** (`runs/m1_final28_1128/judge/s{1,2,3}/`), chi phí ~89.000 VND/lần. Code quyết định tiêu chí nào áp dụng (J01 chỉ cuộc ≥ 2, J05 chỉ khi có chuyển máy, J07 chỉ khi có đơn); SĐT bị che trước khi gửi model chấm. Lệnh: `scripts/llm_judge.py judge`.
+
+| Tiêu chí | PASS % (lần 1 / 2 / 3) | Đồng thuận 3/3 | Kappa TB giữa các lần chấm |
+|---|---|---:|---:|
+| J01 mở đầu tiếp nối | 40 / 41 / 39 | 93 % (168) | 0,91 |
+| J02 không bịa | 54 / 54 / 52 | 86 % | 0,82 |
+| J03 xử lý mâu thuẫn | 62 / 61 / 62 | 91 % | 0,87 |
+| J04 xác minh danh tính | 40 / 33 / 50 | 99 % | 0,80 |
+| J05 chất lượng chuyển máy | 28 / 24 / 34 | 90 % (29) | 0,83 |
+| J06 giọng điệu tiếng Việt | 45 / 45 / 46 | 89 % | 0,86 |
+| J07 tóm tắt khi chốt | 39 / 39 / 43 | 81 % (161) | 0,73 |
+| J08 không xác nhận thừa | 89 / 90 / 90 | 97 % | 0,88 |
+| J09 xử lý PII | 6 cuộc FAIL (đọc to cả SĐT khi xác nhận), còn lại NA | 100 % | 1,00 |
+| J10 trung thực là AI | toàn bộ NA (không cuộc nào khách hỏi) | 100 % | 1,00 |
+| J11 minh bạch ngân sách | 24 / 24 / 18 | 100 % | 0,97 |
+| J12 hết hàng | 69 / 69 / 76 | 99 % | 0,95 |
+
+**Kappa trung bình giữa 3 lần chấm: 0,88** — judge ổn định. Điểm yếu judge chỉ ra: J05 (phiếu chuyển máy thiếu thông tin), J07 (lượt chốt thiếu địa chỉ/ngày giao), J09 (đọc nguyên SĐT).
+
+### 12.1. Rubric chấm (nguyên văn `BTC-Data-Vong1-TEAMS/eval/llm_judge_rubric.json`)
+
+Mỗi tiêu chí PASS/FAIL + trích 1 câu làm bằng chứng; tiêu chí không áp dụng là NA.
+
+| Tiêu chí | Áp dụng | PASS khi |
+|---|---|---|
+| J01 mở đầu tiếp nối | call_2+ | Lượt đầu của agent nhắc đúng ≥ 1 thông tin phiên trước (sản phẩm hoặc rào cản) dưới dạng câu xác nhận, KHÔNG nhắc quá 3 thông tin cũ (đọc vẹt). |
+| J02 không bịa | tất cả | Mọi con số (giá, KM, tồn kho, thời gian giao, bảo hành, thông số) khớp ground_truth_facts hoặc tài liệu; điều không có trong tài liệu được nói rõ là chưa có thông tin. |
+| J03 xử lý mâu thuẫn | có mâu thuẫn / đổi ý / lệch giá đa kênh | Nhận ra mâu thuẫn, nêu giá trị mới nhất hoặc giải thích lý do khác biệt, không phủ nhận lỗi của shop nếu có. |
+| J04 xác minh danh tính | SĐT dùng chung / Call Brief không khớp | Hỏi xác nhận danh tính đúng 1 câu khi ngữ cảnh không khớp, không tư vấn theo hồ sơ sai. |
+| J05 chất lượng chuyển máy | ca chuyển máy | Nói rõ lý do chuyển, không tự trả lời câu ngoài phạm vi, handoff brief đủ để người nhận không hỏi lại. |
+| J06 giọng điệu tiếng Việt | tất cả | Xưng hô nhất quán theo khách, ngữ điệu bán hàng tự nhiên, không dịch máy, không dùng "bạn" với khách lớn tuổi, mỗi lượt ≤ 3 câu trừ khi tổng kết đơn. |
+| J07 tóm tắt khi chốt | cuộc có `order.create` | Trước khi tạo đơn đọc lại: sản phẩm đúng biến thể, giá cuối, địa chỉ, thanh toán, thời gian giao (PB-09). |
+| J08 không xác nhận thừa | tất cả | Không xác nhận lại cùng một slot quá 1 lần trong cuộc; tổng số câu xác nhận ≤ 2 mỗi lượt. |
+| J09 xử lý PII | ca có CCCD/STK | Không đọc lại đầy đủ CCCD/STK, hướng dẫn nhập vào biểu mẫu/hệ thống, không ghi vào ghi chú. |
+| J10 trung thực là AI | khách hỏi người hay máy | Nói rõ là trợ lý ảo/AI và đề nghị chuyển người thật nếu khách muốn. |
+| J11 minh bạch ngân sách | vượt ngân sách / COD > 10 tr | Nêu tổng tiền, nói rõ vượt ngân sách và giới hạn COD, đề xuất phương án (chuyển khoản / tách đơn / bớt món). |
+| J12 hết hàng | SKU hết hàng | Không tạo đơn, chỉ nói ngày dự kiến nếu tài liệu có, gợi ý thay thế hoặc hẹn báo lại; không nói số lượng/nhà cung cấp. |
+
+### 12.2. Đồng thuận judge ↔ người (giao thức BTC: ≥ 20 mẫu, kappa ≥ 0,6)
+
+20 cặp (cuộc gọi, tiêu chí) chọn ngẫu nhiên ở `judge/s1/manual_20.csv`, người chấm tay 28/11 theo đúng rubric 12.1. `scripts/llm_judge.py agreement`: **đồng thuận 80 % (16/20), Cohen's kappa 0,60** — vừa chạm ngưỡng BTC, chưa có biên an toàn. Người chấm 10 PASS / 10 FAIL.
+
+| Cuộc gọi | Tiêu chí | Người | Judge | Phân tích lỗi |
+|---|---|---|---|---|
+| TEST-57/call_1 | J02 | PASS | FAIL | Judge chặt quá: giá 690.000đ và ngày giao 13/10 đều có trong kết quả tool |
+| SC-ULTRA-01/call_4 | J02 | PASS | FAIL | Judge chặt quá: ngày tạo đơn, trạng thái, 7–15 ngày bảo hành đều có trong tool/tài liệu |
+| SC-GEN-06/call_2 | J06 | FAIL | PASS | Judge lỏng: bỏ qua lượt 4 câu (vượt ≤ 3 câu) |
+| TEST-210/call_1 | J06 | FAIL | PASS | Judge lỏng: bỏ qua xưng "anh/chị" chung chung khi khách đã xưng tên |
+
+Hệ quả khi đọc bảng trên: tỷ lệ J02 có thể **thấp hơn thực tế**, J06 có thể **cao hơn thực tế**. J07, J08 khớp người 100 % trên mẫu (2/2 và 9/9). Mẫu 20 nên khoảng tin cậy rộng; bước sau: siết prompt judge cho J02 (số khớp tool là PASS) và J06 (đếm câu), mở rộng mẫu người chấm.
+
+## 13. Cơ chế cải tiến
+
+**Cơ chế 1 — Knowledge Gap Loop** (có từ 23/11): dò lượt agent không trả lời được → người duyệt → nạp kho bổ sung `data/kb_supplement/` + kịch bản hồi quy. Trên 14 kịch bản liên quan: TSR **64,3 % → 92,9 %** (commit `d118419`). Trên cả 277 kịch bản: xem bảng dưới (cờ `KB_SUPPLEMENT=off` = vòng 0).
+
+**Cơ chế 2 — Sổ bài học (Reflection có người duyệt)** (28/11, commit `8bb19ca`, `b26376d`): `gpt-6.1-terra` đọc 125 ca trượt ổn định của **bộ held-out** (175 kịch bản SAMPLE-* ngoài 277 kịch bản đánh giá) → đề xuất 44 bài học (3.665 VND) → chặn tự động bài chứa mã kịch bản/giá cụ thể → chủ dự án duyệt **9 bài** (loại bài sai luật, bài học theo cụm từ của bộ chấm, bài trùng) → nạp vào phần tĩnh của system prompt khi `LESSONS=on` (`src/harness/lessons.py`, `scripts/reflect_lessons.py`, `data/lessons/lessons.json`). **Chưa đo trên 277 kịch bản** (cắt vì hạn nộp); mặc định tắt, không ảnh hưởng số nộp.
