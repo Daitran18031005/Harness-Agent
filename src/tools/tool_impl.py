@@ -123,12 +123,6 @@ class CatalogPricingTool:
                         groups.setdefault(q["final_price_vnd"], []).append(v["variant_sku"])
                 r["price_varies_by_variant"] = "Giá trên là của MÃ GỐC, KHÔNG phải giá mọi size/màu. Báo giá theo đúng biến thể khách chọn ở danh sách dưới."
                 r["variant_final_prices"] = [{"final_price_vnd": p, "variant_skus": s} for p, s in sorted(groups.items())]
-            # TEST-14: KM món thứ 2 chỉ tính ở quote_order, LLM lấy đơn giá × 2 → đưa luôn tổng 2 món làm dữ liệu
-            if isinstance(r, dict) and any(p.get("reason") == "min_qty" or "use_quote_order" in str(p.get("reason")) for p in r.get("ineligible_promos") or []):
-                q2 = btc_mock.pricing_quote_order(lines=[{"sku": sku, "qty": 2}], on=on, customer_phone=customer_phone, address=address)
-                if isinstance(q2, dict) and isinstance(q2.get("total_vnd"), int) and q2["total_vnd"] != 2 * (r.get("final_price_vnd") or 0):
-                    r["total_if_buy_2_vnd"] = q2["total_vnd"]
-                    r["multi_unit_note"] = "Mua từ 2 chiếc có KM món thứ 2: tổng 2 chiếc = total_if_buy_2_vnd, KHÔNG lấy final_price_vnd × 2; số lượng khác thì gọi pricing.quote_order."
             return r
         # Fallback
         price = 5200000 if sku == "SKU-AP-Y" else 4890000
