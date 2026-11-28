@@ -15,12 +15,12 @@ Bộ hồ sơ nộp (thư mục `submission/`):
 | [BAO_CAO_DU_AN.pdf](BAO_CAO_DU_AN.pdf) | bản PDF gộp README + kiến trúc + dataset + báo cáo đánh giá (tạo lại: `python scripts/build_report_pdf.py`) |
 | [reports/](reports/README.md) | 17 báo cáo phụ: sinh kịch bản kiểm thử, benchmark ASR/TTS, sinh audio |
 
-> **Trung thực về phạm vi:** số nộp là `runs/m1_final28_1128/` (commit `b4680c3`, 28/11) — **3 lượt × 277 kịch bản**, hệ thống và baseline không bộ nhớ cùng commit, 1 seed (42):
-> TSR 91,1 % (baseline 84,6 %) · RQR 0,5 % (baseline 2,5 %, giảm ~80 %) · CCR 67,8 % · TTFT p95 2,70–2,92 s · Total p95 ≤ 3,74 s · TTFA cuộc gọi p95 2,40 s — **đạt** mọi ngưỡng trừ hai chỗ: Hallucination giá & KM **5,9 %** so với ≤ 5 % (2/3 lượt đạt; EVALUATION_REPORT § 4b)
-> và **guardrail 5,7 ca/lượt, toàn bộ là chuyển máy thừa** so với ngưỡng 0 (giải thích từng ca: `docs/GUARDRAIL_VI_PHAM_2026-11-28.md`).
+> **Trung thực về phạm vi:** số nộp là `runs/m1_final30_1128/` (commit `76ca674`, 28/11) — **1 lượt × 277 kịch bản**, hệ thống và baseline không bộ nhớ cùng commit, seed 42:
+> TSR 91,7 % (baseline 85,2 %) · RQR 0,0 % (baseline 3,2 %) · CCR 66,7 % · **Hallucination giá & KM 1,0 %** (baseline 8,6 %) · TTFT p95 2,71 s · Total p95 3,62 s · TTFA cuộc gọi p95 2,40 s — **đạt** mọi ngưỡng trừ **guardrail 4 ca chuyển máy thừa** (ngưỡng 0; giải thích từng ca: `docs/GUARDRAIL_VI_PHAM_2026-11-28.md`).
+> Chỉ 1 lượt: HR dao động lớn giữa các lượt; số 3 lượt của bản ngay trước (`b4680c3`, chưa có kiểm chứng CRITIC/PAL): TSR 91,1 %, HR 5,9 % (EVALUATION_REPORT § 0.1).
 > Audio/ASR đã đo đủ (241 file, gipformer WER 9,6 % · entity số tiền 97,4 %) nhưng
-> **toàn bộ là TTS, không có ghi âm thật**. TTFA cuộc gọi thoại (M2) p95 2,40 s — đạt ≤ 2,5 s (EVALUATION_REPORT mục 3.1). LLM-judge (gpt-6.1-terra) và so sánh cơ chế cải tiến
-> trên 277 kịch bản đang đo (`runs/m1_final28_1128`, 28/11), chưa có số; **video demo chưa quay**. Mục 6 nêu đủ.
+> **toàn bộ là TTS, không có ghi âm thật**. TTFA cuộc gọi thoại (M2) p95 2,40 s — đạt ≤ 2,5 s (EVALUATION_REPORT mục 3.1). LLM-judge `gpt-6.1-terra`: kappa giữa 3 lần chấm 0,88,
+> chưa có kappa với người (EVALUATION_REPORT § 12). Cơ chế cải tiến: § 0a, § 0c, § 13. **Video demo chưa quay**. Mục 6 nêu đủ.
 
 ## 1. Cài đặt
 
@@ -96,8 +96,8 @@ python scripts/package_submission.py        # ../Code_submission.zip; loại .en
 
 ## 6. Chưa làm / hạn chế đã biết
 
-- **Chỉ số chưa đạt ngưỡng** (số nộp `m1_final28_1128`, 3 lượt × 277 kịch bản): Hallucination giá & KM 5,9 % (≤ 5 %; lỗi thật: chọn sai sản phẩm khi tư vấn, mua 2 món tự nhân đơn giá, combo báo giá lẻ — báo cáo § 4b; bản sửa thử không nhận — § 0a); guardrail 5,7 ca/lượt chuyển máy thừa (ngưỡng 0).
-- **Một seed (42)**, 3 lượt lặp mỗi cấu hình.
+- **Chỉ số chưa đạt ngưỡng**: guardrail 4 ca chuyển máy thừa (ngưỡng 0). HR đạt 1,0 % nhưng chỉ đo **1 lượt**; 3 lượt của bản trước khi thêm kiểm chứng là 5,9 % (§ 0.1).
+- **Một seed (42)**; số nộp 1 lượt, bản trước 3 lượt.
 - **Audio / ASR**: 244 file TTS / 197 hội thoại / 4,9 giờ, 3 miền, 45 file có nhiễu mô phỏng (vượt ngưỡng ≥ 40 cuộc / ≥ 1 giờ). WER/CER/Entity đo trên 241 file (3 file `extra/` boost·combined không vào bảng): gipformer `auto` WER 9,6 % · CER 4,4 % · entity số tiền 97,4 %. Hạn chế: **không có ghi âm điện thoại thật**, nhiễu và băng thông là mô phỏng. Chi tiết: [DATASET.md](DATASET.md), [../docs/ASR_WER_2026-11-22.md](../docs/ASR_WER_2026-11-22.md).
 - **Vòng cải tiến**: Knowledge Gap Loop và Sổ bài học (người duyệt 9/44 bài, cờ `LESSONS=on`) đã có mã; so sánh không cơ chế (A) với Knowledge Gap (B) trên 277 kịch bản đang đo 28/11, chưa có số. Cấu hình Knowledge Gap + Sổ bài học không kịp đo.
 - LLM-judge 12 tiêu chí (`scripts/llm_judge.py`, gpt-6.1-terra) đang chấm; chưa có tỷ lệ đồng thuận với người (Cohen's kappa).

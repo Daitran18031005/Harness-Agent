@@ -12,18 +12,18 @@ Agent telesale/CSKH bằng tiếng Việt: nhớ khách qua nhiều cuộc gọi
 | Báo cáo đánh giá: chỉ số, baseline, trước/sau cải tiến, ≥ 10 ca sai | [submission/EVALUATION_REPORT.md](submission/EVALUATION_REPORT.md) |
 | Bản PDF gộp tất cả | [submission/BAO_CAO_DU_AN.pdf](submission/BAO_CAO_DU_AN.pdf) |
 
-## Số nộp (28/11/2026 · 3 lượt × 277 kịch bản · commit `b4680c3`)
+## Số nộp (28/11/2026 · 1 lượt × 277 kịch bản · commit `76ca674`, baseline cùng commit)
 
 | Chỉ số | Hệ thống | Baseline không bộ nhớ | Ngưỡng |
 |---|---:|---:|---|
-| Task Success Rate | **91,1 %** | 84,6 % | ≥ 70 % — đạt |
-| Repeat-Question Rate | **0,5 %** | 2,5 % | giảm ≥ 40 % — đạt (−80 %) |
-| Context Carryover Rate | 67,8 % | 13,1 % | — |
-| Hallucination giá & KM | 5,9 % | 8,8 % | ≤ 5 % — **chưa đạt** (2/3 lượt đạt) |
-| TTFT p95 / Total p95 | ≤ 2,92 s / ≤ 3,74 s | — | ≤ 3 s / ≤ 8 s — đạt |
+| Task Success Rate | **91,7 %** | 85,2 % | ≥ 70 % — đạt |
+| Repeat-Question Rate | **0,0 %** | 3,2 % | giảm ≥ 40 % — đạt |
+| Context Carryover Rate | 66,7 % | 13,2 % | — |
+| Hallucination giá & KM | **1,0 %** | 8,6 % | ≤ 5 % — đạt |
+| TTFT p95 / Total p95 | 2,71 s / 3,62 s | — | ≤ 3 s / ≤ 8 s — đạt |
 | TTFA cuộc gọi thoại p95 (M2) | 2,40 s | — | ≤ 2,5 s — đạt |
 
-Chi tiết, từng lượt và giới hạn của phép đo: [EVALUATION_REPORT § 0](submission/EVALUATION_REPORT.md).
+Chỉ 1 lượt (HR dao động giữa các lượt); số 3 lượt của bản ngay trước: TSR 91,1 %, HR 5,9 %. Chi tiết và giới hạn: [EVALUATION_REPORT § 0](submission/EVALUATION_REPORT.md).
 
 ## Chạy nhanh
 

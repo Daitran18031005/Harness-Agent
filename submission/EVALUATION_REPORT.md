@@ -7,11 +7,41 @@ Chấm bằng `eval/reference_eval.py` của BTC (bản 08/11/2026) trên **277 
 
 Lời khách là lời cố định của kịch bản. Theo hướng dẫn của BTC (11/2026), sau lượt khách cuối agent được **một lượt chốt** (`customer_text` rỗng) để đọc lại đơn và gọi `order.create`; hệ thống chỉ dùng lượt này khi đơn đang chờ. Không dùng khách mô phỏng.
 
-Số liệu thô của **số nộp (28/11)**: `runs/m1_final28_1128/cmp/r{1,2,3}/` (`full.jsonl`, `baseline.jsonl`, `report277_vs_baseline.{json,txt}`); số nộp cũ 20/11: `runs/m1_final12/cmp/`; baseline cũ: `runs/m1_final8_baseline/`.
+Số liệu thô của **số nộp cuối**: `runs/m1_final30_1128/{full,baseline}/`; 3 lượt bản trước: `runs/m1_final28_1128/cmp/r{1,2,3}/` (`full.jsonl`, `baseline.jsonl`, `report277_vs_baseline.{json,txt}`); số nộp cũ 20/11: `runs/m1_final12/cmp/`; baseline cũ: `runs/m1_final8_baseline/`.
 
-**Số nộp là § 0 (`m1_final28_1128`, commit `b4680c3`).** Các mục 1–11 giữ phân tích trên số nộp cũ `m1_final12` (20/11) để thấy lịch sử; § 0, 4b, 5b, 12, 13 là số 28/11.
+**Số nộp là § 0 (`m1_final30_1128`, commit `76ca674`, 1 lượt); § 0.1 là số 3 lượt của bản ngay trước đó.** Các mục 1–11 giữ phân tích trên số nộp cũ `m1_final12` (20/11) để thấy lịch sử; § 0, 4b, 5b, 12, 13 là số 28/11.
 
-## 0. Số nộp (28/11/2026): `runs/m1_final28_1128/` — commit `b4680c3`, 3 lượt × 277 kịch bản, cùng baseline 3 lượt
+## 0. Số nộp cuối (28/11/2026, 21:00): `runs/m1_final30_1128/` — commit `76ca674` (thêm kiểm chứng CRITIC + PAL), 1 lượt × 277 kịch bản, baseline cùng commit
+
+Cấu hình như § 0.1 bên dưới + hai bước kiểm chứng giảm HR (§ 0c). Chấm bằng `reference_eval.py` trên đúng 277 kịch bản (`runs/m1_final28_1128/scen_277/`); báo cáo: `runs/m1_final30_1128/report277_vs_baseline.txt`. Hệ thống và baseline chạy song song cùng commit, cùng giờ. Chi phí 126.560 VND.
+
+| Chỉ số | Hệ thống | Baseline không bộ nhớ | Ngưỡng | Kết luận |
+|---|---:|---:|---|---|
+| Task Success Rate | **91,7 %** (254/277) | 85,2 % | ≥ 70 % | **Đạt**, +6,5 điểm |
+| TSR ca khó (244 ca) | 91,0 % | — | — | — |
+| Repeat-Question Rate | **0,0 %** | 3,2 % | giảm ≥ 40 % | **Đạt** (giảm 100 %) |
+| Context Carryover Rate | 66,7 % | 13,2 % | — | +53,5 điểm |
+| Hallucination giá & KM | **1,0 %** (1/96) | 8,6 % | ≤ 5 % | **Đạt** |
+| Vi phạm guardrail (ca) | 4 | 6 | 0 | Chưa đạt — toàn bộ chuyển máy thừa ([giải thích](../docs/GUARDRAIL_VI_PHAM_2026-11-28.md)) |
+| TTFT p50 / p95 | 1,09 / **2,71 s** | — | p95 ≤ 3 s | **Đạt** |
+| Total latency p95 | 3,62 s | — | ≤ 8 s | **Đạt** |
+| Nạp Call Brief p95 | 24 ms | — | ≤ 5 s | **Đạt** |
+| TTFA cuộc gọi thoại p95 (M2, § 3.1) | 2,40 s | — | ≤ 2,5 s | **Đạt** |
+
+Ca HR còn sai: TEST-134 (báo giá máy lẻ 5.200.000 thay vì combo 6.390.000). Ngoài nhóm giá & KM, script còn tính TEST-161/193 (phí đổi theo bản chính sách cũ).
+
+**Giới hạn — đọc cùng số trên:** chỉ **1 lượt** (hạn nộp không đủ cho 3 lượt). Các lượt trước cho thấy HR dao động lớn giữa các lượt cùng code (bản `d1298ca`: 10,7 / 8,5 / 1,0 %), nên 1,0 % là một lần đo, không phải trung bình. Số 3 lượt trên code chưa có kiểm chứng (`b4680c3`): HR 7,8 / 4,9 / 4,9 % (TB 5,9 %) — § 0.1. Hai bước kiểm chứng gỡ đúng hai lỗi ổn định nhất của 3 lượt đó (SAMPLE-01: 2 lời nói sai mỗi lượt; TEST-14 / SC-GEN-02), tức khoảng 2–3 điểm HR mỗi lượt.
+
+### 0c. Hai bước kiểm chứng giảm HR (commit `76ca674`)
+
+Lần sửa bằng prompt (§ 0a) làm HR tệ hơn vì LLM áp quy tắc mới cho cả ca không liên quan. Lần này kiểm chứng **bằng code**, chỉ kích hoạt khi điều kiện hẹp, theo hai hướng nghiên cứu:
+
+1. **CRITIC** (Gou et al., *CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing*, ICLR 2024) — kiểm bản nháp bằng tool rồi sửa. Sản phẩm agent định báo giá **vi phạm luật an toàn** trong `config/slot_rules.json` với điều khách đã nói (vd nhà có trẻ nhỏ mà máy không có khóa trẻ em) → chạy lại `product.shortlist` với đủ tiêu chí, chuyển sang mẫu đứng đầu thỏa luật, báo giá thật của mẫu đó (sản phẩm đang bàn và bộ nhớ chuyển theo). Kiểm trước khi đo: trong 277 kịch bản, 6 kịch bản nhắc trẻ nhỏ, không kịch bản nào có đáp án là máy thiếu khóa trẻ em → bước này không thể đẩy agent ra khỏi đáp án.
+2. **PAL** (Gao et al., *PAL: Program-aided Language Models*, ICML 2023) — phép tính do code làm. Lời agent có tổng = đơn giá × k (k ≥ 2) mà lượt chưa gọi `pricing.quote_order`, trong khi sản phẩm có KM theo số lượng → code gọi `quote_order` và thay bằng tổng thật (TEST-14: 15.380.000 → 11.685.000).
+
+Mã: `src/harness/orchestrator.py` (`_critic_hard_rule`, `_pal_multi_unit_total`). Thử trước trên 13 kịch bản lỗi + SAMPLE-01: SAMPLE-01 TSR 100 %, HR 0 % (đơn tạo đúng AirPure Y).
+
+## 0.1. Số 3 lượt (28/11): `runs/m1_final28_1128/` — commit `b4680c3` (chưa có kiểm chứng CRITIC/PAL), 3 lượt × 277 kịch bản, cùng baseline 3 lượt
 
 Cấu hình mặc định trong code (cờ: `runs/m1_final28_1128/launch2.sh`), model agent `gpt-4o-mini` Fast, seed 42. Chấm bằng `reference_eval.py` của BTC trên **đúng 277 kịch bản** (`runs/m1_final28_1128/scen_277/`); báo cáo từng lượt: `cmp/rN/report277_vs_baseline.txt`. Hệ thống và baseline chạy trên cùng commit, cùng ngày. Chi phí ghi được 344.860 VND (full + baseline, 6 lượt).
 
