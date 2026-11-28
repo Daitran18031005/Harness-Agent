@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messenger — Team4Shop Page (giả lập)</title>
+<link rel="stylesheet" href="../sim.css">
+<style>
+  :root { --brand: #0866ff; --brand-soft: #f0f2f5; --me: #0866ff; --me-ink: #fff; --top: linear-gradient(90deg, #0866ff, #a033ff); --page: #fff; }
+  .msg.them { background: #f0f2f5; border: 0; }
+  .composer input { background: #f0f2f5; border-color: transparent; }
+</style>
+</head>
+<body data-channel="facebook">
+<header class="app-top">
+  <span class="logo">Messenger</span>
+  <span class="app-title">Team4Shop · Facebook Page</span>
+  <span class="app-note">Giả lập — mỗi khách bên trái là một phiên chat riêng, nhắn vào webhook <code>/api/channels/facebook/webhook</code>. Nhân viên xem ở <a href="/ui/staff/" target="_blank">/ui/staff/</a> (lọc 📘 Facebook).</span>
+  <a class="switch" href="../zalo/">← Sang Zalo</a>
+</header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Danh sách khách giả lập">
+    <form id="add-user" class="add-user">
+      <input id="new-name" aria-label="Tên khách mới" placeholder="Tên khách mới…" autocomplete="off">
+      <button type="submit">+ Thêm</button>
+    </form>
+    <div id="user-list" class="user-list"></div>
+  </aside>
+  <section class="chat-wrap">
+    <div id="no-user" class="empty" hidden>Thêm một khách ở bên trái để bắt đầu.</div>
+    <div id="chat" class="chat">
+      <div class="chat-head">
+        <div><b id="chat-name"></b><div id="chat-status" class="chat-status" aria-live="polite"></div></div>
+        <div class="head-actions">
+          <button type="button" id="share-phone" class="ghost" hidden>📱</button>
+          <button type="button" id="remove-user" class="ghost">Bỏ khách</button>
+        </div>
+      </div>
+      <div id="thread" class="thread" aria-live="polite"></div>
+      <form id="composer" class="composer">
+        <input id="text" aria-label="Tin nhắn" placeholder="Aa" autocomplete="off">
+        <button id="send" type="submit">Gửi</button>
+      </form>
+    </div>
+  </section>
+</div>
+<script src="../sim.js"></script>
+</body>
+</html>

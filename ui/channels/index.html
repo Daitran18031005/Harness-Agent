@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team4Shop — Kênh chat</title>
+<style>
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; background: #f3f5f8; color: #1c2230; display: grid; place-items: center; min-height: 100vh; }
+  main { max-width: 760px; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { color: #667085; margin: 0 0 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  a.card { display: block; padding: 18px; border-radius: 14px; background: #fff; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(0,0,0,.06); border-top: 5px solid var(--c); }
+  a.card b { display: block; font-size: 17px; margin-bottom: 4px; }
+  a.card span { color: #667085; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kênh chat của Team4Shop</h1>
+  <p>Cùng một trợ lý AI, cùng bộ nhớ khách (theo SĐT) và cùng hàng chờ nhân viên cho mọi kênh.</p>
+  <div class="cards">
+    <a class="card" style="--c:#e47911" href="/ui/customer/"><b>🌐 Web chat</b><span>Khách đăng nhập bằng SĐT trên website.</span></a>
+    <a class="card" style="--c:#0068ff" href="/api/channels/zalo/open"><b>💬 Zalo OA</b><span>Nhiều khách cùng lúc, liên kết SĐT.</span></a>
+    <a class="card" style="--c:#a033ff" href="/api/channels/facebook/open"><b>📘 Messenger</b><span>Nhiều khách cùng lúc, liên kết SĐT.</span></a>
+    <a class="card" style="--c:#dc2626" href="/ui/channels/hotline/"><b>📞 Hotline (giả lập gọi)</b><span>Nói qua micro: ASR Gipformer → AI → TTS VieNeu.</span></a>
+    <a class="card" style="--c:#16a34a" href="/ui/staff/"><b>🧑‍💼 Nhân viên</b><span>Xem mọi kênh, tiếp nhận, trả lời.</span></a>
+  </div>
+</main>
+</body>
+</html>

@@ -18,7 +18,8 @@ Bộ hồ sơ nộp (thư mục `submission/`):
 > TSR 87,7 % · RQR 0,7 % · CCR 68,4 % · TTFT p95 2,74 s · Total p95 3,8 s — **đạt** mọi ngưỡng trừ hai chỗ: Hallucination giá & KM 13,9 % so với ≤ 5 %
 > (phân tích ở EVALUATION_REPORT mục 4: 45/54 claim bị tính sai thực ra là giá đúng của sản phẩm khác) và **guardrail 10 ca chuyển máy thừa** so với ngưỡng 0.
 > Baseline đo trên commit trước (`a31204e`), không cùng commit số nộp. Audio/ASR đã đo đủ (241 file, gipformer WER 9,6 % · entity số tiền 97,4 %) nhưng
-> **toàn bộ là TTS, không có ghi âm thật**; chưa có LLM-judge; vòng 1 của cơ chế cải tiến chưa đo; **video demo chưa quay**. Mục 6 nêu đủ.
+> **toàn bộ là TTS, không có ghi âm thật**. TTFA cuộc gọi thoại (M2) p95 2,40 s — đạt ≤ 2,5 s (EVALUATION_REPORT mục 3.1). LLM-judge (gpt-6.1-terra) và so sánh cơ chế cải tiến
+> trên 277 kịch bản đang đo (`runs/m1_final28_1128`, 28/11), chưa có số; **video demo chưa quay**. Mục 6 nêu đủ.
 
 ## 1. Cài đặt
 
@@ -94,10 +95,10 @@ python scripts/package_submission.py        # ../Code_submission.zip; loại .en
 
 ## 6. Chưa làm / hạn chế đã biết
 
-- **Chỉ số chưa đạt ngưỡng** (lần đo 277 kịch bản): Hallucination giá & KM 14,6 % theo script (≤ 5 %; 25/26 claim bị tính sai là giá đúng của sản phẩm khác đáp án — xem báo cáo mục 4); RQR giảm 30 % (≥ 40 %); TTFT p95 7,5 s (≤ 3 s); Total p95 8,9 s (≤ 8 s); guardrail 10 ca so với baseline 6.
-- **Một seed**, chưa có độ lệch chuẩn. Sáu sửa lỗi sau lần đo mới kiểm trên 17 kịch bản, chưa đo lại cả bộ.
+- **Chỉ số chưa đạt ngưỡng** (số nộp `m1_final12`, 3 lượt × 277 kịch bản): Hallucination giá & KM 13,9 % theo script (≤ 5 %; 45/54 claim bị tính sai là giá đúng của sản phẩm khác — xem báo cáo mục 4); guardrail 10 ca chuyển máy thừa (ngưỡng 0). TTFT p95 2,74 s và Total p95 3,8 s đã đạt.
+- **Một seed (42)**, 3 lượt lặp; baseline đo trên commit trước (`a31204e`).
 - **Audio / ASR**: 244 file TTS / 197 hội thoại / 4,9 giờ, 3 miền, 45 file có nhiễu mô phỏng (vượt ngưỡng ≥ 40 cuộc / ≥ 1 giờ). WER/CER/Entity đo trên 241 file (3 file `extra/` boost·combined không vào bảng): gipformer `auto` WER 9,6 % · CER 4,4 % · entity số tiền 97,4 %. Hạn chế: **không có ghi âm điện thoại thật**, nhiễu và băng thông là mô phỏng. Chi tiết: [DATASET.md](DATASET.md), [../docs/ASR_WER_2026-11-22.md](../docs/ASR_WER_2026-11-22.md).
-- **Vòng cải tiến**: Knowledge Gap Loop đã có mã và 9 thiếu sót vòng 0; chưa có mục nào được người duyệt nên chưa có số vòng 1.
-- Chưa có LLM-judge 12 tiêu chí và chưa điền file chấm tay 20 lượt.
-- Chưa quay video demo; slide ở dạng HTML (in ra PDF từ trình duyệt).
+- **Vòng cải tiến**: Knowledge Gap Loop và Sổ bài học (người duyệt 9/44 bài, cờ `LESSONS=on`) đã có mã; so sánh không cơ chế (A) với Knowledge Gap (B) trên 277 kịch bản đang đo 28/11, chưa có số. Cấu hình Knowledge Gap + Sổ bài học không kịp đo.
+- LLM-judge 12 tiêu chí (`scripts/llm_judge.py`, gpt-6.1-terra) đang chấm; chưa có tỷ lệ đồng thuận với người (Cohen's kappa).
+- Chưa quay video demo. Slide: `SUDO_CODE_2026_Harness_Agent.pptx` (13 slide) và bản HTML.
 - Order gate nằm trong orchestrator, chưa ở `mcp-crm`; API chạy MỘT worker, phiên đồng thời xen kẽ theo lượt.
