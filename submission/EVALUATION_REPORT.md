@@ -545,7 +545,8 @@ Hệ quả khi đọc bảng trên: tỷ lệ J02 có thể **thấp hơn thực
 |---|---|---|---|
 | `39a27d9` (24/11, `runs/m1_final19`) | 91,7 / 92,8 / 90,6 % (TB 91,7 %) | 90,3 % (1 lượt) | +1,4 điểm |
 | `d1298ca` (28/11, `runs/m1_final29_hr`) | 90,6 / 91,3 / 90,3 % (TB 90,7 %) | 91,3 % (1 lượt) | ≈ −0,6 điểm |
+| **`76ca674` (số nộp, 28/11, `runs/m1_final30_1128`)** | **91,7 %** (HR 1,0 %) | **89,5 %** (HR 4,0 %, 1 lượt) | **+2,2 điểm** |
 
-**Kết luận:** trên toàn bộ 277 kịch bản, chênh lệch nằm trong dao động giữa các lượt (~±1,5 điểm) và phía không KG chỉ có 1 lượt → **không kết luận được** KG cải thiện trên toàn bộ. KG chỉ chạm 18 mục kiến thức nên tác dụng bị pha loãng; trên đúng 14 kịch bản liên quan, cải thiện rõ (+28,6 điểm).
+**Kết luận:** trên số nộp, KG cho +2,2 điểm TSR (91,7 % so với 89,5 %, cùng commit, cùng giờ); hai lần đo trước cho +1,4 và −0,6 điểm. Mỗi phía không KG chỉ có 1 lượt và dao động giữa các lượt ~±1,5 điểm → trên toàn bộ 277 kịch bản, KG **có xu hướng cải thiện nhẹ nhưng chưa chắc chắn về thống kê**. KG chỉ chạm 18 mục kiến thức nên tác dụng bị pha loãng; trên đúng 14 kịch bản liên quan, cải thiện rõ (+28,6 điểm).
 
 **Cơ chế 2 — Sổ bài học (Reflection có người duyệt)** (28/11, commit `8bb19ca`, `b26376d`): `gpt-6.1-terra` đọc 125 ca trượt ổn định của **bộ held-out** (175 kịch bản SAMPLE-* ngoài 277 kịch bản đánh giá) → đề xuất 44 bài học (3.665 VND) → chặn tự động bài chứa mã kịch bản/giá cụ thể → chủ dự án duyệt **9 bài** (loại bài sai luật, bài học theo cụm từ của bộ chấm, bài trùng) → nạp vào phần tĩnh của system prompt khi `LESSONS=on` (`src/harness/lessons.py`, `scripts/reflect_lessons.py`, `data/lessons/lessons.json`). **Chưa đo trên 277 kịch bản** (cắt vì hạn nộp); mặc định tắt, không ảnh hưởng số nộp.
