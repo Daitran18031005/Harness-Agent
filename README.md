@@ -44,4 +44,4 @@ docker compose -f monitoring/docker-compose.yml exec app python scripts/seed_dem
 
 → giao diện http://127.0.0.1:8000/ · Grafana http://127.0.0.1:3000 (admin/admin) · Prometheus http://127.0.0.1:9090. Bản Docker không có GPU: tra chính sách dùng router LLM + TF-IDF thay reranker Qwen3 (số RAG khác báo cáo, đo trên GPU); cuộc gọi thoại dùng giọng trình duyệt vì `model_TTS/` không mount; `model_ASR/` cần tải trước (xem `submission/README.md`).
 
-Chạy đánh giá, tải model ASR, cấu trúc mã: [submission/README.md](submission/README.md). Nhật ký làm việc: [CHECKING.md](CHECKING.md). README cũ (11/11): [docs/README_CU_2026-11-11.md](docs/README_CU_2026-11-11.md).
+Chạy đánh giá, tải model ASR, cấu trúc mã: [submission/README.md](submission/README.md). Nhật ký làm việc: [CHECKING.md](CHECKING.md).
