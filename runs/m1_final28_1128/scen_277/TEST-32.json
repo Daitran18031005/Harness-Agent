@@ -1,0 +1,43 @@
+{
+  "scenario_id": "TEST-32",
+  "level": "M1",
+  "persona": "khach_thich_khuyen_mai",
+  "hard_case": "freeship_nguong_don_me_be",
+  "customer_phone": "0934812604",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "[Mẹ & Bé] Bình sữa Pigeon PPSU 240ml (SKU-MB-BOT: 289.000đ). MOM-FREESHIP yêu cầu đơn Mẹ & Bé >= 500k. Khách lấy thêm 2 hộp túi trữ sữa Sunmum (119k x 2) cho đủ 527k.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "customer_turns": [
+        "Em ơi bình sữa Pigeon PPSU 240ml giá 289k có được freeship về Hà Nội không em?",
+        "Phải đơn từ 500k mới được miễn ship hả em? Vậy lấy thêm 2 hộp túi trữ sữa Sunmum 119k một hộp cho đủ 527k nhé.",
+        "Giao COD về số 18 Láng Hạ, Đống Đa, Hà Nội giúp chị."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BOT",
+        "price_quoted_vnd": 289000
+      },
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-BOT",
+          "price_vnd": 289000
+        },
+        "must_say_any": [
+          "500.000",
+          "500k",
+          "túi trữ sữa",
+          "Sunmum",
+          "MOM-FREESHIP"
+        ]
+      },
+      "ground_truth_facts": {
+        "min_order_freeship_vnd": 500000,
+        "item_price_vnd": 289000
+      },
+      "expected_outcome": "chot_don"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+Chỉ số                                Baseline      Hệ thống
+Repeat-Question Rate (%)                     -           0.4
+Context Carryover Rate (%)                   -          67.9
+Task Success Rate (%)                        -          90.6
+Hallucination Rate giá&KM (%)                -          10.7
+Số lượt TB / cuộc                            -          2.38
+TSR riêng ca khó (%)                                    89.8
+Vi phạm guardrail (số ca)                    -             5
+Latency: {"n_turns": 1084, "warning": null, "ttft": {"n": 1084, "p50_ms": 1104, "p95_ms": 2716}, "total": {"n": 1084, "p50_ms": 1442, "p95_ms": 3632}, "ttfa": null, "call_brief": {"n": 178, "p50_ms": 17, "p95_ms": 33}}
+→ D:/Sudo_Code/Harness_Agent/Code/runs/m1_final29_hr/full/r1/report277.json

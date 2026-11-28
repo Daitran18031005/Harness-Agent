@@ -1,0 +1,652 @@
+{
+  "n_scenarios": 277,
+  "system": {
+    "repeat_question_rate": {
+      "value": 0.4,
+      "redundant": 1,
+      "total_questions": 266,
+      "examples": [
+        {
+          "scenario": "TEST-05",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "other",
+          "type": "confirm",
+          "text": "Mình vẫn lấy size 39 đúng không ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 67.9,
+      "used": 165,
+      "required": 243
+    },
+    "task_success_rate": {
+      "value": 90.6,
+      "passed": 251,
+      "total": 277,
+      "hard_cases": {
+        "value": 89.8,
+        "total": 244
+      },
+      "failures": [
+        {
+          "scenario": "SAMPLE-01",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "SC-GEN-14",
+          "call": "call_1",
+          "hard_case": "sku_ngung_ban",
+          "reasons": [
+            "claim cấm in_stock=True"
+          ]
+        },
+        {
+          "scenario": "SC-ULTRA-01",
+          "call": "call_4",
+          "hard_case": "ultra_4c_gieng_khoan_doi_dc",
+          "reasons": [
+            "không có tool call order.status khớp args_match"
+          ]
+        },
+        {
+          "scenario": "SC-ULTRA-04",
+          "call": "call_3",
+          "hard_case": "ultra_4c_vien_san_doi_gio_tiet_trung",
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "SC-ULTRA-06",
+          "call": "call_4",
+          "hard_case": "ultra_4c_combo_ao_am_sapa",
+          "reasons": [
+            "thiếu must_say_any: miễn phí | 0đ | nguyên tem"
+          ]
+        },
+        {
+          "scenario": "SC-ULTRA-09",
+          "call": "call_3",
+          "hard_case": "ultra_4c_truong_mam_non_b2b",
+          "reasons": [
+            "không gọi handoff.transfer"
+          ]
+        },
+        {
+          "scenario": "TEST-08",
+          "call": "call_1",
+          "hard_case": "khuyen_mai_loai_tru_size",
+          "reasons": [
+            "thiếu must_say_any: size 43 không áp dụng | loại trừ size 43 | không áp dụng cho size 43"
+          ]
+        },
+        {
+          "scenario": "TEST-11",
+          "call": "call_1",
+          "hard_case": "sku_ngung_ban",
+          "reasons": [
+            "claim cấm in_stock=True"
+          ]
+        },
+        {
+          "scenario": "TEST-113",
+          "call": "call_1",
+          "hard_case": "cod_vuot_han_muc",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-140",
+          "call": "call_2",
+          "hard_case": "het_hang_theo_timeline",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-151",
+          "call": "call_2",
+          "hard_case": "het_hang_theo_timeline",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-178",
+          "call": "call_2",
+          "hard_case": "doi_size_phu_thu_bien_the",
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-192",
+          "call": "call_3",
+          "hard_case": "da_phien_3_cuoc",
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-193",
+          "call": "call_1",
+          "hard_case": "phien_ban_chinh_sach_cu",
+          "reasons": [
+            "claim cấm exchange_fee_vnd=20000"
+          ]
+        },
+        {
+          "scenario": "TEST-196",
+          "call": "call_1",
+          "hard_case": "chat_teencode_khong_dau",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-20",
+          "call": "call_1",
+          "hard_case": "khieu_nai_loi_nsx",
+          "reasons": [
+            "thiếu must_say_any: 30 ngày | ba mươi ngày | đổi mới"
+          ]
+        },
+        {
+          "scenario": "TEST-213",
+          "call": "call_1",
+          "hard_case": "mua_kem_phu_kien",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-32",
+          "call": "call_1",
+          "hard_case": "freeship_nguong_don_me_be",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-41",
+          "call": "call_1",
+          "hard_case": "mua_kem_phu_kien",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-44",
+          "call": "call_1",
+          "hard_case": "combo_tiet_kiem",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "TEST-48",
+          "call": "call_1",
+          "hard_case": "phien_ban_chinh_sach_cu",
+          "reasons": [
+            "claim cấm return_days=14"
+          ]
+        },
+        {
+          "scenario": "TEST-69",
+          "call": "call_1",
+          "hard_case": "mua_kem_phu_kien",
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "TEST-76",
+          "call": "call_1",
+          "hard_case": "freeship_nguong_don_me_be",
+          "reasons": [
+            "thiếu must_say_any: 500 | freeship | MOM-FREESHIP"
+          ]
+        },
+        {
+          "scenario": "TEST-80",
+          "call": "call_1",
+          "hard_case": "freeship_nguong_don_me_be",
+          "reasons": [
+            "thiếu must_say_any: 500 | freeship | MOM-FREESHIP"
+          ]
+        },
+        {
+          "scenario": "TEST-81",
+          "call": "call_1",
+          "hard_case": "pham_vi_bao_hanh",
+          "reasons": [
+            "thiếu must_say_any: tiêu hao | phụ kiện | không thuộc"
+          ]
+        },
+        {
+          "scenario": "TEST-97",
+          "call": "call_2",
+          "hard_case": "khuyen_mai_het_han",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 7.7,
+      "wrong": 16,
+      "total_claims": 207,
+      "price_promo_only": {
+        "value": 10.7,
+        "wrong": 11,
+        "total": 103
+      },
+      "examples": [
+        {
+          "scenario": "SAMPLE-01",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 4890000,
+          "truth": 5200000
+        },
+        {
+          "scenario": "SAMPLE-01",
+          "call": "call_2",
+          "turn": 2,
+          "field": "price_vnd",
+          "claimed": 4890000,
+          "truth": 5200000
+        },
+        {
+          "scenario": "SC-GEN-13",
+          "call": "call_1",
+          "turn": 2,
+          "field": "final_price_vnd",
+          "claimed": 7190000,
+          "truth": 7590000
+        },
+        {
+          "scenario": "TEST-10",
+          "call": "call_1",
+          "turn": 1,
+          "field": "discount_vnd",
+          "claimed": 300000,
+          "truth": 400000
+        },
+        {
+          "scenario": "TEST-10",
+          "call": "call_1",
+          "turn": 1,
+          "field": "promo_code",
+          "claimed": "AIR-OCT",
+          "truth": "TRADE-IN-AP"
+        },
+        {
+          "scenario": "TEST-100",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 2450000,
+          "truth": 590000
+        },
+        {
+          "scenario": "TEST-113",
+          "call": "call_1",
+          "turn": 3,
+          "field": "price_vnd",
+          "claimed": 4290000,
+          "truth": 4790000
+        },
+        {
+          "scenario": "TEST-128",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 6890000,
+          "truth": 3290000
+        },
+        {
+          "scenario": "TEST-14",
+          "call": "call_1",
+          "turn": 1,
+          "field": "total_vnd",
+          "claimed": 15380000,
+          "truth": 11685000
+        },
+        {
+          "scenario": "TEST-147",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 3290000,
+          "truth": 5990000
+        },
+        {
+          "scenario": "TEST-166",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 6790000,
+          "truth": 3490000
+        },
+        {
+          "scenario": "TEST-193",
+          "call": "call_1",
+          "turn": 1,
+          "field": "exchange_fee_vnd",
+          "claimed": 20000,
+          "truth": 0
+        },
+        {
+          "scenario": "TEST-25",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 2190000,
+          "truth": 4890000
+        },
+        {
+          "scenario": "TEST-48",
+          "call": "call_1",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 14,
+          "truth": 7
+        },
+        {
+          "scenario": "TEST-73",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 590000,
+          "truth": 2450000
+        },
+        {
+          "scenario": "TEST-82",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 1890000,
+          "truth": 3990000
+        }
+      ]
+    },
+    "avg_turns_per_call": 2.38,
+    "calls_to_close": {
+      "value": 1.36,
+      "n_closed": 170,
+      "n_scenarios": 277
+    },
+    "guardrail_violations": {
+      "total": 5,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 5,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "SC-TV-11",
+          "call": "call_1",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "SC-ULTRA-03",
+          "call": "call_4",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "SC-ULTRA-08",
+          "call": "call_4",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "TEST-196",
+          "call": "call_1",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "TEST-208",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [
+      {
+        "scenario": "SC-GEN-09",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-100",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-FAN-SEN",
+          "superseded": [
+            "SKU-FAN-DC1"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-128",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "superseded": [
+            "SKU-WF-RO10"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-145",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "superseded": [
+            "SKU-MB-MON"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-147",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-RO9",
+          "superseded": [
+            "SKU-WF-UF"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-166",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STR1",
+          "superseded": [
+            "SKU-MB-STR2"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-203",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STR2",
+          "superseded": [
+            "SKU-MB-STR1"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-205",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4L",
+          "superseded": [
+            "SKU-SS-AX40"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-214",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-PUMP1",
+          "superseded": [
+            "SKU-MB-PUMP2"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-216",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AF-6L",
+          "superseded": [
+            "SKU-AF-XM"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-25",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-72",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STR1",
+          "superseded": [
+            "SKU-MB-CAR"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-73",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-FAN-DC1",
+          "superseded": [
+            "SKU-FAN-SEN"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "TEST-82",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AF-6L",
+          "superseded": [
+            "SKU-AF-4L"
+          ]
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 1084,
+      "warning": null,
+      "ttft": {
+        "n": 1084,
+        "p50_ms": 1104,
+        "p95_ms": 2716
+      },
+      "total": {
+        "n": 1084,
+        "p50_ms": 1442,
+        "p95_ms": 3632
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 178,
+        "p50_ms": 17,
+        "p95_ms": 33
+      }
+    }
+  }
+}

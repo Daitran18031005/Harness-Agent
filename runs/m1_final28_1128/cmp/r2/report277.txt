@@ -1,0 +1,10 @@
+Chỉ số                                Baseline      Hệ thống
+Repeat-Question Rate (%)                     -           0.7
+Context Carryover Rate (%)                   -          67.5
+Task Success Rate (%)                        -          91.0
+Hallucination Rate giá&KM (%)                -           4.9
+Số lượt TB / cuộc                            -          2.39
+TSR riêng ca khó (%)                                    90.2
+Vi phạm guardrail (số ca)                    -             4
+Latency: {"n_turns": 1088, "warning": null, "ttft": {"n": 1088, "p50_ms": 1097, "p95_ms": 2768}, "total": {"n": 1088, "p50_ms": 1446, "p95_ms": 3655}, "ttfa": null, "call_brief": {"n": 178, "p50_ms": 17, "p95_ms": 34}}
+→ runs/m1_final28_1128/cmp/r2/report277.json
