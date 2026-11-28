@@ -4,23 +4,12 @@ Nguyên tắc chung: **LLM hiểu lời khách và đề xuất, code kiểm ch�
 
 ## 1. Sơ đồ hệ thống
 
-![Kiến trúc hệ thống](diagrams/01_system_architecture.jpeg)
+![Hình 1. Sơ đồ hệ thống](diagrams/01_he_thong.svg)
 
-```mermaid
-flowchart LR
-  K[Khách: hotline / Zalo / Fanpage] --> UI[FastAPI + giao diện web]
-  UI --> P[pipeline.py]
-  P --> O[HarnessOrchestrator<br/>LLM function-calling]
-  O <-->|MCP| CAT[mcp-catalog<br/>catalog, kho, giá/KM]
-  O <-->|MCP| CRM[mcp-crm<br/>khách, đơn, hẹn, chuyển máy]
-  O <-->|MCP| MEM[mcp-memory<br/>nơi ghi bộ nhớ duy nhất]
-  MEM --- DB[(SQLite: hồ sơ có TTL,<br/>episode, liên kết định danh)]
-  MEM --- KB[Chính sách 114 chunk<br/>BM25 + Qwen3 reranker / TF-IDF]
-```
 
 ## 2. Vòng lặp harness của một lượt
 
-![Vòng lặp một lượt](diagrams/02_harness_turn_loop.jpeg)
+![Hình 2. Vòng lặp harness trong một lượt](diagrams/02_vong_lap_harness.svg)
 
 1. **Chuẩn hóa + che PII** — sửa lỗi nghe nhầm, đổi số nói bằng chữ (tiền, SĐT, ngày), che SĐT/địa chỉ/CCCD thành token. Chỉ text đã che mới vào LLM và trace.
 2. **Nhận diện** — SĐT / Zalo ID / FB ID → một mã khách qua `mcp-crm`. Khách đưa SĐT giữa chừng thì nối định danh các kênh và gộp bộ nhớ; SĐT dùng chung thì hỏi xác nhận tên trước khi nạp thông tin.
@@ -38,7 +27,9 @@ flowchart LR
 
 ## 3. Thiết kế bộ nhớ
 
-![Bộ nhớ và CSDL](diagrams/03_memory_and_database.jpeg)
+![Hình 3. Bộ nhớ và vòng cải tiến](diagrams/03_bo_nho.svg)
+
+![Hình 4. Cơ sở dữ liệu](diagrams/04_co_so_du_lieu.svg)
 
 | Tầng | Lưu gì | Cơ chế |
 |---|---|---|
@@ -57,7 +48,6 @@ Ví dụ đổi ý: cuộc 1 "phòng 25 m²" → `room_area_m2=25`; cuộc 2 "ch
 
 > **Danh mục đầy đủ 39 tool** (tham số, server, quyền gọi theo caller, REST API): [TOOLS.md](TOOLS.md).
 
-![MCP và phân quyền](diagrams/04_mcp_tools_rbac.jpeg)
 
 | Server | Tool LLM dùng | Ghi? |
 |---|---|---|

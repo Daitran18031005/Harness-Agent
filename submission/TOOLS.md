@@ -2,7 +2,6 @@
 
 Hệ thống sử dụng **39 MCP tools** phân bổ trên **3 MCP servers thật** ([`mcp_servers/`](../mcp_servers/)), **2 internal LLM-facing tools** (định tuyến bởi Orchestrator) và bộ REST API phục vụ các kênh UI/Webhook trên FastAPI. Mọi tool MCP đều áp dụng kiểm soát truy cập phía server theo `_meta.caller` (`default-deny`) theo [`config/mcp_permissions.json`](../config/mcp_permissions.json) và lọc bỏ toàn bộ trường nội bộ bắt đầu bằng `_` (như `_cost_price`) trước khi trả về LLM hoặc ghi trace.
 
-![Kiến trúc 3 MCP Server, danh sách tool và ma trận phân quyền RBAC](diagrams/04_mcp_tools_rbac.jpeg)
 
 ---
 
