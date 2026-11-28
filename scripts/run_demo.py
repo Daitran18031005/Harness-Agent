@@ -1,7 +1,7 @@
 """Chạy demo giao diện: seed DB demo (idempotent) rồi mở API + giao diện tại http://127.0.0.1:8000/ .
 
-    python scripts/run_demo.py            # DB riêng data/demo.db (khách Hoa C001 đã có cuộc 1 ngày 15/10)
-    python scripts/run_demo.py --reset    # xóa sạch khách demo rồi seed lại (demo tái lập)
+    python scripts/run_demo.py            # DB thống nhất data/team4shop.db (khách Hoa C001 đã có cuộc 1 ngày 15/10)
+    python scripts/run_demo.py --reset    # xóa sạch BỘ NHỚ Agent rồi seed lại (tài khoản, chat, nhân viên giữ nguyên)
     python scripts/run_demo.py --port 8010
 
 Không có OPENAI_API_KEY → nhánh rule-based (giao diện vẫn chạy, chỉ không có LLM). Không đụng DB production data/harness_memory.db."""
@@ -27,12 +27,20 @@ def main(argv=None) -> int:
 
     from src.memory.sqlite_store import demo_db_path, is_production_db
     db = demo_db_path()
+    from scripts.migrate_unified_db import migrate
+    from scripts.backup_db import backup
+    print("Gộp DB:", migrate(db))                           # lần đầu: chuyển customer_portal.db + demo.db sang team4shop.db
+    if os.path.exists(db):
+        print("Sao lưu:", backup(db))
     if a.reset and not is_production_db(db):
-        # --reset xóa CẢ file DB demo: khách "mới" của DEMO_SCRIPT (Lan 0911222333) không phải khách seed nên reset theo khách không xóa được
-        # → lần demo sau, "cuộc 1" thành cuộc 2 (gặp 24/11). Không bao giờ xóa DB production (seed_demo cũng từ chối).
-        for suffix in ("", "-wal", "-shm"):
-            if os.path.exists(db + suffix):
-                os.remove(db + suffix)
+        # --reset xóa SẠCH bộ nhớ Agent (kể cả khách "mới" của DEMO_SCRIPT, không phải khách seed) — không xóa file vì file
+        # còn chứa tài khoản, chat, nhân viên. Không bao giờ đụng DB production (seed_demo cũng từ chối).
+        import sqlite3
+        from scripts.migrate_unified_db import MEMORY_TABLES
+        with sqlite3.connect(db, timeout=30) as c:
+            for t in MEMORY_TABLES:
+                if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone():
+                    c.execute(f'DELETE FROM "{t}"')
     if a.max_cost_vnd is not None:
         os.environ["API_MAX_COST_VND"] = str(a.max_cost_vnd)
     os.environ["HARNESS_DB_PATH"] = db                      # API dựng pipeline từ DB demo (default_db_path đọc biến này)

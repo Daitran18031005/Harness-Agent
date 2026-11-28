@@ -108,6 +108,10 @@ def end_session(session_id: str, request: Request):
         res = p.end_call(s.contact_id, trigger="end")
         s.ended = True
         s.tool_log += [tool_entry(a) for a in p.mcp_gateway.audit_log[start:]]
+    store = getattr(request.app.state, "customer_store", None)
+    conv = store.get_conversation(f"conv_api_{s.session_id}") if store else None
+    if conv and conv.get("handoff_status") != "active":
+        store.mark_ended(conv["conversation_id"])           # cuộc gọi AI đã cúp máy → không còn hiện "AI đang xử lý"
     return {"session_id": s.session_id, "finalized": res["finalized"], "reason": res.get("reason"),
             "memory_writes": [{"key": w.get("key"), "op": w.get("op"), "source": w.get("source")} for w in res.get("memory_writes", [])]}
 

@@ -707,20 +707,23 @@ def update_staff_account_profile(body: StaffAccountUpdateRequest, request: Reque
 @router.get("/conversations")
 def list_staff_conversations(
     request: Request,
-    status: str = Query("all", description="all | active | ended"),
+    status: str = Query("all", description="all | active | ai | ended"),
+    channel: Optional[str] = Query(None, description="web_chat | zalo | fanpage | hotline"),
 ) -> Dict[str, Any]:
     _require_staff(request)
-    if status not in ("all", "active", "ended"):
-        raise HTTPException(422, "status phải là all, active hoặc ended")
+    if status not in ("all", "active", "ai", "ended"):
+        raise HTTPException(422, "status phải là all, active, ai hoặc ended")
+    if channel and channel not in CHANNEL_LABELS:
+        raise HTTPException(422, f"channel phải thuộc {list(CHANNEL_LABELS)}")
     store = _store(request)
-    items = store.list_handoff_conversations(status=status, limit=80)
+    items = store.list_handoff_conversations(status=status, limit=80, channel=channel or None)
     for it in items:
         it["channel_label"] = CHANNEL_LABELS.get(it.get("channel") or "web_chat", it.get("channel") or "web_chat")
         it["display_name"] = _display_name(it.get("honorific"), it.get("customer_name"))
         it["is_call"] = (it.get("channel") == "hotline")
     return {
         "conversations": items,
-        "counts": store.count_handoffs(),
+        "counts": store.count_handoffs(channel=channel or None),
         "reference_date": _catalog_maps()["reference_date"],
     }
 
@@ -730,8 +733,8 @@ def get_staff_conversation(conversation_id: str, request: Request) -> Dict[str, 
     _require_staff(request)
     store = _store(request)
     conv = store.get_conversation(conversation_id)
-    if conv is None or conv.get("handoff_status") == "none":
-        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện hand-off.")
+    if conv is None:
+        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
     call_meta = (conv.get("handoff_brief") or {}).get("call_meta")
     last_suggestion = conv.pop("last_suggestion", None)
     messages = conv.pop("messages", [])
@@ -747,6 +750,8 @@ def get_staff_conversation(conversation_id: str, request: Request) -> Dict[str, 
         "orders_summary": ctx["orders_summary"],
         "last_suggestion": last_suggestion,
         "call_meta": call_meta,
+        # khách thống nhất: mọi danh tính (web / Zalo / Facebook) gắn với SĐT của cuộc chat
+        "identities": store.list_identities(conv.get("contact_id") or ""),
     }
 
 
@@ -756,7 +761,7 @@ def reply_staff_conversation(conversation_id: str, body: StaffReplyRequest, requ
     store = _store(request)
     conv = store.get_conversation(conversation_id)
     if conv is None or conv.get("handoff_status") == "none":
-        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện hand-off.")
+        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện hand-off — bấm 'Tiếp nhận' trước khi nhắn.")
     if conv.get("handoff_status") != "active":
         raise HTTPException(409, "Cuộc trò chuyện này đã kết thúc hỗ trợ.")
     staff_name = (body.staff_name or "").strip() or staff["display_name"]
@@ -767,11 +772,66 @@ def reply_staff_conversation(conversation_id: str, body: StaffReplyRequest, requ
         sender_name=staff_name,
         assigned_staff_name=staff_name,
     )
+    from .channel_routes import send_outbound_for_conversation
+
+    send_outbound_for_conversation(conv, body.message.strip())
     return {
         "conversation_id": conversation_id,
         "message": saved,
         "handoff_status": "active",
     }
+
+
+@router.delete("/customers/{phone}")
+def erase_customer_data(phone: str, request: Request) -> Dict[str, Any]:
+    """Xóa toàn bộ dữ liệu của một khách theo yêu cầu (NĐ 13/2023): cổng khách (hội thoại, đơn, tài khoản, danh tính kênh) + bộ nhớ Agent
+    (hồ sơ, episode, phiên làm việc, liên kết định danh). Không hoàn tác được. Chỉ nhân viên đăng nhập; ghi log ai xóa."""
+    staff = _require_staff(request)
+    from .customer_store import normalize_phone
+    num = normalize_phone(phone)
+    if len(num) != 10 or not num.startswith("0"):
+        raise HTTPException(422, "Số điện thoại không hợp lệ (cần 10 số, bắt đầu bằng 0).")
+    p = _pipeline(request)
+    with p.lock:                              # không xóa giữa một lượt đang chạy của chính khách đó
+        out = _store(request).erase_customer(num)
+        cid = out.get("customer_id")
+        if cid:
+            p.memory.as_caller("Operator").delete_customer_data(cid)   # mcp-memory: xóa khách CHỈ cho caller Operator (config/mcp_permissions.json)
+        out["memory_erased"] = bool(cid)
+    logger.info("[staff] %s xóa dữ liệu khách (customer_id=%s): %s", staff.get("staff_id"), cid,
+                {k: v for k, v in out.items() if k != "customer_id"})
+    return {"phone_masked": num[:3] + "****" + num[-3:], **out}
+
+
+@router.post("/conversations/{conversation_id}/takeover")
+def takeover_staff_conversation(conversation_id: str, request: Request) -> Dict[str, Any]:
+    """Nhân viên chủ động tiếp nhận cuộc chat AI đang xử lý (mọi kênh)."""
+    staff = _require_staff(request)
+    store = _store(request)
+    conv = store.get_conversation(conversation_id)
+    if conv is None:
+        raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.")
+    if conv.get("handoff_status") == "active":
+        return {"conversation_id": conversation_id, "handoff_status": "active", "handoff_ticket_id": conv.get("handoff_ticket_id")}
+    if conv.get("ended"):
+        raise HTTPException(409, "Cuộc này đã kết thúc, không tiếp nhận được.")
+    p = _pipeline(request)
+    sess = request.app.state.sessions.get(conv["session_id"]) if conv.get("session_id") else None
+    with p.lock:
+        if sess and not sess.ended:
+            try:
+                p.end_call(sess.contact_id, trigger="handoff")
+            except Exception:
+                logger.debug("[staff] end_call khi tiếp nhận lỗi %s", conversation_id, exc_info=True)
+            sess.ended = True
+    ticket_id = "HT-" + uuid.uuid4().hex[:6].upper()
+    store.start_handoff(conversation_id, ticket_id, f"{staff['display_name']} chủ động tiếp nhận", conv.get("handoff_brief") or {}, assigned_staff_name=staff["display_name"])
+    text = f"{staff['display_name']} đã tiếp nhận cuộc trò chuyện (Mã phiếu {ticket_id})."
+    store.add_message(conversation_id, "system", text, sender_name="Hệ thống", assigned_staff_name=staff["display_name"])
+    from .channel_routes import send_outbound_for_conversation
+
+    send_outbound_for_conversation(conv, text)
+    return {"conversation_id": conversation_id, "handoff_status": "active", "handoff_ticket_id": ticket_id}
 
 
 @router.post("/conversations/{conversation_id}/end")
@@ -802,14 +862,16 @@ def end_staff_conversation(
         except Exception:
             logger.debug("[staff] finalize on end skipped for %s", conversation_id, exc_info=True)
 
-    store.end_handoff(conversation_id, staff_name=staff_name)
+    is_call = conv.get("channel") == "hotline"
+    # Cuộc gọi: cúp máy là xong. Chat (web/Zalo/FB): trả lại cho AI, cuộc chat vẫn mở để khách nhắn tiếp.
+    store.end_handoff(conversation_id, staff_name=staff_name, close_conversation=is_call)
     note_suffix = f" Ghi chú: {note}" if note else ""
-    sys_msg = store.add_message(
-        conversation_id,
-        "system",
-        f"{staff_name} đã kết thúc hỗ trợ.{note_suffix}",
-        sender_name="Hệ thống",
-    )
+    text = (f"{staff_name} đã kết thúc cuộc gọi.{note_suffix}" if is_call else
+            f"{staff_name} đã chuyển lại cho Trợ lý AI. Anh/chị cứ nhắn tiếp, cần gặp nhân viên thì yêu cầu lại nhé.{note_suffix}")
+    sys_msg = store.add_message(conversation_id, "system", text, sender_name="Hệ thống")
+    from .channel_routes import send_outbound_for_conversation
+
+    send_outbound_for_conversation(conv, sys_msg["content"])
     try:
         from .incident_routes import scan_and_record_conversation_gaps
 
@@ -819,7 +881,7 @@ def end_staff_conversation(
     return {
         "conversation_id": conversation_id,
         "handoff_status": "ended",
-        "ended": True,
+        "ended": is_call,
         "system_message": sys_msg,
     }
 

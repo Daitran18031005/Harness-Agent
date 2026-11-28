@@ -23,7 +23,7 @@ flowchart LR
   B --> MEM
   I --> CRM
   MEM --- S[(SQLite: profile có TTL,<br/>episode, liên kết định danh)]
-  MEM --- RAG[Chính sách 99 chunk<br/>router LLM → TF-IDF]
+  MEM --- RAG[Chính sách 99 chunk<br/>Qwen3-Reranker (GPU)<br/>hoặc router LLM → TF-IDF]
 ```
 
 ## 2. Vòng lặp harness của một lượt
@@ -38,6 +38,34 @@ flowchart LR
 
 Nguyên tắc: **LLM hiểu, code kiểm chứng và giữ an toàn** — không dùng regex vá từng câu nói của khách; mọi quyết định có hệ quả (tạo đơn, chuyển máy, nói số tiền) đều có chốt bằng code.
 
+## 2b. Cắt prompt, khi nào gọi tool, xử lý lỗi, chuyển người thật
+
+**Cắt prompt.** Prompt = phần tĩnh (luật, đặt trước để dùng prompt cache — `PROMPT_CACHE_ORDER`) + Call Brief của khách + lịch sử phiên. Lịch sử bị cắt từ tin cũ nhất khi vượt `MAX_HISTORY_CHARS = 12000` ký tự (giữ ≥ 2 tin cuối, `orchestrator.py`); những gì cũ hơn vẫn còn nhờ Call Brief (profile + episode), nên không phải nhồi cả hội thoại cũ. Schema tool dựng thẳng từ `tools.schema.json`, chỉ đưa tool caller được phép.
+
+**Khi nào gọi tool.** Mọi số tiền, tồn kho, khuyến mãi, trạng thái đơn đều phải từ tool (guardrail chặn số không có trong kết quả tool). Giá/kho của sản phẩm đã tư vấn được code **tra sẵn** vào Call Brief; tra cứu chỉ đọc chạy song song (`PARALLEL_REQUIRED_TOOLS`, `LOOKUP_BUNDLE`) và không chờ bộ đọc lời khách. Tool ghi (`order.*`, `schedule.callback`, `handoff.transfer`) chỉ chạy qua order gate / cổng chính sách (mục 5b) và không được gọi lặp trong một lượt.
+
+**Xử lý lỗi.**
+
+| Lỗi | Hệ thống làm | Câu nói với khách |
+|---|---|---|
+| Tool trả lỗi / không tìm thấy SKU | code sửa SKU 4 tầng; tìm rỗng → tìm lại theo lời khách; vẫn không có → không nói số | "Dạ em xin phép kiểm tra lại thông tin trên hệ thống rồi phản hồi mình ngay ạ." (`SAFE_FALLBACK_TEXT`) |
+| API LLM đứng | timeout 20 s theo khoảng lặng, thử lại cả vòng stream | như trên nếu vẫn lỗi |
+| Mất LLM / hết key | nhánh rule-based tối giản; chưa rõ sản phẩm thì hỏi lại, không chọn bừa | câu hỏi lại sản phẩm |
+| Bộ đọc lời khách lỗi | order gate dùng regex dự phòng, **không** tạo đơn nếu không chắc | hỏi xác nhận lại |
+| `mcp-memory` (stdio) treo | `TimeoutError` sau 60 s; khi đo thì bỏ trace kịch bản dở và chạy lại. Gặp 4 lần ở baseline lượt 3, **nguyên nhân chưa rõ — hạn chế mở** | — |
+| Chạm trần chi phí | `BudgetExceeded` dừng ngay trước lần gọi API | — (chỉ khi chạy đo) |
+
+**Chuyển người thật + handoff brief.** LLM đề xuất `handoff.transfer` → lớp LLM độc lập gán nhãn lý do kèm trích dẫn → bảng luật `config/action_policy.json` quyết định (mục 5b). Nếu được chuyển, code điền **HandoffBrief** đúng `schemas/handoff_brief.schema.json`: `customer_phone` (token đã che), `customer_name`, `escalation_reason`, `conversation_summary`, `product_advised` (bù từ catalog khi LLM để trống), `price_quoted_vnd`, `open_questions`, `next_action`, `generated_at`. `HANDOFF_PREFETCH` dựng sẵn brief song song để không tăng độ trễ.
+
+## 2c. Độ trễ: cấu hình số nộp (`m1_final12`, TTFT p95 2,74 s)
+
+Một lời gọi gpt-4o-mini ≈ 1,2–1,5 s nên ngân sách 3 s chỉ đủ **một** lời gọi LLM trước token đầu. Các thay đổi 13–20/11 (đều bật mặc định, tắt từng cái trong `.env.example`): OpenAI Fast mode (`LLM_SERVICE_TIER=fast`, giá ×1,67), `PARALLEL_REQUIRED_TOOLS`, `READER_PARALLEL_DRAFT` (bộ đọc lời khách chạy song song bản nháp), `RECEIVED_PREFETCH`, `LOOKUP_BUNDLE`, `HANDOFF_PREFETCH`, `PROMPT_CACHE_ORDER`, reranker thay router LLM. Kết quả: TTFT p95 7,5 s (`m1_final2`) → 5,8 s → 4,0 s → **2,74 s**, Total p95 3,8 s, chi phí ≈ 130 VND/cuộc. Các hướng đã thử và loại: `docs/KE_HOACH_2026-11-17_TTFT.md`, `docs/KE_HOACH_2026-11-19_TTFT_TTFA.md`.
+
+## 2d. Ghi gì / không ghi gì — ví dụ khách đổi ý
+
+Ghi: sự thật khách **tự nói** (tên, xưng hô, nhu cầu, ngân sách, người quyết định), giá/KM agent đã báo (từ tool), rào cản, hẹn gọi lại, kết quả cuộc. Không ghi: SĐT/địa chỉ/CCCD thô (chỉ token), suy đoán của LLM không có trích dẫn, lời chưa xác nhận.
+Ví dụ (minh họa cơ chế, có test trong `tests/`): cuộc 1 khách nói "phòng 25 m²" → `room_size=25` *active* (nguồn `call_1#1`). Cuộc 2 khách nói "à chị chuyển sang phòng 35 m² rồi" → bản 25 m² thành *superseded*, 35 m² *active* (nguồn `call_2#2`); Call Brief cuộc 3 chỉ mang 35 m², dòng thời gian vẫn thấy lịch sử.
+
 ## 3. Bộ nhớ 4 tầng
 
 | Tầng | Lưu | Cơ chế |
@@ -45,7 +73,7 @@ Nguyên tắc: **LLM hiểu, code kiểm chứng và giữ an toàn** — không
 | Working | ngữ cảnh phiên đang diễn ra | xóa khi hết cuộc |
 | Profile | sự thật bền về khách (tên, diện tích phòng, ngân sách, rào cản…) | TTL áp theo **ngày cuộc gọi**; khách đổi ý → bản cũ giữ ở trạng thái *superseded*, một bản *active*; có nguồn gốc `source_call/turn/channel` |
 | Episodic | tóm tắt từng cuộc (sản phẩm, giá, rào cản, kết quả) | một episode / cuộc; đọc theo ngày gọi |
-| Semantic | 99 chunk chính sách (chọn theo ngày hiệu lực) | **router LLM** chọn file + ngày mua + "ngoài tài liệu" → TF-IDF xếp hạng trong file đã chọn; router lỗi thì TF-IDF toàn bộ; chi phí router vào trace và trần chi phí |
+| Semantic | 99 chunk chính sách (chọn theo ngày hiệu lực) | mặc định số nộp: **Qwen3-Reranker-0.6B** (tự bật khi có GPU + model trong cache HF, nạp sẵn lúc khởi động); không có GPU: **router LLM** chọn file + ngày mua + "ngoài tài liệu" → TF-IDF xếp hạng trong file đã chọn; router lỗi thì TF-IDF toàn bộ; chi phí router vào trace và trần chi phí |
 
 ## 4. Vì sao MCP, và vì sao *không* A2A
 

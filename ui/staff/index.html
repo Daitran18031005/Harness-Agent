@@ -75,8 +75,16 @@
 
         <div class="queue-filters" id="queue-filters" role="tablist">
           <button type="button" class="filter-chip active" data-filter="all">Tất cả <span id="cnt-all">0</span></button>
-          <button type="button" class="filter-chip" data-filter="active">Đang diễn ra <span id="cnt-active">0</span></button>
+          <button type="button" class="filter-chip" data-filter="active" title="Khách đang chờ / đang chat với nhân viên">Cần NV <span id="cnt-active">0</span></button>
+          <button type="button" class="filter-chip" data-filter="ai" title="Trợ lý AI đang tự xử lý — nhân viên có thể xem và tiếp nhận">AI đang xử lý <span id="cnt-ai">0</span></button>
           <button type="button" class="filter-chip" data-filter="ended">Đã kết thúc <span id="cnt-ended">0</span></button>
+        </div>
+        <div class="queue-filters channel-filters" id="channel-filters" role="tablist" aria-label="Lọc theo kênh">
+          <button type="button" class="filter-chip active" data-channel="">Mọi kênh</button>
+          <button type="button" class="filter-chip" data-channel="web_chat">🌐 Web</button>
+          <button type="button" class="filter-chip" data-channel="zalo">💬 Zalo</button>
+          <button type="button" class="filter-chip" data-channel="fanpage">📘 Facebook</button>
+          <button type="button" class="filter-chip" data-channel="hotline">📞 Hotline</button>
         </div>
 
         <div class="queue-legend" aria-label="Chú thích màu trạng thái">
@@ -131,6 +139,7 @@
         <div class="topbar-right">
           <button type="button" class="subtle-btn call-demo-btn" id="demo-call-btn" title="Mô phỏng nhận cuộc gọi Hotline từ sample audio D01.wav">📞 Demo cuộc gọi (D01.wav)</button>
           <button type="button" class="subtle-btn" id="seed-demo-btn" title="Tạo 2 hội thoại hand-off mẫu">Nạp mẫu demo</button>
+          <button type="button" class="subtle-btn" id="takeover-btn" hidden title="Nhân viên tiếp nhận cuộc chat AI đang xử lý">🙋 Tiếp nhận</button>
           <button type="button" class="btn-danger-outline btn-sm" id="end-handoff-btn" hidden>Kết thúc hỗ trợ</button>
           <button type="button" class="subtle-btn" id="toggle-right-sidebar-btn" title="Ẩn/Hiện Call Brief &amp; Gợi ý Agent" hidden>
             Call Brief &amp; Gợi ý

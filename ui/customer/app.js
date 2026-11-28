@@ -897,7 +897,7 @@ function syncComposerMount() {
     state.conversationSource === "portal" &&
     !!state.conversationId &&
     !state.conversationEnded;
-  const canHandoff = canEnd && state.handoffStatus === "none";
+  const canHandoff = canEnd && state.handoffStatus !== "active";  // đã được trả lại AI vẫn gọi lại nhân viên được
   $("request-handoff-btn").hidden = !canHandoff;
   $("end-chat-btn").hidden = !canEnd;
 
@@ -1028,7 +1028,7 @@ async function onAuthenticated(account, message) {
   }
   syncAuthUI();
   await loadCatalog();
-  loadConversationHistory(true);
+  await resumeOpenConversation();
   if (state.view === "orders") {
     await loadOrdersInto($("orders-list"), "all", "");
   } else if (state.view === "settings") {
@@ -1278,6 +1278,16 @@ async function loadConversationHistory(silent = false) {
       $("drawer-history-list").replaceChildren(el("div", { class: "empty-state" }, t("history_load_err") + e.message));
     }
   }
+}
+
+// Sau đăng nhập/tải lại trang: mở lại cuộc đang chờ nhân viên, hoặc cuộc chưa kết thúc gần nhất
+async function resumeOpenConversation() {
+  await loadConversationHistory(true);
+  if (state.conversationId) return;
+  const portal = state.conversations.filter((c) => c.source === "portal");
+  // đang chờ nhân viên > còn mở > gần nhất (đã đóng vẫn hiện lịch sử; khách nhắn tiếp thì AI trả lời trong cuộc đó)
+  const target = portal.find((c) => c.handoff_status === "active") || portal.find((c) => !c.ended) || portal[0];
+  if (target) await openConversation(target.conversation_id);
 }
 
 async function openConversation(conversationId) {
@@ -2140,7 +2150,7 @@ async function init() {
   syncAuthUI();
   await loadCatalog();
   if (state.authenticated) {
-    loadConversationHistory(true);
+    await resumeOpenConversation();
   }
 }
 

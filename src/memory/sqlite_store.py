@@ -36,10 +36,14 @@ CODE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PRODUCTION_DB_PATH = os.path.join(CODE_DIR, "data", "harness_memory.db")
 
 
+UNIFIED_DB_PATH = os.path.join(CODE_DIR, "data", "team4shop.db")   # DB thống nhất của demo: bộ nhớ Agent + portal (khách, chat, nhân viên)
+
+
 def demo_db_path() -> str:
-    """DB riêng cho demo (main.py, scripts/seed_demo_db.py): `<Code>/data/demo.db`, ghi đè được bằng HARNESS_DB_PATH."""
+    """DB demo thống nhất (run_demo.py, main.py, seed_demo_db.py): `<Code>/data/team4shop.db`, ghi đè được bằng HARNESS_DB_PATH.
+    Chấm điểm vẫn dùng DB riêng (harness_memory.db / DB tạm) để số đo không lẫn dữ liệu demo."""
     env = os.environ.get("HARNESS_DB_PATH", "").strip()
-    return os.path.abspath(env) if env else os.path.join(CODE_DIR, "data", "demo.db")
+    return os.path.abspath(env) if env else UNIFIED_DB_PATH
 
 
 def is_production_db(path: Optional[str]) -> bool:
@@ -134,7 +138,7 @@ class SQLiteStore:
         self._in_turn = False
         try:
             os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-            self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+            self._conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=30)   # chung file với portal: chờ khóa thay vì lỗi
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA secure_delete=ON")   # trang bị xóa được ghi đè 0 (xóa dữ liệu khách thật sự)
             self._migrate()

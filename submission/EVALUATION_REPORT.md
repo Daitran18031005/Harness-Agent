@@ -26,6 +26,7 @@ Cùng 277 kịch bản, cùng cách chấm như mục 1, chạy **3 lượt** (s
 | TTFT p50 / p95 | 1,26 / 2,74 s | 1,24 / 2,74 s | 1,25 / 2,73 s | gộp 3.246 lượt: p95 **2,74 s** | p95 ≤ 3 s | **Đạt** (81/3.246 lượt = 2,5 % > 3 s; từng lượt 29 / 25 / 27) |
 | Total latency p95 | 3,77 s | 3,77 s | 3,75 s | **3,8 s** | ≤ 8 s | **Đạt** |
 | Nạp Call Brief p95 | 17 ms | 17 ms | 17 ms | 17 ms | ≤ 5 s | Đạt |
+| TTFA cuộc gọi thoại p95 (M2, lần đo riêng 28/11, mục 3.1) | — | — | — | **2,40 s** (100 lượt) | ≤ 2,5 s | **Đạt** |
 
 **So với số nộp trước `m1_final8`** (commit `a31204e`, 18/11, 3 lượt): TSR 88,0 → 87,7 % (trong độ dao động giữa các lượt), TTFT p95 4,0 → **2,74 s**, Total p95 4,8 → 3,8 s, HR 16,9 → 13,9 %, chi phí ~60.000 VND/lượt như cũ. TTFT p95 dao động ≤ 0,01 s giữa 3 lượt; hôm đo m1_final10 API chậm hơn (p95 3,29 s trên cùng loại cấu hình chưa có hai sửa cuối), nên biên ~0,26 s phụ thuộc tốc độ API trong ngày. Nhật ký các hướng đã thử và đã loại: `docs/KE_HOACH_2026-11-17_TTFT.md`, `docs/KE_HOACH_2026-11-19_TTFT_TTFA.md`.
 
@@ -123,6 +124,23 @@ Các sửa sau `runs/m1_final2` (mục 5) đã được đo lại trên cả b�
 Vì sao từng chậm: một lượt thường gồm 1 lần đọc hiểu lời khách + 1–2 vòng LLM có gọi tool, mỗi vòng 2–3 s; token đầu tiên chỉ có ở vòng cuối. **Phân rã TTFT trên `m1_final7` (3.114 lượt, offline từ trace):** một lời gọi gpt-4o-mini mất ~1,2–1,5 s, nên ngân sách 3 s chỉ đủ cho **một** lời gọi LLM trước token đầu; 1.004 lượt > 3 s đều có thêm một lời gọi nối tiếp — bộ đọc lời khách chạy trước LLM chính khi đang có đơn nháp (~409 lượt), vòng LLM gọi tool tra cứu/chuyển máy (~410), router LLM trong `search_policy` (~183). Các sửa đưa p95 từ 5,8 s (`m1_final7`) → 4,0 s (`m1_final8`) → **2,74 s** (`m1_final12`): bỏ phần chuẩn bị trước LLM, `RECEIVED_PREFETCH`, tool chỉ đọc không chờ bộ đọc, `LOOKUP_BUNDLE`, reranker thay router, `READER_PARALLEL_DRAFT`, `PARALLEL_REQUIRED_TOOLS`, OpenAI Fast mode. Các hướng đã thử và loại: `docs/KE_HOACH_2026-11-16.md`, `docs/KE_HOACH_2026-11-17_TTFT.md`, `docs/KE_HOACH_2026-11-19_TTFT_TTFA.md`. Nhóm không dùng câu đệm (câu nói trước khi tra) vì TTFT được định nghĩa là token đầu của câu trả lời.
 
 Lượt do code xử lý (order gate, lượt chốt) không gọi LLM chính. Nạp Call Brief 17 ms (p95) vì tra sẵn bằng code lúc nhận diện khách.
+
+### 3.1. TTFA cuộc gọi thoại (M2): p95 2,40 s — đạt ≤ 2,5 s
+
+**Định nghĩa của BTC** (`eval/huong-dan-do-latency.md`): TTFA = từ lúc **người dùng dừng nói (VAD end-of-speech)** tới **byte audio đầu tiên được phát**, đo tại ranh giới backend, ≥ 100 lượt, bỏ 3 lượt đầu (warm-up), p95 theo `reference_eval.py`.
+
+**Cách đo** (`scripts/measure_call_ttfa.py --speculate`, 28/11/2026, LLM thật, chi phí 7.629,1 VND): 103 lượt trong 22 cuộc gọi qua đúng API `/api/call/*` (pipeline, guardrail, TTS VieNeu thật, trên bản sao DB demo). `turn_stream` ghi `ttfa_ms` từ lúc nhận request (trang gọi gửi ngay khi VAD chốt) tới sự kiện audio đầu tiên backend phát; ASR được thay bằng câu cố định kiểu Gipformer và cộng 100 ms (trung vị Gipformer đo riêng). `ttfa_ms` ghép vào trace pipeline của chính lần đo (`runs/call_ttfa_btc_1128/result_trace.jsonl`), bỏ 3 lượt đầu, chấm bằng `reference_eval.latency`. **Câu đệm 1,2 s do trình duyệt tự phát không được tính.** Máy: Intel 16 luồng, RTX 4060 Laptop (reranker Qwen3), TTS VieNeu trên CPU; `gpt-4o-mini` Fast mode, cờ `POLICY_PREFETCH=on`, `LLM_HEDGE_MS=1500`.
+
+| Chỉ số (100 lượt sau warm-up, `reference_eval.py`) | p50 | p95 | Ngưỡng | Kết luận |
+|---|---:|---:|---|---|
+| **TTFA** | 0,96 s | **2,40 s** | p95 ≤ 2,5 s | **Đạt** (97/100 lượt ≤ 2,5 s) |
+| TTFT (cùng lượt) | 1,92 s | 2,91 s | — | — |
+| Total (cùng lượt) | 2,41 s | 3,59 s | — | — |
+| *Tham khảo:* tới cụm có nội dung câu trả lời | 2,06 s | 3,19 s | — | — |
+
+Byte audio đầu là câu xác nhận theo tool ở 59/100 lượt, cụm đọc sớm ở 2, cụm đầu câu trả lời ở 39. Các kỹ thuật (chỉ trên đường cuộc gọi, bộ chấm 277/452 kịch bản không bật): (1) **chạy trước lượt** khi khách vừa im 200 ms, trước khi VAD chốt ở 700 ms — tool ghi (tạo/sửa đơn, chuyển máy, hẹn gọi) và bước chốt ghi bộ nhớ chờ tới lúc chốt câu; khách nói tiếp hoặc bản ASR cuối khác chữ → hủy, bộ nhớ và trạng thái trả về như trước lượt (đo xen kẽ: bớt ~0,5 s/lượt); (2) **câu xác nhận cố định** khi LLM gọi tool chỉ đọc ("Dạ để em kiểm tra giá cho mình ạ."), không số, không khẳng định; (3) **đọc sớm cụm đầu** của vòng trả lời sau tool nếu cụm không chứa số/giá/tồn kho/khuyến mãi/đơn/chuyển máy, kết quả tool không báo code sẽ thay câu; câu cuối khác cụm đã đọc → "Dạ em xin nói lại cho rõ ạ." rồi đọc lại; (4) cụm đầu ≤ 30 ký tự và cache TTS. Cơ sở: Speculative Interaction Agents (arXiv 2605.13360), Voice-Light (arXiv 2609.20995), 2610.07641, Never Stop Thinking (arXiv 2609.17416). Nhật ký từng lần đo và các hướng đã loại (rút gọn prompt, bỏ vòng chọn tool bằng tra trước): `docs/TTFA_P95_CUOC_GOI_2026-11-28.md`.
+
+**Giới hạn:** biên an toàn mỏng (~0,1 s; các lần đo trước trong ngày có lúc API chậm hơn ~20 %); ASR không đo thật trong lần này (giả định 100 ms); lời khách là câu cố định, không phải giọng người thật nên chưa đo tỉ lệ hủy bản chạy trước khi khách ngập ngừng; 1/103 lượt cụm đọc sớm bị guardrail thay câu (khách đòi gặp người thật → câu công khai là trợ lý AI) và được nối bằng câu "nói lại".
 
 ## 4. Hallucination giá & khuyến mãi: 13,9 % theo script, phần lớn là giá đúng của sản phẩm khác
 

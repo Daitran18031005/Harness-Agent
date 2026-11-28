@@ -4,8 +4,11 @@
 - `conversations`, `messages`: lịch sử trò chuyện bền vững.
 - `portal_orders`: đơn hàng đã tạo/cập nhật qua web.
 
-Tách file DB riêng (`data/customer_portal.db`, WAL) để `mcp-memory` vẫn là nơi ghi duy nhất của `harness_memory.db` / `demo.db`
-(không tranh khóa SQLite, không làm chậm truy vấn của Agent, tuyệt đối không đẩy mật khẩu hay STK ngân hàng sang LLM/trace).
+- `customers`, `customer_identities`: một khách = một SĐT; mọi danh tính (tài khoản web, Zalo, Facebook) trỏ về SĐT đó.
+
+Nằm chung file DB thống nhất `data/team4shop.db` với bộ nhớ của Agent (customer_profiles, episodic_records, …).
+`mcp-memory` vẫn là nơi ghi duy nhất các bảng bộ nhớ; store này chỉ ghi các bảng của portal.
+Không đẩy mật khẩu hay STK ngân hàng sang LLM/trace. Schema đánh số trong bảng `schema_version` (component = 'portal').
 """
 import hashlib
 import hmac
@@ -19,7 +22,9 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 CODE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DEFAULT_PORTAL_DB = os.path.join(CODE_DIR, "data", "customer_portal.db")
+DEFAULT_PORTAL_DB = os.path.join(CODE_DIR, "data", "team4shop.db")   # file DB thống nhất, chung với bộ nhớ Agent
+SQLITE_BUSY_TIMEOUT_S = 30   # bộ nhớ Agent giữ khóa ghi suốt 1 lượt (kể cả lúc chờ LLM) → chờ thay vì báo "database is locked"
+CONVERSATION_RETENTION_DAYS = int(os.environ.get("CONVERSATION_RETENTION_DAYS", "365"))   # thời hạn lưu hội thoại (NĐ 13/2023: không giữ quá mục đích); 0 = không tự xóa
 
 DEFAULT_UI_PREFS: Dict[str, Any] = {
     "accent": "#5b5ce6",
@@ -203,11 +208,13 @@ CREATE TABLE IF NOT EXISTS conversation_knowledge_gaps (
 );
 CREATE INDEX IF NOT EXISTS idx_kg_conv ON conversation_knowledge_gaps(conversation_id, id ASC);
 CREATE INDEX IF NOT EXISTS idx_kg_status ON conversation_knowledge_gaps(status, updated_at DESC);
+
 """
 
 
 def default_portal_db_path() -> str:
-    env = os.environ.get("CUSTOMER_PORTAL_DB_PATH", "").strip()
+    """CUSTOMER_PORTAL_DB_PATH > HARNESS_DB_PATH (run_demo đặt) > data/team4shop.db — mặc định cùng file với bộ nhớ demo."""
+    env = os.environ.get("CUSTOMER_PORTAL_DB_PATH", "").strip() or os.environ.get("HARNESS_DB_PATH", "").strip()
     return os.path.abspath(env) if env else DEFAULT_PORTAL_DB
 
 
@@ -321,13 +328,106 @@ def _decode_json_list(raw: Optional[str]) -> List[Any]:
         return []
 
 
+def _portal_m1_columns(c: sqlite3.Connection) -> None:
+    """v1: cột hand-off / kênh cho DB tạo từ trước (idempotent)."""
+    conv_cols = {r[1] for r in c.execute("PRAGMA table_info(conversations)").fetchall()}
+    for col, col_def in [
+        ("handoff_status", "TEXT NOT NULL DEFAULT 'none'"),
+        ("handoff_ticket_id", "TEXT"),
+        ("handoff_reason", "TEXT"),
+        ("handoff_brief_json", "TEXT"),
+        ("assigned_staff_name", "TEXT"),
+        ("handoff_started_at", "TEXT"),
+        ("handoff_ended_at", "TEXT"),
+        ("last_suggestion_json", "TEXT"),
+        ("last_call_brief_json", "TEXT"),
+        ("last_gap_scan_at", "TEXT"),
+        ("external_ref", "TEXT"),
+    ]:
+        if col not in conv_cols:
+            c.execute(f"ALTER TABLE conversations ADD COLUMN {col} {col_def}")
+    if "sender_name" not in {r[1] for r in c.execute("PRAGMA table_info(messages)").fetchall()}:
+        c.execute("ALTER TABLE messages ADD COLUMN sender_name TEXT")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_conv_handoff ON conversations(handoff_status, updated_at DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_conv_external ON conversations(external_ref, updated_at DESC)")
+
+
+def _portal_m2_unified_customers(c: sqlite3.Connection) -> None:
+    """v2: bảng khách thống nhất. SĐT là khóa của khách; tài khoản web / Zalo / Facebook là danh tính trỏ về SĐT.
+    Chuyển dữ liệu từ customer_accounts, channel_links (bỏ bảng này) và các cuộc chat có contact_id là SĐT."""
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS customers (
+        phone TEXT PRIMARY KEY,
+        customer_id TEXT,
+        display_name TEXT,
+        honorific TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_customers_cid ON customers(customer_id);
+    CREATE TABLE IF NOT EXISTS customer_identities (
+        kind TEXT NOT NULL CHECK (kind IN ('web_account', 'zalo', 'facebook')),
+        value TEXT NOT NULL,
+        phone TEXT NOT NULL REFERENCES customers(phone) ON DELETE CASCADE ON UPDATE CASCADE,
+        display_name TEXT,
+        verified INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (kind, value)
+    );
+    CREATE INDEX IF NOT EXISTS idx_identities_phone ON customer_identities(phone);
+    """)
+    now = datetime.now().isoformat(timespec="seconds")
+    c.execute(
+        "INSERT OR IGNORE INTO customers (phone, customer_id, display_name, honorific, created_at, updated_at) "
+        "SELECT phone, customer_id, name, honorific, created_at, updated_at FROM customer_accounts"
+    )
+    c.execute(
+        "INSERT OR IGNORE INTO customer_identities (kind, value, phone, display_name, verified, created_at, updated_at) "
+        "SELECT 'web_account', account_id, phone, name, 1, created_at, updated_at FROM customer_accounts"
+    )
+    has_links = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='channel_links'").fetchone()
+    if has_links:
+        c.execute(
+            "INSERT OR IGNORE INTO customers (phone, display_name, created_at, updated_at) "
+            "SELECT phone, display_name, linked_at, linked_at FROM channel_links"
+        )
+        c.execute(
+            "INSERT OR IGNORE INTO customer_identities (kind, value, phone, display_name, verified, created_at, updated_at) "
+            "SELECT CASE WHEN external_ref LIKE 'zalo:%' THEN 'zalo' ELSE 'facebook' END, "
+            "substr(external_ref, instr(external_ref, ':') + 1), phone, display_name, verified, linked_at, linked_at "
+            "FROM channel_links WHERE external_ref LIKE 'zalo:%' OR external_ref LIKE 'fb:%'"
+        )
+        c.execute("DROP TABLE channel_links")
+    # khách chỉ có cuộc chat (vd gọi hotline / demo) mà contact_id là SĐT 10 số
+    for r in c.execute(
+        "SELECT contact_id, MAX(customer_id), MAX(customer_name), MAX(honorific), MIN(created_at) FROM conversations "
+        "WHERE length(contact_id) = 10 AND contact_id GLOB '0[0-9]*' GROUP BY contact_id"
+    ).fetchall():
+        c.execute(
+            "INSERT OR IGNORE INTO customers (phone, customer_id, display_name, honorific, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (r[0], r[1], r[2], r[3], r[4] or now, now),
+        )
+
+
+PORTAL_MIGRATIONS = [(1, _portal_m1_columns), (2, _portal_m2_unified_customers)]
+IDENTITY_PREFIX = {"zalo:": "zalo", "fb:": "facebook"}
+
+
+def _split_external_ref(external_ref: str) -> Tuple[str, str]:
+    for prefix, kind in IDENTITY_PREFIX.items():
+        if external_ref.startswith(prefix):
+            return kind, external_ref[len(prefix):]
+    raise ValueError(f"external_ref không hợp lệ: {external_ref!r}")
+
+
 class CustomerPortalStore:
     def __init__(self, db_path: Optional[str] = None) -> None:
         self.db_path = db_path if db_path == ":memory:" else os.path.abspath(db_path or default_portal_db_path())
         self._lock = threading.RLock()
         if self.db_path != ":memory:":
             os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=SQLITE_BUSY_TIMEOUT_S)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA foreign_keys=ON")
         if self.db_path != ":memory:":
@@ -335,33 +435,32 @@ class CustomerPortalStore:
         self._conn.executescript(SCHEMA)
         self._migrate_schema()
         self._conn.commit()
+        self.purge_expired_conversations()
 
     def _migrate_schema(self) -> None:
-        """Bổ sung cột hand-off một cách idempotent cho DB đã tạo từ trước trước khi tạo index."""
-        conv_cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(conversations)").fetchall()}
-        conv_migrations = [
-            ("handoff_status", "TEXT NOT NULL DEFAULT 'none'"),
-            ("handoff_ticket_id", "TEXT"),
-            ("handoff_reason", "TEXT"),
-            ("handoff_brief_json", "TEXT"),
-            ("assigned_staff_name", "TEXT"),
-            ("handoff_started_at", "TEXT"),
-            ("handoff_ended_at", "TEXT"),
-            ("last_suggestion_json", "TEXT"),
-            ("last_call_brief_json", "TEXT"),
-            ("last_gap_scan_at", "TEXT"),
-        ]
-        for col, col_def in conv_migrations:
-            if col not in conv_cols:
-                self._conn.execute(f"ALTER TABLE conversations ADD COLUMN {col} {col_def}")
+        """Chạy lần lượt các migration chưa áp dụng (bảng `schema_version`, component 'portal'); mỗi bản 1 giao dịch."""
+        c = self._conn
+        c.execute("CREATE TABLE IF NOT EXISTS schema_version (component TEXT PRIMARY KEY, version INTEGER NOT NULL, applied_at TEXT NOT NULL)")
+        row = c.execute("SELECT version FROM schema_version WHERE component = 'portal'").fetchone()
+        current = row["version"] if row else 0
+        for version, fn in PORTAL_MIGRATIONS:
+            if version <= current:
+                continue
+            try:
+                fn(c)
+                c.execute(
+                    "INSERT INTO schema_version (component, version, applied_at) VALUES ('portal', ?, ?) "
+                    "ON CONFLICT(component) DO UPDATE SET version = excluded.version, applied_at = excluded.applied_at",
+                    (version, datetime.now().isoformat(timespec="seconds")),
+                )
+                c.commit()
+            except Exception:
+                c.rollback()
+                raise
 
-        msg_cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(messages)").fetchall()}
-        if "sender_name" not in msg_cols:
-            self._conn.execute("ALTER TABLE messages ADD COLUMN sender_name TEXT")
-
-        self._conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_conv_handoff ON conversations(handoff_status, updated_at DESC)"
-        )
+    def schema_version(self) -> int:
+        row = self._conn.execute("SELECT version FROM schema_version WHERE component = 'portal'").fetchone()
+        return int(row["version"]) if row else 0
 
     def close(self) -> None:
         with self._lock:
@@ -435,6 +534,8 @@ class CustomerPortalStore:
                 ),
             )
             self._conn.commit()
+        self.upsert_customer(norm, customer_id=customer_id, display_name=name.strip(), honorific=honorific)
+        self.add_identity("web_account", aid, norm, name.strip(), verified=True)
         return self.get_account_by_id(aid) or {}
 
     def authenticate(self, phone: str, password: str) -> Optional[Dict[str, Any]]:
@@ -488,6 +589,7 @@ class CustomerPortalStore:
                 (new_name, new_email, new_addr, new_bank_masked, new_bank_raw, new_cid, prefs_json, now, account_id),
             )
             self._conn.commit()
+        self.upsert_customer(cur["phone"], customer_id=new_cid, display_name=new_name)
         return self.get_account_by_id(account_id)
 
     def create_auth_session(self, account_id: str, ttl_days: int = 7) -> str:
@@ -658,15 +760,16 @@ class CustomerPortalStore:
         honorific: Optional[str] = None,
         title: str = "Trò chuyện mới",
         conversation_id: Optional[str] = None,
+        external_ref: Optional[str] = None,
     ) -> Dict[str, Any]:
         now = datetime.now().isoformat(timespec="seconds")
         cid = conversation_id or f"conv_{uuid.uuid4().hex[:8]}_{uuid.uuid4().hex[:8]}"
         with self._lock:
             self._conn.execute(
                 "INSERT INTO conversations (conversation_id, contact_id, customer_id, customer_name, honorific, "
-                "channel, call_date, session_id, title, created_at, updated_at, ended) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
-                (cid, contact_id, customer_id, customer_name, honorific, channel, call_date, session_id, title, now, now),
+                "channel, call_date, session_id, title, created_at, updated_at, ended, external_ref) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)",
+                (cid, contact_id, customer_id, customer_name, honorific, channel, call_date, session_id, title, now, now, external_ref),
             )
             self._conn.commit()
         return self.get_conversation(cid) or {}
@@ -1188,6 +1291,90 @@ class CustomerPortalStore:
                 "title": new_title,
             }
 
+    def find_active_handoff(self, contact_id: Optional[str], customer_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        """Phiếu chuyển nhân viên đang mở của khách (theo SĐT hoặc customer_id) — 1 khách chỉ 1 phiếu."""
+        for c in self.list_conversations(contact_id=contact_id, customer_id=customer_id, limit=200):
+            # phiếu của Zalo/FB trả lời qua kênh đó, không gộp với chat web
+            if c["handoff_status"] == "active" and not c.get("external_ref"):
+                return self.get_conversation(c["conversation_id"])
+        return None
+
+    # ------------------------------------------------------------------ khách thống nhất
+    def upsert_customer(
+        self,
+        phone: str,
+        customer_id: Optional[str] = None,
+        display_name: Optional[str] = None,
+        honorific: Optional[str] = None,
+    ) -> None:
+        """Tạo/cập nhật khách theo SĐT; giá trị None giữ nguyên giá trị cũ."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO customers (phone, customer_id, display_name, honorific, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(phone) DO UPDATE SET customer_id = COALESCE(excluded.customer_id, customer_id), "
+                "display_name = COALESCE(excluded.display_name, display_name), honorific = COALESCE(excluded.honorific, honorific), "
+                "updated_at = excluded.updated_at",
+                (phone, customer_id, display_name, honorific, now, now),
+            )
+            self._conn.commit()
+
+    def get_customer(self, phone: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM customers WHERE phone = ?", (phone,)).fetchone()
+            return dict(r) if r else None
+
+    def list_identities(self, phone: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT kind, value, display_name, verified, created_at FROM customer_identities WHERE phone = ? ORDER BY created_at",
+                (phone,),
+            ).fetchall()
+            return [{**dict(r), "verified": bool(r["verified"])} for r in rows]
+
+    def add_identity(self, kind: str, value: str, phone: str, display_name: Optional[str] = None, verified: bool = False) -> None:
+        """Gắn danh tính (web_account / zalo / facebook) vào khách có SĐT `phone` (tạo khách nếu chưa có)."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO customers (phone, display_name, created_at, updated_at) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(phone) DO UPDATE SET display_name = COALESCE(display_name, excluded.display_name)",
+                (phone, display_name, now, now),
+            )
+            self._conn.execute(
+                "INSERT INTO customer_identities (kind, value, phone, display_name, verified, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(kind, value) DO UPDATE SET phone = excluded.phone, "
+                "display_name = COALESCE(excluded.display_name, display_name), verified = MAX(verified, excluded.verified), "
+                "updated_at = excluded.updated_at",
+                (kind, value, phone, display_name, 1 if verified else 0, now, now),
+            )
+            self._conn.commit()
+
+    def get_channel_link(self, external_ref: str) -> Optional[Dict[str, Any]]:
+        """Danh tính Zalo/FB (`zalo:<id>` / `fb:<psid>`) → SĐT đã liên kết, hoặc None."""
+        kind, value = _split_external_ref(external_ref)
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT phone, display_name, verified, updated_at FROM customer_identities WHERE kind = ? AND value = ?",
+                (kind, value),
+            ).fetchone()
+        if not r:
+            return None
+        return {"external_ref": external_ref, "phone": r["phone"], "display_name": r["display_name"],
+                "verified": int(r["verified"]), "linked_at": r["updated_at"]}
+
+    def link_channel(self, external_ref: str, phone: str, display_name: Optional[str] = None, verified: bool = False) -> None:
+        """Gắn mã người dùng Zalo/FB với SĐT và chuyển các cuộc chat cũ của mã đó sang SĐT."""
+        kind, value = _split_external_ref(external_ref)
+        self.add_identity(kind, value, phone, display_name, verified)
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            self._conn.execute(
+                "UPDATE conversations SET contact_id = ?, updated_at = ? WHERE external_ref = ?",
+                (phone, now, external_ref),
+            )
+            self._conn.commit()
+
     def start_handoff(
         self,
         conversation_id: str,
@@ -1217,15 +1404,17 @@ class CustomerPortalStore:
         self,
         conversation_id: str,
         staff_name: Optional[str] = None,
+        close_conversation: bool = True,
     ) -> Optional[Dict[str, Any]]:
+        """Kết thúc phiếu nhân viên. close_conversation=False (kênh chat): cuộc chat vẫn mở, khách nhắn tiếp thì AI trả lời."""
         now = datetime.now().isoformat(timespec="seconds")
         with self._lock:
             cur = self._conn.execute(
-                "UPDATE conversations SET handoff_status = 'ended', ended = 1, "
-                "handoff_ended_at = COALESCE(handoff_ended_at, ?), "
+                "UPDATE conversations SET handoff_status = 'ended', ended = ?, "
+                "handoff_ended_at = ?, "
                 "assigned_staff_name = COALESCE(?, assigned_staff_name), "
                 "updated_at = ? WHERE conversation_id = ?",
-                (now, staff_name, now, conversation_id),
+                (1 if close_conversation else 0, now, staff_name, now, conversation_id),
             )
             if cur.rowcount == 0:
                 return None
@@ -1240,15 +1429,22 @@ class CustomerPortalStore:
             )
             self._conn.commit()
 
-    def list_handoff_conversations(self, status: str = "all", limit: int = 80) -> List[Dict[str, Any]]:
-        """Liệt kê cuộc trò chuyện hand-off cho trang nhân viên (`active` lên trước `ended`)."""
+    def list_handoff_conversations(self, status: str = "all", limit: int = 80, channel: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Hội thoại cho trang nhân viên: all | active (cần nhân viên) | ai (AI đang xử lý) | ended; lọc theo kênh."""
         with self._lock:
-            if status in ("active", "ended"):
-                where = "WHERE c.handoff_status = ?"
-                params: Tuple[Any, ...] = (status, limit)
-            else:
-                where = "WHERE c.handoff_status IN ('active', 'ended')"
-                params = (limit,)
+            clauses: List[str] = []
+            args: List[Any] = []
+            if status == "active":
+                clauses.append("c.handoff_status = 'active'")
+            elif status == "ended":
+                clauses.append("(c.handoff_status = 'ended' OR (COALESCE(c.handoff_status, 'none') = 'none' AND c.ended = 1))")
+            elif status == "ai":
+                clauses.append("COALESCE(c.handoff_status, 'none') = 'none' AND c.ended = 0")
+            if channel:
+                clauses.append("c.channel = ?")
+                args.append(channel)
+            where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+            params: Tuple[Any, ...] = (*args, limit)
             rows = self._conn.execute(
                 "SELECT c.*, "
                 "(SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.conversation_id) AS message_count, "
@@ -1256,7 +1452,7 @@ class CustomerPortalStore:
                 "(SELECT m.role FROM messages m WHERE m.conversation_id = c.conversation_id ORDER BY m.id DESC LIMIT 1) AS last_message_role, "
                 "(SELECT m.created_at FROM messages m WHERE m.conversation_id = c.conversation_id ORDER BY m.id DESC LIMIT 1) AS last_message_at "
                 f"FROM conversations c {where} "
-                "ORDER BY CASE WHEN c.handoff_status = 'active' THEN 0 ELSE 1 END, c.updated_at DESC "
+                "ORDER BY CASE c.handoff_status WHEN 'active' THEN 0 WHEN 'ended' THEN 2 ELSE 1 END, c.updated_at DESC "
                 "LIMIT ?",
                 params,
             ).fetchall()
@@ -1275,16 +1471,18 @@ class CustomerPortalStore:
                 out.append(d)
             return out
 
-    def count_handoffs(self) -> Dict[str, int]:
+    def count_handoffs(self, channel: Optional[str] = None) -> Dict[str, int]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT handoff_status, COUNT(*) AS cnt FROM conversations "
-                "WHERE handoff_status IN ('active', 'ended') GROUP BY handoff_status"
+                "SELECT CASE WHEN COALESCE(handoff_status, 'none') = 'none' AND ended = 1 THEN 'ended' "
+                "ELSE COALESCE(handoff_status, 'none') END AS st, COUNT(*) AS cnt FROM conversations "
+                "WHERE (? IS NULL OR channel = ?) GROUP BY st",
+                (channel, channel),
             ).fetchall()
-            counts = {"active": 0, "ended": 0}
+            counts = {"active": 0, "ended": 0, "ai": 0}
             for r in rows:
-                counts[r["handoff_status"]] = int(r["cnt"])
-            counts["all"] = counts["active"] + counts["ended"]
+                counts["ai" if r["st"] == "none" else r["st"]] = int(r["cnt"])
+            counts["all"] = counts["active"] + counts["ended"] + counts["ai"]
             return counts
 
     def update_session(self, conversation_id: str, session_id: str, ended: bool = False) -> None:
@@ -1296,6 +1494,18 @@ class CustomerPortalStore:
             )
             self._conn.commit()
 
+    def close_stale_calls(self) -> int:
+        """Lúc server khởi động: phiên gọi chỉ sống trong RAM, nên mọi cuộc hotline AI còn ghi 'đang mở' thực ra đã cúp máy."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            cur = self._conn.execute(
+                "UPDATE conversations SET ended = 1, updated_at = ? WHERE channel = 'hotline' AND ended = 0 "
+                "AND COALESCE(handoff_status, 'none') != 'active'",
+                (now,),
+            )
+            self._conn.commit()
+            return cur.rowcount
+
     def mark_ended(self, conversation_id: str) -> None:
         now = datetime.now().isoformat(timespec="seconds")
         with self._lock:
@@ -1304,6 +1514,45 @@ class CustomerPortalStore:
                 (now, conversation_id),
             )
             self._conn.commit()
+
+    def erase_customer(self, phone: str) -> Dict[str, Any]:
+        """Xóa toàn bộ dữ liệu cổng khách của một SĐT (NĐ 13/2023: xóa theo yêu cầu của chủ thể): hội thoại theo SĐT / mã khách / mã Zalo-FB
+        đã liên kết (kèm tin nhắn, nhật ký tool, trace, thiếu sót tri thức — CASCADE), đơn trên cổng, tài khoản web (kèm phiên đăng nhập),
+        khách + danh tính kênh. Trả customer_id (để xóa tiếp bộ nhớ Agent) và số dòng đã xóa từng loại."""
+        with self._lock:
+            c = self._conn
+            row = c.execute("SELECT customer_id FROM customers WHERE phone = ?", (phone,)).fetchone()
+            acc = c.execute("SELECT customer_id FROM customer_accounts WHERE phone = ?", (phone,)).fetchone()
+            cid = (row["customer_id"] if row else None) or (acc["customer_id"] if acc else None)
+            prefix = {v: k for k, v in IDENTITY_PREFIX.items()}
+            refs = [prefix[r["kind"]] + r["value"] for r in c.execute("SELECT kind, value FROM customer_identities WHERE phone = ?", (phone,))
+                    if r["kind"] in prefix]
+            ph = ",".join("?" * len(refs))
+            conv_sql = "DELETE FROM conversations WHERE contact_id = ?" + (" OR customer_id = ?" if cid else "")                 + (f" OR external_ref IN ({ph}) OR contact_id IN ({ph})" if refs else "")
+            conv_args = [phone] + ([cid] if cid else []) + (refs + refs if refs else [])
+            out = {"customer_id": cid,
+                   "conversations": c.execute(conv_sql, conv_args).rowcount,
+                   "orders": c.execute("DELETE FROM portal_orders WHERE contact_id = ?" + (" OR customer_id = ?" if cid else ""),
+                                       [phone] + ([cid] if cid else [])).rowcount,
+                   "accounts": c.execute("DELETE FROM customer_accounts WHERE phone = ?", (phone,)).rowcount,
+                   "identities": len(refs),
+                   "customers": c.execute("DELETE FROM customers WHERE phone = ?", (phone,)).rowcount}
+            c.commit()
+            if self.db_path != ":memory:":
+                c.execute("PRAGMA wal_checkpoint(TRUNCATE)")      # dữ liệu đã xóa không còn nằm trong file -wal
+        return out
+
+    def purge_expired_conversations(self, days: Optional[int] = None) -> int:
+        """Thời hạn lưu: xóa hội thoại không cập nhật quá `days` ngày (mặc định CONVERSATION_RETENTION_DAYS) cùng tin nhắn, nhật ký tool,
+        trace lượt, thiếu sót tri thức của nó (ON DELETE CASCADE). Giữ cuộc đang chờ/đang có nhân viên. days <= 0 → không xóa. Trả số hội thoại đã xóa."""
+        days = CONVERSATION_RETENTION_DAYS if days is None else days
+        if days <= 0:
+            return 0
+        cutoff = (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds")
+        with self._lock:
+            cur = self._conn.execute("DELETE FROM conversations WHERE updated_at < ? AND handoff_status NOT IN ('active', 'pending')", (cutoff,))
+            self._conn.commit()
+            return cur.rowcount
 
     def delete_conversation(self, conversation_id: str) -> bool:
         with self._lock:

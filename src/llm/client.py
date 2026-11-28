@@ -15,11 +15,28 @@ import time
 import queue
 import logging
 import threading
+import contextvars
 from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, List, Callable, Tuple, Optional
 
 from .cost_tracker import CostTracker
+
+# Cuộc gọi thoại (api/call_routes.py): nhận từng mảnh text của vòng trả lời SAU khi tool đã chạy, để đọc cụm đầu sớm.
+# None = tắt (mặc định, cả lúc chấm điểm). Gọi sink(None) = vòng stream bị thử lại, bỏ phần đã nhận.
+TEXT_SINK: contextvars.ContextVar = contextvars.ContextVar("llm_text_sink", default=None)
+_ROUND_SINK: contextvars.ContextVar = contextvars.ContextVar("llm_round_sink", default=None)
+# Kết quả tool mà orchestrator sẽ thay CẢ câu của LLM bằng câu do code dựng (`_no_basis_reply`, cổng đặt đơn, chốt chuyển máy, tool lỗi):
+# đọc sớm cụm đầu của LLM lúc đó sẽ trái với câu khách nghe sau (đo 28/11: "Dạ, em có một sản phẩm bình…" rồi "Dạ em chưa có tiêu chí…").
+_CODE_OVERRIDE_KEYS = ("no_basis", "error")
+
+
+def _overridden_by_code(tool_calls_log: List[Dict[str, Any]]) -> bool:
+    return any(isinstance(tc.get("result"), dict) and any(tc["result"].get(k) for k in _CODE_OVERRIDE_KEYS) for tc in tool_calls_log)
+
+
+# Cùng cuộc gọi thoại: báo tên các tool sắp chạy (trước khi chạy) để trang gọi nói câu xác nhận trong lúc chờ.
+TOOL_NOTICE: contextvars.ContextVar = contextvars.ContextVar("llm_tool_notice", default=None)
 from .model_profiles import profile_for, forced_unsupported_params
 
 logger = logging.getLogger("harness.llm")
@@ -480,6 +497,9 @@ class LLMClient:
                 if attempt >= self.stream_retries or not _is_transient(e):
                     raise
                 logger.warning("[LLM] vòng stream lỗi mạng/timeout (%s) — thử lại %d/%d", e, attempt + 1, self.stream_retries)
+                sink = _ROUND_SINK.get()
+                if sink is not None:
+                    sink(None)
                 time.sleep(0.5 * (attempt + 1))
 
     def _open_stream(self, messages: List[Dict[str, Any]], tools: List[Dict[str, Any]]):
@@ -634,8 +654,16 @@ class LLMClient:
         calls: Dict[int, Dict[str, str]] = {}
         usage = None
         first_token_at = None
+        sink = _ROUND_SINK.get()
         chunks, self._last_round_hedged = self._open_stream(messages, tools)
+        from src.harness.speculation import SPEC_GATE, SpeculationAborted
+        spec = SPEC_GATE.get()
         for chunk in chunks:
+            if spec is not None and spec.ok is False:           # lượt chạy trước bị hủy (khách nói tiếp): đóng stream, ngừng tốn token
+                getattr(chunks, "close", lambda: None)()
+                if self._last_prompt_tokens:
+                    self.cost_tracker.note_round(self.model, self._last_prompt_tokens, 0)
+                raise SpeculationAborted()
             if cancel is not None and cancel.is_set():          # caller đã nhận lượt: đóng stream, ghi ước tính tiền prompt đã xử lý (vòng dở không có usage)
                 try:
                     getattr(chunks, "close", lambda: None)()
@@ -656,6 +684,8 @@ class LLMClient:
                 if first_token_at is None:
                     first_token_at = time.perf_counter()
                 text_parts.append(delta.content)
+                if sink is not None and not calls:        # vòng đã có tool_call thì text không phải câu trả lời cuối
+                    sink(delta.content)
             for tcd in (getattr(delta, "tool_calls", None) or []):
                 slot = calls.setdefault(tcd.index, {"id": "", "name": "", "arguments": ""})
                 if getattr(tcd, "id", None):
@@ -709,6 +739,9 @@ class LLMClient:
             if cancel is not None and cancel.is_set():
                 raise LLMCancelled()
             required_future = self._submit_required(working_messages, round_tools) if (PARALLEL_REQUIRED_TOOLS and api_calls == 0 and round_tools) else None
+            # Vòng 1 không đọc sớm: câu của nó còn có thể bị thay (vòng nhắc / yêu cầu song song). Sau tool hoặc sau vòng nhắc thì vòng này là câu trả lời
+            # (vòng đó lại gọi tool thì sink ngừng nhận ngay ở tool_call đầu, xem _stream_round_once).
+            _ROUND_SINK.set(TEXT_SINK.get() if (tool_calls_log or nudged_once) and not _overridden_by_code(tool_calls_log) else None)
             text, tool_calls, usage, first_token_at = self._stream_round(working_messages, round_tools, *([cancel] if cancel is not None else []))
             round_ms.append(int(round((time.perf_counter() - round_start) * 1000)))
             api_calls += 1
@@ -783,6 +816,9 @@ class LLMClient:
                 cost["reasoning_tokens"] = usage_totals["reasoning_tokens"]  # đã nằm trong completion_tokens (tính tiền)
                 return text or "", tool_calls_log, cost
 
+            notice = TOOL_NOTICE.get()
+            if notice is not None:
+                notice([tc["name"] for tc in tool_calls])
             working_messages.append({
                 "role": "assistant",
                 "content": text or "",

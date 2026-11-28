@@ -90,7 +90,11 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _REFUSED_AMOUNT = re.compile(r"(?:xuống|bớt|du di|giảm)\s+(?:\S+\s+){0,2}$", re.I)   # "không thể điều chỉnh giá xuống mức X": X là giá KHÁCH đề nghị
 _REFUSAL = re.compile(r"không thể|không được|chưa thể|không hỗ trợ", re.I)
 _FUTURE_STOCK = re.compile(r"(?:sau khi|khi|lúc)\s+(?:\S+\s+){0,3}(?:có sẵn|còn hàng|sẵn hàng)", re.I)
-_SKIP_AMOUNT = re.compile(r"trị giá|quà|tặng kèm|phí ship|phí vận chuyển|ship", re.I)
+_SKIP_AMOUNT = re.compile(r"trị giá|quà|tặng kèm|phí ship|phí vận chuyển|phí giao|ship", re.I)
+# "25.000đ (phí giao hàng)": nhãn đứng SAU số (SAMPLE-HOS-041 ghi nhầm phí ship thành price_vnd)
+_FEE_AFTER = re.compile(r"^[\d.,\s]*(?:đ|vnđ|vnd|đồng|k)?\s*\(?\s*(?:là\s+)?phí\s+(?:giao|ship|vận chuyển)", re.I)
+# câu nói một mã/chương trình KHÔNG áp dụng / không cộng dồn: không phải claim về KM đang áp cho khách (SC-GEN-13: AIR-OCT "không cộng dồn")
+_PROMO_NOT_APPLIED = re.compile(r"(?:mã|chương trình|khuyến mãi|ưu đãi)[^.!?\n]*không\s+(?:được\s+)?(?:cộng dồn|áp dụng)", re.I)
 # ngưỡng điều kiện ("miễn phí vận chuyển với đơn từ 2.000.000đ trở lên") không phải giá sản phẩm (TEST-84)
 _THRESHOLD_BEFORE = re.compile(r"(?:(?:đơn(?: hàng)?|hóa đơn|giá trị)\s+(?:có giá\s+)?(?:từ|trên|tối thiểu|đạt)|giá\s+(?:dưới|trên|từ|tầm dưới))\s*$", re.I)   # ngưỡng/ngân sách ("giá dưới 5.000.000đ", "đơn có giá trên 2.000.000") không phải giá báo
 _THRESHOLD_AFTER = re.compile(r"^[\d.,\s]*(?:đ|vnđ|vnd|đồng|k|triệu|tr)?\s*trở lên", re.I)
@@ -224,7 +228,7 @@ def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
                    call_date: Optional[str] = None, focus_sku: Optional[str] = None) -> List[Dict[str, Any]]:
     sentences = _SENTENCE_SPLIT.split(text or "")
     if len(sentences) > 1:      # văn bản ASR không có dấu câu = một "câu" duy nhất: không được bỏ cả đoạn
-        text = " ".join(x for x in sentences if not _OLD_POLICY.search(x))
+        text = " ".join(x for x in sentences if not _OLD_POLICY.search(x) and not _PROMO_NOT_APPLIED.search(x))
     text = text or ""
     claims: List[Dict[str, Any]] = []
     seen = set()
@@ -251,6 +255,8 @@ def extract_claims(text: str, tool_calls: Optional[List[Dict[str, Any]]] = None,
             amounts.append((value, idx))
         for value, idx in amounts:
             if _SKIP_AMOUNT.search(clause[max(0, idx - 14):idx + 1]) and value not in roles:
+                continue
+            if _FEE_AFTER.search(clause[idx:idx + 40]):
                 continue
             if value not in roles and _REFUSAL.search(clause) and _REFUSED_AMOUNT.search(clause[:idx]):
                 continue

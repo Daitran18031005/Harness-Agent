@@ -213,29 +213,12 @@ class BudgetTest(ApiCase):
 
 
 class UiTest(ApiCase):
-    """Giao diện bước 18 do chính API phục vụ (cùng origin, không cần CORS)."""
-    def test_root_redirects_to_the_ui_and_the_page_loads(self):
+    """Giao diện do chính API phục vụ (cùng origin). Trang giả lập cũ (`ui/index.html`, `ui/openui/`) đã chuyển sang `ui_legacy/`."""
+    def test_root_redirects_to_the_customer_portal(self):
         r = self.client.get("/", follow_redirects=False)
-        self.assertEqual((r.status_code, r.headers["location"]), (307, "/ui/"))
-        page = self.client.get("/ui/")
-        self.assertEqual(page.status_code, 200)
-        for needle in ("Harness Agent", "Call Brief", "Dòng thời gian bộ nhớ", "/call-brief", "/memory/timeline", "/asr", "/chat", "/sessions"):
-            self.assertIn(needle, page.text)
-
-    def test_page_never_writes_server_text_with_innerhtml(self):
-        self.assertNotIn("innerHTML", self.client.get("/ui/").text)
-
-    def test_openui_page_loads_with_every_element_the_script_uses(self):
-        """Giao diện sinh bằng W&B OpenUI (`ui/openui/`): cùng JavaScript gọi API, nên mọi id script dùng phải có trong markup do OpenUI sinh."""
-        import re
-        page = self.client.get("/ui/openui/")
-        self.assertEqual(page.status_code, 200)
-        for needle in ("Harness Agent", "Call Brief", "Dòng thời gian bộ nhớ", "/call-brief", "/memory/timeline", "/asr", "/chat", "/sessions"):
-            self.assertIn(needle, page.text)
-        self.assertNotIn("innerHTML", page.text)
-        ids = set(re.findall(r'id="([\w-]+)"', page.text))
-        used = set(re.findall(r'\$\("([\w-]+)"\)', page.text))
-        self.assertTrue(used and used <= ids, used - ids)
+        self.assertEqual((r.status_code, r.headers["location"]), (307, "/ui/customer/"))
+        self.assertEqual(self.client.get("/ui/customer/").status_code, 200)
+        self.assertEqual(self.client.get("/ui/openui/").status_code, 404)
 
 
 class ASRTest(ApiCase):
@@ -279,7 +262,7 @@ class LifespanTest(unittest.TestCase):
         stub = mock.MagicMock()
         stub.llm_client.available = False
         with mock.patch("api.app._build_pipeline", return_value=stub):
-            with TestClient(create_app()) as client:
+            with TestClient(create_app(customer_db_path=":memory:")) as client:  # không chạm DB thật
                 self.assertEqual(client.get("/health").json()["status"], "ok")
             stub.close.assert_called_once()
 

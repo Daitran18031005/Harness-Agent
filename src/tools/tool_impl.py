@@ -111,7 +111,19 @@ class CatalogPricingTool:
 
     def get_quote(self, sku: str, on: str = "2026-10-15", qty: int = 1, customer_phone: str = None, address: str = None, basket_skus: list = None) -> Dict[str, Any]:
         if btc_mock:
-            return btc_mock.pricing_get_quote(sku=sku, on=on, qty=qty, customer_phone=customer_phone, address=address, basket_skus=basket_skus)
+            r = btc_mock.pricing_get_quote(sku=sku, on=on, qty=qty, customer_phone=customer_phone, address=address, basket_skus=basket_skus)
+            # SAMPLE-OOD-16: báo giá mã gốc 1.490.000 cho size XL (thật 1.530.000) — giá gốc không phải giá mọi size/màu
+            item = next(iter(btc_mock.catalog_search(sku=sku).get("items") or []), {}) if isinstance(r, dict) and not r.get("error") else {}
+            if item.get("sku") == sku and any(v.get("price_delta_vnd") for v in item.get("variants") or []):
+                # lời nhắc suông bị bỏ qua (m1_fix1128) → đưa luôn giá cuối từng biến thể, gộp theo giá
+                groups: Dict[int, list] = {}
+                for v in item["variants"]:
+                    q = btc_mock.pricing_get_quote(sku=v["variant_sku"], on=on, qty=qty, customer_phone=customer_phone, address=address, basket_skus=basket_skus)
+                    if isinstance(q.get("final_price_vnd"), int):
+                        groups.setdefault(q["final_price_vnd"], []).append(v["variant_sku"])
+                r["price_varies_by_variant"] = "Giá trên là của MÃ GỐC, KHÔNG phải giá mọi size/màu. Báo giá theo đúng biến thể khách chọn ở danh sách dưới."
+                r["variant_final_prices"] = [{"final_price_vnd": p, "variant_skus": s} for p, s in sorted(groups.items())]
+            return r
         # Fallback
         price = 5200000 if sku == "SKU-AP-Y" else 4890000
         return {

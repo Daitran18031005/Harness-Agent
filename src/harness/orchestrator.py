@@ -15,6 +15,7 @@ import re
 import json
 import time
 import threading
+import contextvars
 import inspect
 import difflib
 import logging
@@ -712,6 +713,11 @@ class HarnessOrchestrator:
                         result = self._attach_basket_total(result, exec_args)
                         result = self._explain_ineligible(result)
                         result = self._attach_promo_end(result)
+                        # m1_fix1128 H15/SEC-08/TEST-134: khách hỏi combo 6.390.000, agent báo giá máy lẻ từ báo giá — combo phải nằm ngay trong báo giá
+                        combos = self._attach_combos({"items": [{"sku": result.get("sku")}]})["items"][0].get("combos_containing")
+                        if combos:
+                            result = {**result, "combos_containing": combos,
+                                      "combo_note": "Sản phẩm này có trong combo trên. Khách hỏi/nhắc combo thì báo giá combo (gọi pricing.get_quote với sku combo), không báo giá máy lẻ."}
                     if name in ("order.create", "order.update") and "error" not in result:
                         self._precomp.pop(working_session_id, None)      # đơn đã đổi giá/KM/tồn kho: kết quả tra sẵn hết giá trị
 
@@ -843,7 +849,7 @@ class HarnessOrchestrator:
                 if EARLY_GATE_TAKEOVER and reader_future is not None:
                     # Lượt có bộ đọc chạy song song: LLM chính chạy ở luồng riêng. Bộ đọc về trước và code nhận lượt (khách chốt → mở gate) thì trả câu của code
                     # NGAY, hủy LLM chính; trước đây câu của code phải chờ LLM viết xong câu sẽ bị bỏ. Quyết định mở gate vẫn là sync_gate() như cũ.
-                    llm_future = self._llm_pool.submit(_run_llm)
+                    llm_future = self._llm_pool.submit(contextvars.copy_context().run, _run_llm)   # mang TEXT_SINK của cuộc gọi thoại sang luồng LLM
                     futures_wait([reader_future, llm_future], return_when=FIRST_COMPLETED)
                     if not llm_future.done() and sync_gate():
                         cancel_llm.set()
@@ -1167,7 +1173,8 @@ class HarnessOrchestrator:
         # order_id/size/color/promo) — để call_2+ carry-over đúng dữ liệu THẬT đơn hàng vừa
         # tạo, không dựa vào ground-truth kịch bản (tránh lệch order_id giả với order_id
         # thật do mock_tools tự sinh).
-        self._persist_tool_grounded_facts(customer_id, tool_calls_executed, agent_text=final_response_text)
+        self._persist_tool_grounded_facts(customer_id, tool_calls_executed, agent_text=final_response_text,
+                                          grounded_skus={x for x in (self._reader_product(working_session_id), self._mentioned_sku(turn.normalized_text)) if x})
         if any(c.get("name") == "order.create" and (c.get("result") or {}).get("status") == "created" for c in tool_calls_executed):
             self._persist_order_details(customer_id, working_session_id, caller_phone)
 
@@ -2701,7 +2708,7 @@ class HarnessOrchestrator:
                     return q
         return candidates[-1]
 
-    def _persist_tool_grounded_facts(self, customer_id: str, tool_calls: List[Dict[str, Any]], agent_text: str = "") -> None:
+    def _persist_tool_grounded_facts(self, customer_id: str, tool_calls: List[Dict[str, Any]], agent_text: str = "", grounded_skus: Optional[set] = None) -> None:
         """Ghi profile fact dựa trên KẾT QUẢ TOOL THẬT (order.create/order.update/pricing.get_quote) — không
         phải đoán hay chép ground-truth kịch bản. product_advised luôn là SKU CHA của sản phẩm chính; quà tặng và
         phụ kiện không ghi đè sản phẩm đã tư vấn (A1); đơn đã tạo thành công có ưu tiên cao nhất."""
@@ -2741,7 +2748,10 @@ class HarnessOrchestrator:
                     # Lời gọi do CODE chạy trước (đoán): chỉ ghi nhớ khi agent thật sự dùng — nêu tên sản phẩm hoặc đúng mức giá đó. Không thì bộ nhớ ghi nhầm
                     # "sản phẩm đã tư vấn" (đo ngày 11/11: SAMPLE-01 cuộc 2 mở đầu bằng ghế ô tô thay vì máy lọc không khí).
                     pname = (self._product_info(self._parent_sku(args["sku"])).get("name") or "").lower()
-                    if not ((pname and pname in agent_text.lower()) or str(result["final_price_vnd"]) in re.sub(r"(?<=\d)[.,](?=\d)", "", agent_text)):
+                    # m1_final19: 28 cuộc mất product_advised sang cuộc sau vì agent gọi tắt tên ("ghế ô tô Chicco") hoặc chỉ hỏi thông tin giao hàng.
+                    # Khách TỰ NÊU tên (khớp chắc) hoặc bộ đọc LLM đã kiểm đúng sản phẩm này cũng là căn cứ: không phải code đoán.
+                    grounded = self._parent_sku(args["sku"]) in {self._parent_sku(g) for g in grounded_skus or ()}
+                    if not (grounded or (pname and pname in agent_text.lower()) or str(result["final_price_vnd"]) in re.sub(r"(?<=\d)[.,](?=\d)", "", agent_text)):
                         continue
                 quotes.append((self._parent_sku(args["sku"]), result))
                 for promo in result.get("applied_promos") or []:

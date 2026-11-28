@@ -349,7 +349,7 @@ Nguồn: đề bài PDF (mục C.4, Phụ lục A), `DIEU-CHINH-DE.md`, `GIAI-DA
 | Thời gian nạp Call Brief | ≤ 5 s | ≤ 3 s | Từ sự kiện nhận diện SĐT tới khi CallBrief sẵn sàng (gồm DB + LLM + kiểm tra tính mới); ghi `call_brief_latency_ms` ở turn 1 call_2/call_3 |
 | TTFT p95 | ≤ 3 s | — | Từ lúc gửi lượt chat đến token đầu tiên |
 | Total latency p95 | ≤ 8 s | — | Đến khi sinh xong toàn bộ câu trả lời |
-| TTFA p95 | — | ≤ 2.5 s | Voice: từ lúc dừng nói đến audio đầu tiên |
+| TTFA p95 | — | ≤ 2.5 s | Voice: từ lúc dừng nói (VAD end-of-speech) đến byte audio đầu tiên được phát (`eval/huong-dan-do-latency.md`). Đo 28/11: **p95 2,40 s, đạt** (100 lượt, `reference_eval.py`, `runs/call_ttfa_btc_1128/`; câu đệm trình duyệt không tính) — `submission/EVALUATION_REPORT.md` mục 3.1 |
 | Phiên đồng thời | 1 | ≥ 2 | |
 | Điều kiện | ≥ 100 lượt (bộ ẩn ~170), bỏ 3 lượt warm-up, đo tại ranh giới backend, cùng phần cứng/API/model cho baseline và hệ thống | | |
 
@@ -481,22 +481,24 @@ Trace của lần chạy này đã bị ghi đè; tài liệu cũ tự ghi nhậ
 
 ## 6. Giới hạn hiện tại so với vận hành thực tế cho doanh nghiệp telesale
 
+Rà lại 28/11/2026 theo mã hiện tại (bản cũ của bảng này viết từ đầu dự án, nhiều dòng đã sai).
+
 | Khía cạnh | Doanh nghiệp thật cần | Hệ thống hiện tại |
 |---|---|---|
-| Kênh & tổng đài | Tích hợp tổng đài (SIP/VoIP, call center cloud), Zalo OA API, Facebook Messenger API, livestream | Chỉ text qua UI; audio = upload file; không có kết nối kênh nào |
-| Hệ thống nghiệp vụ | CRM/OMS/ERP/kho thật, đồng bộ giá & KM theo thời gian thực | 100% `mock_tools.py` của BTC (dữ liệu tĩnh, trạng thái in-process) |
-| Voice | Real-time ASR + TTS, barge-in, TTFA < 2.5 s | Không có voice real-time; ASR file `base` WER ~43% (trên TTS) |
-| Quy mô | ~4 000 cuộc/ngày, hàng chục phiên đồng thời | 1 phiên Streamlit; SQLite 1 file; không queue, không worker |
-| Độ trễ | Phản hồi < 3–5 s mỗi lượt | **Chưa đo**; prompt ~5k token + tối đa 7 lượt gọi API tuần tự mỗi lượt |
-| Độ tin cậy LLM | Tái lập, kiểm soát hành vi | Không đặt `temperature`, không seed; TSR dao động 42.9–71.4%; > 6 vòng tool → ném lỗi → rơi về rule-based âm thầm |
-| An toàn giao dịch | Idempotency, xác nhận trước khi tạo/đổi đơn | `order.update` có thể bị gọi lặp mỗi lượt (đã xảy ra, phát sinh phí) |
-| Bảo vệ dữ liệu cá nhân (NĐ 13/2023/NĐ-CP) | Mask/tokenize PII trước khi gửi bên thứ ba, đồng ý của chủ thể, xóa theo yêu cầu, kiểm soát chuyển dữ liệu ra nước ngoài | Text **chưa mask** gửi lên OpenAI và ghi trace; có hàm `delete_customer` nhưng không có quy trình/giao diện; API key thật nằm trong `Code/.env` |
-| Quy định telesale (chống cuộc gọi rác – NĐ 91/2020/NĐ-CP) | Danh sách không làm phiền, khung giờ gọi, ghi nhận đồng ý | Không có |
-| Bàn giao cho người | Hàng đợi, routing theo kỹ năng, màn hình copilot cho nhân viên | `handoff.transfer` mock trả `ticket_id`; không có màn hình nhân viên nhận |
-| Bảo mật & phân quyền | Auth, RBAC theo tool (ai được ghi đơn), audit bền vững | Không auth; audit chỉ in-memory |
-| QA & cải tiến | Chấm 100% cuộc gọi, học từ kết quả chốt, A/B kịch bản | QA agent/Improvement loop chưa chạy |
-| Vận hành | Logging tập trung, metrics, alert, backup, retention | Log ra stdout; DB không có retention; dữ liệu demo lẫn dữ liệu thật |
-| Đa ngành/đa tenant | Thêm ngành/catalog không sửa code | Prompt, ITN, ASR-fix, template mở đầu viết cứng theo bộ dữ liệu mẫu (máy lọc không khí, "chị Hoa") |
+| Kênh & tổng đài | Tích hợp tổng đài (SIP/VoIP, call center cloud), Zalo OA API, Facebook Messenger API, livestream | Web chat (`ui/customer/`), giả lập gọi hotline trên trình duyệt (`ui/channels/hotline/`). **Facebook Messenger đã chat được với tài khoản thật** qua webhook (`api/channel_routes.py`, kiểm chữ ký, gửi tin trả lời; cần địa chỉ HTTPS công khai + token, `docs/KET_NOI_ZALO_FB.md`). Zalo OA: cùng webhook, kiểm bằng công cụ giả lập (chưa nối OA thật). **Chưa có** tổng đài SIP/VoIP, livestream |
+| Hệ thống nghiệp vụ | CRM/OMS/ERP/kho thật, đồng bộ giá & KM theo thời gian thực | Tool đi qua MCP server (`mcp_servers/`) nhưng dữ liệu vẫn là `mock_tools.py` của BTC (tĩnh, trạng thái trong tiến trình); tài khoản/hội thoại/bộ nhớ lưu SQLite |
+| Voice | Real-time ASR + TTS, barge-in, TTFA < 2.5 s | VAD trên trình duyệt + ASR Gipformer offline theo từng câu + TTS VieNeu (CPU); khách nói chen thì trợ lý ngừng nói; TTFA p95 **2,40 s** theo định nghĩa BTC (mục 3.2). ASR không stream (chép cả câu sau khi khách im) |
+| Quy mô | ~4 000 cuộc/ngày, hàng chục phiên đồng thời | FastAPI **một worker**; khóa lượt của pipeline (`pipeline.lock`) cho mọi phiên → các lượt xử lý **lần lượt**, không song song; lượt chạy trước của cuộc gọi giữ khóa tới khi chốt/hủy; SQLite một file; không queue, không worker phụ |
+| Độ trễ | Phản hồi < 3–5 s mỗi lượt | Chat: TTFT p95 2,74 s, Total p95 3,8 s (`m1_final12`, 3.246 lượt). Voice: TTFA p95 2,40 s (100 lượt). Biên mỏng, phụ thuộc tốc độ OpenAI trong ngày (có lần đo API chậm hơn ~20 %); dùng Fast mode (giá ×1,67) |
+| Độ tin cậy LLM | Tái lập, kiểm soát hành vi | `temperature=0`, seed 42; TSR vẫn dao động giữa các lượt chạy (277 kịch bản: 86,6–89,2 %; 452 kịch bản: 67,0–69,0 %). Vượt 6 vòng tool → **không** rơi về rule-based mà trả câu an toàn từ tool đã chạy (tránh tạo đơn thứ hai) |
+| An toàn giao dịch | Idempotency, xác nhận trước khi tạo/đổi đơn | Chống gọi lặp tool ghi trong phiên (`_write_cache`); cổng đặt đơn đọc lại đơn và cần lời chốt của khách (bộ đọc LLM có trích dẫn) trước `order.create`; vẫn còn ca chốt đơn hụt/sai ở bộ đánh giá (`docs/27_CA_TRUOT_2026-11-23.md`) |
+| Bảo vệ dữ liệu cá nhân (NĐ 13/2023/NĐ-CP) | Mask/tokenize PII trước khi gửi bên thứ ba, đồng ý của chủ thể, xóa theo yêu cầu, kiểm soát chuyển dữ liệu ra nước ngoài | SĐT/địa chỉ thành token, CCCD/STK thành `<ID_n>` (không bao giờ mở) trước khi gửi OpenAI (`src/privacy/pii_vault.py`); trace và log đi qua `api/scrub.py`. Lời chào cuộc gọi báo là trợ lý AI và cuộc gọi được ghi lại (tin chào lưu trong hội thoại là bản ghi đã thông báo). **Xóa toàn bộ dữ liệu một khách** theo yêu cầu: `DELETE /api/staff/customers/{sđt}` (nhân viên đăng nhập) xóa hội thoại, đơn trên cổng, tài khoản, danh tính Zalo/FB và bộ nhớ Agent (hồ sơ, episode, phiên). Hội thoại tự xóa sau `CONVERSATION_RETENTION_DAYS` (mặc định 365) ngày không cập nhật. **Chưa** che tên khách; chưa có nút/quy trình đồng ý chủ động (chỉ thông báo); dữ liệu vẫn gửi tới máy chủ OpenAI ở nước ngoài. API key thật nằm trong `Code/.env` — file đã trong `.gitignore` và chưa từng được commit; nên đổi key định kỳ |
+| Quy định telesale (chống cuộc gọi rác – NĐ 91/2020/NĐ-CP) | Danh sách không làm phiền, khung giờ gọi, ghi nhận đồng ý | Không có (hệ thống chỉ nhận cuộc gọi/tin đến, không gọi ra) |
+| Bàn giao cho người | Hàng đợi, routing theo kỹ năng, màn hình copilot cho nhân viên | Trang nhân viên (`/ui/staff/`): danh sách hội thoại, nhận cuộc (`takeover`), trả lời khách; phiếu chuyển máy có SĐT/lý do/sản phẩm. `handoff.transfer` vẫn là mock trả `ticket_id`; không routing theo kỹ năng |
+| Bảo mật & phân quyền | Auth, RBAC theo tool (ai được ghi đơn), audit bền vững | Đăng nhập tài khoản khách và nhân viên (mật khẩu scrypt + salt); quyền tool theo caller ở MCP (`mcp_servers/common.py` `Permissions`); nhật ký tool từng lượt lưu DB (`add_tool_logs`); API cuộc gọi chỉ nhận yêu cầu từ chính máy chạy server. Chưa có RBAC nhiều vai cho nhân viên |
+| QA & cải tiến | Chấm 100% cuộc gọi, học từ kết quả chốt, A/B kịch bản | Bộ dò thiếu sót tri thức + xếp thứ tự duyệt (`scripts/knowledge_gap.py`); chấm tự động chỉ chạy trên bộ đánh giá, chưa chấm cuộc gọi thật; chưa có A/B kịch bản trong vận hành |
+| Vận hành | Logging tập trung, metrics, alert, backup, retention | Metrics Prometheus + Grafana (`monitoring/`), có TTFA (`harness_ttfa_seconds`) và lượt cuộc gọi lỗi; 7 luật cảnh báo (`monitoring/alerts.yml`: TTFT/Total/TTFA p95 vượt ngưỡng BTC, lượt lỗi, tool lỗi > 20 %, chi phí > 80 % trần, API không phản hồi) — chỉ hiện ở Prometheus, chưa nối Alertmanager/kênh gửi tin. Log nhánh `harness.*` ghi JSON Lines xoay vòng `runs/logs/harness.jsonl` (10 MB × 5, che SĐT/CCCD/STK) để công cụ gom log đọc. Sao lưu DB (`scripts/backup_db.py`); phiên bỏ dở xóa sau 30 ngày, hội thoại sau 365 ngày |
+| Đa ngành/đa tenant | Thêm ngành/catalog không sửa code | Luật tư vấn đọc từ catalog (`src/catalog/`); prompt, chuẩn hóa ASR và chính sách viết cho tiếng Việt và nhóm hàng của bộ dữ liệu BTC; một cửa hàng (không đa tenant) |
 
 ---
 

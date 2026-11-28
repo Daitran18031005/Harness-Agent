@@ -2247,3 +2247,12 @@ button:disabled {
     width: min(92vw, 370px);
   }
 }
+
+/* Hội thoại AI đang tự xử lý (nhân viên chỉ xem, có thể tiếp nhận) */
+.handoff-card.status-ai { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(96, 165, 250, 0.55); color: inherit; }
+.handoff-card.status-ai .ho-card-name, .handoff-card.status-ai .ho-card-preview, .handoff-card.status-ai .ho-card-meta { color: inherit; opacity: 1; }
+.handoff-card.status-ai .ho-status-pill { background: #dbeafe; color: #1d4ed8; }
+.handoff-card.status-ai .ho-chip { background: rgba(37, 99, 235, 0.1); }
+.channel-filters { flex-wrap: wrap; margin-top: 6px; }
+.channel-filters .filter-chip { font-size: 12px; padding: 3px 8px; }
+.status-badge.info { background: #dbeafe; color: #1d4ed8; }

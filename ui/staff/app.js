@@ -53,6 +53,8 @@ const FACT_LABELS = {
   shipping_address: "Địa chỉ giao hàng",
 };
 
+const IDENTITY_LABELS = { web_account: "Tài khoản web", zalo: "Zalo", facebook: "Facebook" };
+
 const CHANNEL_LABELS = {
   web_chat: "Web Chat",
   hotline: "Hotline",
@@ -66,7 +68,8 @@ const state = {
   view: "chat",          // chat | orders | promos | settings
   settingsTab: "profile",
   promosSubtab: "promotions",
-  queueFilter: "all",    // all | active | ended
+  queueFilter: "all",    // all | active | ai | ended
+  channelFilter: "",     // "" | web_chat | zalo | fanpage | hotline
   rightMode: "both",     // both | brief | suggest
   rightSidebarOpen: true,
   staffName: "Nhân viên tư vấn",
@@ -372,7 +375,10 @@ function syncTopbar() {
   const inChat = state.view === "chat" && !!state.detail;
   $("topbar-customer-info").hidden = !inChat;
   $("topbar-view-title").hidden = inChat;
-  $("end-handoff-btn").hidden = !(inChat && state.detail.conversation.handoff_status === "active");
+  const dc = inChat ? state.detail.conversation : null;
+  $("end-handoff-btn").hidden = !(dc && dc.handoff_status === "active");
+  if (dc) $("end-handoff-btn").textContent = dc.channel === "hotline" ? "Kết thúc cuộc gọi" : "↩ Trả lại AI";
+  $("takeover-btn").hidden = !(dc && dc.handoff_status !== "active" && !dc.ended);
 
   if (!inChat) {
     const titles = {
@@ -392,15 +398,19 @@ function syncTopbar() {
   $("topbar-customer-phone").textContent = c.contact_id || "";
   $("topbar-ticket-id").textContent = c.handoff_ticket_id || "HANDOFF";
   const badge = $("topbar-status-badge");
-  badge.textContent = active ? "Đang diễn ra" : "Đã kết thúc";
-  badge.className = "status-badge " + (active ? "ok" : "muted");
+  const aiOnly = !active && !c.ended;
+  badge.textContent = active ? "Đang diễn ra" : aiOnly ? "AI đang xử lý" : "Đã kết thúc";
+  badge.className = "status-badge " + (active ? "ok" : aiOnly ? "info" : "muted");
 }
 
 // ---------------- Left Sidebar Queue (Green = Ongoing, Light Gray = Ended) ----------------
 async function refreshQueue(autoSelectFirst = false) {
   if (!state.authenticated) return;
   try {
-    const data = await api("/api/staff/conversations?status=" + encodeURIComponent(state.queueFilter));
+    const data = await api(
+      "/api/staff/conversations?status=" + encodeURIComponent(state.queueFilter) +
+        (state.channelFilter ? "&channel=" + encodeURIComponent(state.channelFilter) : "")
+    );
     if (data.reference_date) state.referenceDate = data.reference_date;
     state.conversations = data.conversations || [];
     state.counts = data.counts || { all: state.conversations.length, active: 0, ended: 0 };
@@ -408,6 +418,7 @@ async function refreshQueue(autoSelectFirst = false) {
     $("cnt-all").textContent = String(state.counts.all || 0);
     $("cnt-active").textContent = String(state.counts.active || 0);
     $("cnt-ended").textContent = String(state.counts.ended || 0);
+    $("cnt-ai").textContent = String(state.counts.ai || 0);
 
     const activeCount = Number(state.counts.active || 0);
     $("active-count-badge").hidden = activeCount === 0;
@@ -445,11 +456,12 @@ function renderHandoffQueue() {
 
   for (const c of state.conversations) {
     const isActive = c.handoff_status === "active";
+    const isAi = !isActive && !c.ended;
     const isCall = Boolean(c.is_call || c.channel === "hotline");
     const isSelected = state.selectedId === c.conversation_id;
-    const statusClass = !isActive ? "status-ended" : isCall ? "status-call-active" : "status-active";
+    const statusClass = isAi ? "status-ai" : !isActive ? "status-ended" : isCall ? "status-call-active" : "status-active";
     const cls = `handoff-card ${statusClass}${isSelected ? " selected" : ""}`;
-    const statusText = !isActive ? "Đã kết thúc" : isCall ? "📞 Đang gọi" : "Đang diễn ra";
+    const statusText = isAi ? "🤖 AI đang xử lý" : !isActive ? "Đã kết thúc" : isCall ? "📞 Đang gọi" : "Đang diễn ra";
     const preview = (c.last_message_content || c.handoff_reason || c.title || "Chưa có tin nhắn").trim();
 
     const card = el(
@@ -479,6 +491,18 @@ function renderHandoffQueue() {
       el("div", { class: "ho-card-preview" }, preview)
     );
     list.append(card);
+  }
+}
+
+async function takeoverSelected() {
+  if (!state.selectedId) return;
+  try {
+    await api("/api/staff/conversations/" + encodeURIComponent(state.selectedId) + "/takeover", { method: "POST" });
+    showToast("Đã tiếp nhận — khách sẽ nhận tin của bạn qua đúng kênh họ đang nhắn.");
+    await selectConversation(state.selectedId);
+    refreshQueue(false);
+  } catch (e) {
+    showToast("Không tiếp nhận được: " + e.message);
   }
 }
 
@@ -655,11 +679,14 @@ function renderThread() {
   if (!detail) return;
 
   const isEnded = conv.handoff_status !== "active";
-  $("ended-banner").hidden = !isEnded || isCall;
+  const isAiOnly = !isEnded ? false : !conv.ended;
+  $("ended-banner").hidden = !isEnded || isCall || isAiOnly;
   $("call-mode-hint").hidden = true;
   $("staff-chat-input").disabled = isEnded || state.busyReply;
   $("staff-send-btn").disabled = isEnded || state.busyReply;
-  $("staff-chat-input").placeholder = isEnded
+  $("staff-chat-input").placeholder = isAiOnly
+    ? "Trợ lý AI đang xử lý — bấm '🙋 Tiếp nhận' để nhắn trực tiếp với khách."
+    : isEnded
     ? "Phiên hand-off này đã kết thúc."
     : "Nhắn trực tiếp cho khách hàng (Enter gửi, Shift+Enter xuống dòng)...";
 
@@ -788,12 +815,13 @@ async function endSelectedHandoff() {
       { staff_name: state.staffName }
     );
     state.detail.conversation.handoff_status = "ended";
+    state.detail.conversation.ended = Boolean(res.ended);
     if (res.system_message) state.detail.messages.push(res.system_message);
     syncTopbar();
     renderVoiceCallConsole();
     renderThread();
     await refreshQueue(false);
-    showToast("Đã kết thúc hỗ trợ — mục trò chuyện chuyển sang nền xám nhạt.");
+    showToast(res.ended ? "Đã kết thúc cuộc gọi." : "Đã trả lại cho Trợ lý AI — khách nhắn tiếp thì AI trả lời, bấm Tiếp nhận để vào lại.");
   } catch (e) {
     showToast("Không kết thúc được: " + e.message);
   }
@@ -839,6 +867,10 @@ function renderCallBrief() {
       ),
       b.customer_id ? el("div", { class: "brief-kv" }, el("span", { class: "brief-k" }, "Mã KH / Hạng"), el("span", { class: "brief-v" }, [b.customer_id, b.crm_tier].filter(Boolean).join(" · "))) : null,
       el("div", { class: "brief-kv" }, el("span", { class: "brief-k" }, "Kênh liên hệ"), el("span", { class: "brief-v" }, (b.channels_seen || []).map((c) => CHANNEL_LABELS[c] || c).join(", ") || b.channel_label)),
+      (state.detail && (state.detail.identities || []).length)
+        ? el("div", { class: "brief-kv" }, el("span", { class: "brief-k" }, "Danh tính liên kết"), el("span", { class: "brief-v" },
+            state.detail.identities.map((i) => `${IDENTITY_LABELS[i.kind] || i.kind}${i.verified ? " ✓" : " (tự khai)"}`).join(" · ")))
+        : null,
       el("div", { class: "brief-kv" }, el("span", { class: "brief-k" }, "Số cuộc trước"), el("span", { class: "brief-v" }, `${b.previous_calls_count || 0}${b.last_call_date ? ` (gần nhất: ${b.last_call_date})` : ""}`)),
       b.shipping_address ? el("div", { class: "brief-kv" }, el("span", { class: "brief-k" }, "Địa chỉ giao"), el("span", { class: "brief-v" }, b.shipping_address)) : null
     )
@@ -1678,6 +1710,14 @@ function bindEvents() {
   $("seed-demo-btn").addEventListener("click", seedDemoData);
   $("empty-seed-btn").addEventListener("click", seedDemoData);
   $("end-handoff-btn").addEventListener("click", endSelectedHandoff);
+  $("takeover-btn").addEventListener("click", takeoverSelected);
+  document.querySelectorAll("#channel-filters .filter-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.channelFilter = btn.dataset.channel;
+      document.querySelectorAll("#channel-filters .filter-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      refreshQueue(false);
+    });
+  });
 
   $("call-mute-btn").addEventListener("click", () => {
     state.callMuted = !state.callMuted;

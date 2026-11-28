@@ -963,7 +963,11 @@ def _enrich_customer_call_brief(raw_brief: Dict[str, Any], acc: Dict[str, Any]) 
 
 @router.post("/chat")
 def customer_chat(body: CustomerChatRequest, request: Request) -> Dict[str, Any]:
-    acc = _require_account(request)
+    return run_customer_turn(request, _require_account(request), body)
+
+
+def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatRequest) -> Dict[str, Any]:
+    """Một lượt khách nhắn — dùng chung cho web chat và các kênh ngoài (Zalo, Facebook; acc không có account_id)."""
     p = _pipeline(request)
     store = _store(request)
     sessions = request.app.state.sessions
@@ -987,6 +991,9 @@ def customer_chat(body: CustomerChatRequest, request: Request) -> Dict[str, Any]
         cdate = conv["call_date"]
         ch = InputChannel(conv["channel"])
 
+    if conv is None:
+        # Khách đăng nhập lại / mở chat mới khi đang chờ nhân viên → nối vào phiếu đang mở, không tạo cuộc mới
+        conv = store.find_active_handoff(contact, acc.get("customer_id"))
     # Nếu phiên đã chuyển sang nhân viên bán hàng (hand-off đang diễn ra), chỉ lưu tin khách và chờ nhân viên trả lời
     if conv is not None and conv.get("handoff_status") == "active":
         saved_user = store.add_message(
@@ -1060,7 +1067,9 @@ def customer_chat(body: CustomerChatRequest, request: Request) -> Dict[str, Any]
         except Exception:
             logger.warning("[customer_api] không ghi được số đo giám sát", exc_info=True)
 
-        if sess.customer_id and not acc.get("customer_id"):
+        if sess.customer_id and re.fullmatch(r"0\d{9}", contact):
+            store.upsert_customer(contact, customer_id=sess.customer_id, display_name=acc.get("name"), honorific=acc.get("honorific"))
+        if sess.customer_id and not acc.get("customer_id") and acc.get("account_id"):
             store.update_account(acc["account_id"], customer_id=sess.customer_id)
 
         store.add_message(
@@ -1295,9 +1304,11 @@ def request_customer_handoff(
     if conv["contact_id"] != acc["phone"] and (not acc.get("customer_id") or conv.get("customer_id") != acc.get("customer_id")):
         raise HTTPException(403, "Bạn không có quyền truy cập cuộc trò chuyện này.")
 
+    if conv.get("handoff_status") != "active":
+        conv = store.find_active_handoff(acc["phone"], acc.get("customer_id")) or conv
     if conv.get("handoff_status") == "active":
         return {
-            "conversation_id": conversation_id,
+            "conversation_id": conv["conversation_id"],
             "handoff_status": "active",
             "handoff_ticket_id": conv.get("handoff_ticket_id"),
             "handoff_reason": conv.get("handoff_reason") or "",

@@ -80,11 +80,16 @@ class CallCenterHarnessPipeline:
             prev = self._open_calls.get(contact_id)
             if prev and (prev[1] != call_date or prev[2] != call_name):
                 self.end_call(contact_id, trigger="end")
+            from src.harness.speculation import SPEC_GATE, restore, snapshot
+            spec = SPEC_GATE.get()
+            snap = snapshot([self, self.orchestrator, self.orchestrator.order_gate]) if spec is not None else None   # lượt chạy trước: hủy thì trả RAM về bản chụp
             self.memory.begin_turn(f"{call_name}#turn{turn_num}", call_date=call_date, channel=channel.value)
             try:
                 return self._process(raw_input, contact_id, channel, is_audio, call_date, scenario_id, call_name, turn_num)
-            except Exception:
+            except BaseException:          # cả SpeculationAborted (BaseException)
                 self.memory.abort_turn()
+                if snap is not None:
+                    restore(snap)
                 raise
 
     def _process(self, raw_input, contact_id, channel, is_audio, call_date, scenario_id, call_name, turn_num) -> Dict[str, Any]:
@@ -133,7 +138,7 @@ class CallCenterHarnessPipeline:
             total_ms=lat["total_ms"],
             llm_cost=meta.get("llm_usage"),
             call_brief_latency_ms=brief_ms if (turn_num == 1 and call_name != "call_1") else None,
-            memory_writes=self.orchestrator.commit_turn(),
+            memory_writes=self._wait_spec_then_commit(),
             customer_input_mode="asr_transcript" if is_audio else "clean",
             extra={k: v for k, v in (("memory_extractor", meta.get("memory_extraction")), ("order_gate", meta.get("order_gate")), ("reply_reading", meta.get("reply_reading")), ("gate_open", meta.get("gate_open")), ("handoff_check", meta.get("handoff_check")), ("precomputed", meta.get("precomputed"))) if v} | monitoring_extras(meta) or None
         )
@@ -148,6 +153,14 @@ class CallCenterHarnessPipeline:
         }
 
     # ------------------------------------------------------------------ truy vấn chỉ-đọc cho API (bước 17)
+    def _wait_spec_then_commit(self):
+        """Lượt chạy trước: chỉ chốt ghi bộ nhớ sau khi trang gọi xác nhận đúng câu khách (src/harness/speculation.py)."""
+        from src.harness.speculation import SPEC_GATE
+        gate = SPEC_GATE.get()
+        if gate is not None:
+            gate.wait()
+        return self.orchestrator.commit_turn()
+
     @property
     def lock(self) -> threading.RLock:
         """Khóa lượt của pipeline: API giữ khóa quanh [đọc nhật ký tool → chạy lượt → đọc lại] để tách chính xác nhật ký tool của từng phiên."""
@@ -166,6 +179,17 @@ class CallCenterHarnessPipeline:
             return self.memory.as_caller("Operator").timeline(customer_id)
 
     # ------------------------------------------------------------------ kết thúc cuộc gọi (bước 9)
+    def end_all_calls(self, trigger: str = "timeout") -> int:
+        """Chốt mọi cuộc gọi còn mở (vd lúc tắt server): phiên chỉ sống trong RAM, không chốt thì mất episode của cuộc đó."""
+        n = 0
+        for contact in list(self._open_calls):
+            try:
+                if self.end_call(contact, trigger=trigger).get("finalized"):
+                    n += 1
+            except Exception:
+                logger.warning("[pipeline] chốt cuộc gọi %s khi tắt lỗi", contact, exc_info=True)
+        return n
+
     def end_call(self, contact_id: str, trigger: str = "end") -> Dict[str, Any]:
         """Chốt cuộc gọi đang mở của contact: trigger 'end' (khách/agent kết thúc) hoặc 'timeout' (cuộc gọi bị ngắt).
         Ghi episode + trích slot khó bằng LLM (≤ 1 lần, chỉ phần hội thoại mới). 'handoff' tự chạy trong process_turn."""

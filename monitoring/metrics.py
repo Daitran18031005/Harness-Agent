@@ -10,11 +10,14 @@ from typing import Any, Dict, Iterable, Optional, Tuple
 PREFIX = "harness_"
 SECONDS = (0.25, 0.5, 1, 2, 3, 5, 8, 13, 21, 34)       # 3 s và 8 s là ngưỡng TTFT / Total của BTC nên là mép bucket
 SMALL_COUNTS = (0, 1, 2, 3, 4, 6)
+TTFA_SECONDS = (0.5, 1, 1.5, 2, 2.5, 3, 5, 8)           # 2,5 s là ngưỡng TTFA p95 của BTC (M2) nên là mép bucket
 
 HELP = {
     "turns_total": "Số lượt hội thoại đã xử lý",
     "ttft_seconds": "TTFT: từ lúc nhận request tới token đầu của câu trả lời (ngưỡng BTC p95 <= 3 s)",
     "total_seconds": "Tổng thời gian một lượt (ngưỡng BTC p95 <= 8 s)",
+    "ttfa_seconds": "TTFA cuộc gọi: từ VAD end-of-speech (nhận request) tới byte audio đầu tiên backend phát (ngưỡng BTC p95 <= 2,5 s)",
+    "turn_errors_total": "Lượt cuộc gọi lỗi giữa stream",
     "call_brief_seconds": "Thời gian dựng Call Brief ở lượt đầu của cuộc gọi lại (ngưỡng BTC <= 5 s)",
     "llm_calls": "Số vòng gọi API LLM trong một lượt",
     "rounds_before_first_token": "Số vòng LLM phải xong trước token đầu tiên",

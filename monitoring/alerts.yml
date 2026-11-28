@@ -1,0 +1,48 @@
+# Luật cảnh báo Prometheus cho Harness Agent (nạp qua rule_files trong prometheus.yml).
+# Ngưỡng theo BTC (eval/huong-dan-do-latency.md): TTFT p95 <= 3 s, Total p95 <= 8 s, TTFA p95 <= 2,5 s.
+# Chỉ báo trong giao diện Prometheus (http://localhost:9090/alerts); chưa nối Alertmanager/kênh gửi tin.
+groups:
+  - name: harness-latency
+    rules:
+      - alert: TTFTp95VuotNguong
+        expr: histogram_quantile(0.95, sum by (le) (rate(harness_ttft_seconds_bucket{source="api"}[15m]))) > 3
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "TTFT p95 15 phút > 3 s (ngưỡng BTC)"
+      - alert: TotalP95VuotNguong
+        expr: histogram_quantile(0.95, sum by (le) (rate(harness_total_seconds_bucket{source="api"}[15m]))) > 8
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Total latency p95 15 phút > 8 s (ngưỡng BTC)"
+      - alert: TTFAp95VuotNguong
+        expr: histogram_quantile(0.95, sum by (le) (rate(harness_ttfa_seconds_bucket{source="api"}[15m]))) > 2.5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "TTFA cuộc gọi p95 15 phút > 2,5 s (ngưỡng BTC M2)"
+  - name: harness-errors-cost
+    rules:
+      - alert: LuotCuocGoiLoi
+        expr: sum(increase(harness_turn_errors_total[10m])) > 3
+        labels: {severity: warning}
+        annotations:
+          summary: "Hơn 3 lượt cuộc gọi lỗi giữa stream trong 10 phút"
+      - alert: ToolLoiNhieu
+        expr: sum(rate(harness_tool_calls_total{outcome="error"}[15m])) / clamp_min(sum(rate(harness_tool_calls_total[15m])), 1e-9) > 0.2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hơn 20 % lời gọi tool lỗi trong 15 phút"
+      - alert: ChiPhiGanTran
+        expr: harness_llm_spent_vnd / harness_llm_cap_vnd > 0.8
+        labels: {severity: critical}
+        annotations:
+          summary: "Chi phí LLM đã dùng > 80 % trần cứng của máy chủ"
+      - alert: MayChuApiKhongPhanHoi
+        expr: up{job="harness-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Prometheus không lấy được số từ máy chủ API"

@@ -117,6 +117,11 @@ class ClosingTurnTest(unittest.TestCase):
         self.assertNotIn("product_advised", mem.get_profile_facts("C-SPEC"))
         self.orch._persist_tool_grounded_facts("C-SPEC", [guess], "Dạ ghế đó giá 4.990.000đ ạ.")
         self.assertEqual(mem.get_profile_facts("C-SPEC").get("product_advised"), "SKU-MB-CAR")
+        # m1_final19 HOS-083: agent gọi tắt tên, nhưng khách tự nêu / bộ đọc đã kiểm đúng sản phẩm đó → vẫn ghi nhớ
+        self.orch._persist_tool_grounded_facts("C-SPEC2", [guess], "Dạ ghế này dùng cho bé từ sơ sinh ạ.", grounded_skus={"SKU-MB-CAR"})
+        self.assertEqual(mem.get_profile_facts("C-SPEC2").get("product_advised"), "SKU-MB-CAR")
+        self.orch._persist_tool_grounded_facts("C-SPEC3", [guess], "Dạ ghế này dùng cho bé từ sơ sinh ạ.", grounded_skus={"SKU-AP-X"})
+        self.assertNotIn("product_advised", mem.get_profile_facts("C-SPEC3"))
 
     def test_speculative_targets_need_the_real_product_name(self):
         self._setup()

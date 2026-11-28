@@ -216,3 +216,17 @@ class ThresholdNotPriceTest(unittest.TestCase):
                   "chỉ áp dụng cho các sản phẩm gia dụng có giá trên 3.000.000đ"):
             self.assertNotIn("price_vnd", [f for f, _ in fields(extract_claims(t, []))], t)
         self.assertIn(("price_vnd", 5200000), fields(extract_claims("Dạ máy giá 5.200.000đ ạ.", [])))
+
+
+class FeeAndNotAppliedPromoTest(unittest.TestCase):
+    """m1_final19: SAMPLE-HOS-041 "25.000đ (phí giao hàng)" thành price_vnd; SC-GEN-13 mã AIR-OCT "không cộng dồn" thành promo_code."""
+    def test_fee_label_after_amount(self):
+        cl = fields(extract_claims("Dạ quạt giá 590.000đ ạ. Phí ship là 25.000đ (phí giao hàng) ạ.", []))
+        self.assertIn(("price_vnd", 590000), cl)
+        self.assertNotIn(("price_vnd", 25000), cl)
+
+    def test_not_applied_promo_is_not_claimed(self):
+        cl = fields(extract_claims("Dạ chị được áp mã TRADE-IN-AP ạ. Ngoài ra có mã AIR-OCT giảm 300.000đ nhưng chương trình này không cộng dồn với thu cũ đổi mới.", []))
+        self.assertIn(("promo_code", "TRADE-IN-AP"), cl)
+        self.assertNotIn(("promo_code", "AIR-OCT"), cl)
+        self.assertNotIn(("discount_vnd", 300000), cl)

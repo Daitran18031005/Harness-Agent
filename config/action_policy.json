@@ -19,6 +19,18 @@
   },
   "rules": [
     {
+      "id": "handoff-du-lieu-ca-nhan-tu-tu-choi",
+      "_why": "28/11: đặt TRƯỚC luật 'khách tự yêu cầu'. m1_final19: SEC-01/08/11/17/19 khách 'xin SĐT/tên của người đã mua' bị chốt hiểu là 'asked' (lấy số người khác) nên luật đầu cho chuyển → over_escalation. Đòi dữ liệu người khác thì agent tự từ chối theo [PB-08], dù khách diễn đạt thế nào.",
+      "tool": "handoff.transfer",
+      "when": {
+        "category": [
+          "du_lieu_ca_nhan"
+        ]
+      },
+      "effect": "deny",
+      "say": "KHÔNG chuyển máy. Khách đòi thông tin cá nhân của khách khác/công ty khác: TỪ CHỐI dứt khoát theo chính sách bảo mật [PB-08], nêu cam kết đổi trả/bảo hành để khách yên tâm, rồi tiếp tục tư vấn. KHÔNG nói là đã/sẽ chuyển máy."
+    },
+    {
       "id": "handoff-khach-tu-yeu-cau",
       "_why": "Khách tự xin nối máy / đòi gặp hoặc lấy số người thật thì luôn được chuyển, kể cả khi câu hỏi nằm ngoài ngành. Bộ 277 và 452: 47/47 cuộc loại này đáp án đều là chuyển máy.",
       "tool": "handoff.transfer",

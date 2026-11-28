@@ -18,6 +18,8 @@ from monitoring.metrics import Registry
 from .customer_routes import router as customer_router
 from .customer_store import CustomerPortalStore
 from .incident_routes import router as incident_router
+from .call_routes import router as call_router
+from .channel_routes import domain_router as channel_domain_router, router as channel_router
 from .routes import router
 from .sessions import SessionStore
 from .staff_routes import router as staff_router, seed_demo_accounts
@@ -41,11 +43,22 @@ def create_app(pipeline=None, customer_db_path=None, kg_paths=None) -> FastAPI:
         if owned:
             app.state.pipeline = await asyncio.to_thread(_build_pipeline)     # dựng pipeline mở tiến trình MCP — không chạy trên vòng lặp sự kiện
             seed_demo_accounts(app.state.customer_store)
+            import threading
+            from src.channels import tts
+
+            # nạp VieNeu sẵn (~5 s) SAU khi các tiến trình MCP đã chạy, không tranh lúc khởi động
+            threading.Thread(target=tts.is_available, name="tts-warmup", daemon=True).start()
         yield
+        if owned:
+            # cuộc gọi/chat còn mở lúc tắt server = bị ngắt → chốt kiểu timeout để lần sau có Call Brief của cuộc đó
+            await asyncio.to_thread(app.state.pipeline.end_all_calls, "timeout")
         app.state.customer_store.close()
         if owned:
             await asyncio.to_thread(app.state.pipeline.close)
 
+    if pipeline is None:                        # máy chủ thật (không phải test tiêm pipeline): log JSON xoay vòng runs/logs/harness.jsonl
+        from src.common.json_log import setup_json_log
+        setup_json_log()
     app = FastAPI(title="Harness Agent Call Center API", lifespan=lifespan)
     app.state.pipeline = pipeline
     app.state.sessions = SessionStore()
@@ -64,10 +77,14 @@ def create_app(pipeline=None, customer_db_path=None, kg_paths=None) -> FastAPI:
     # Test tiêm pipeline (không truyền customer_db_path) dùng SQLite in-memory để tránh làm bẩn data/customer_portal.db
     portal_db = customer_db_path if customer_db_path is not None else (":memory:" if pipeline is not None else None)
     app.state.customer_store = CustomerPortalStore(db_path=portal_db)
+    if pipeline is None:                                   # server thật (không phải test tiêm pipeline)
+        app.state.customer_store.close_stale_calls()
     app.include_router(router)
     app.include_router(customer_router)
     app.include_router(staff_router)
     app.include_router(incident_router)
+    app.include_router(channel_router)
+    app.include_router(call_router)
     @app.middleware("http")
     async def _no_cache_ui(request: Request, call_next):
         resp = await call_next(request)
@@ -81,7 +98,7 @@ def create_app(pipeline=None, customer_db_path=None, kg_paths=None) -> FastAPI:
 
         @app.get("/", include_in_schema=False)
         def root():
-            return RedirectResponse(os.environ.get("DEFAULT_UI_PATH") or "/ui/")
+            return RedirectResponse(os.environ.get("DEFAULT_UI_PATH") or "/ui/customer/")
 
         @app.get("/customer", include_in_schema=False)
         def customer_portal():
@@ -98,7 +115,13 @@ def create_app(pipeline=None, customer_db_path=None, kg_paths=None) -> FastAPI:
         @app.get("/incidents", include_in_schema=False)
         def incidents_portal_alias():
             return RedirectResponse("/ui/incident/")
+    app.include_router(channel_domain_router)  # sau cùng: route "/{name}" chỉ bắt file zalo_verifier*.html
     return app
 
 
-app = create_app()
+def __getattr__(name):
+    # `uvicorn api.app:app` vẫn chạy; app (và DB thật) chỉ được dựng khi có người lấy `app`, không phải lúc import (test import không chạm DB)
+    if name == "app":
+        globals()["app"] = create_app()
+        return globals()["app"]
+    raise AttributeError(name)

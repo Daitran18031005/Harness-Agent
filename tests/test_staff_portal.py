@@ -299,7 +299,9 @@ class StaffPortalTest(unittest.TestCase):
         end_res = self.client.post(f"/api/staff/conversations/{cid}/end", json={"staff_name": "Lan Anh (Sale)"})
         self.assertEqual(end_res.status_code, 200, end_res.text)
         self.assertEqual(end_res.json()["handoff_status"], "ended")
-        self.assertEqual(end_res.json()["system_message"]["content"], "Lan Anh (Sale) đã kết thúc hỗ trợ.")
+        # chat: trả lại cho AI (cuộc chat vẫn mở), không "kết thúc hỗ trợ" như cuộc gọi
+        self.assertTrue(end_res.json()["system_message"]["content"].startswith("Lan Anh (Sale) đã chuyển lại cho Trợ lý AI."))
+        self.assertFalse(end_res.json()["ended"])
 
         blocked_reply = self.client.post(f"/api/staff/conversations/{cid}/reply", json={"message": "Thêm câu nữa"})
         self.assertEqual(blocked_reply.status_code, 409)
@@ -366,10 +368,10 @@ class StaffPortalTest(unittest.TestCase):
 
         # Demo seed idempotent + Staff tra đơn theo SĐT
         s1 = self.client.post("/api/staff/demo/seed").json()
-        self.assertEqual(s1["counts"], {"active": 1, "ended": 1, "all": 2})
+        self.assertEqual(s1["counts"], {"active": 1, "ended": 1, "ai": 0, "all": 2})
         s2 = self.client.post("/api/staff/demo/seed").json()
         self.assertEqual(s2["seeded"], [])
-        self.assertEqual(s2["counts"], {"active": 1, "ended": 1, "all": 2})
+        self.assertEqual(s2["counts"], {"active": 1, "ended": 1, "ai": 0, "all": 2})
 
         orders = self.client.get("/api/staff/orders", params={"phone": "0985003703"}).json()["orders"]
         self.assertTrue(any(o["order_id"] == "OD188213" for o in orders))

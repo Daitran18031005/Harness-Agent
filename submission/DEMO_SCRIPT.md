@@ -1,6 +1,6 @@
 # Kịch bản video demo (5–8 phút) — một khách, hai cuộc gọi
 
-> **Trạng thái:** video **chưa quay**. Kịch bản đã **chạy thử một lần với LLM thật** (2026-10-28, `gpt-4o-mini`, qua giao diện, trần 500 VND; tốn **168 VND** cho cả hai cuộc, 10 lượt). Cột "điểm cần chỉ ra" dưới đây là điều quan sát được ở lần chạy thử đó; câu chữ của agent thay đổi mỗi lần nên khi quay hãy dựa vào nội dung (tool, số liệu, thứ tự), không dựa vào từng chữ. Không có `OPENAI_API_KEY` thì chỉ chạy được nhánh rule-based.
+> **Trạng thái:** video **chưa quay**. **Chạy lại 27/11 qua API, LLM thật:** cuộc 1 (Lan, 3 lượt) và cuộc 2 (Hoa C001 có sẵn cuộc 1 trong DB seed, 5 lượt) đều đúng kịch bản; cuộc 2 tốn 253,7 VND. **Trước khi quay: chỉ mở MỘT server demo** — mỗi server nạp reranker Qwen3 ở cả tiến trình API lẫn `mcp-memory` (≈ 16 GB bộ nhớ ảo); hai server cùng lúc làm máy cạn bộ nhớ và `mcp-memory` sập (`Connection closed`). Máy yếu: đặt `VECTOR_BACKEND=tfidf`. Ở cuộc 1 agent không chủ động hẹn gọi lại khi khách nói "hỏi ông xã". Kịch bản đã **chạy thử một lần với LLM thật** (2026-10-28, `gpt-4o-mini`, qua giao diện, trần 500 VND; tốn **168 VND** cho cả hai cuộc, 10 lượt). Cột "điểm cần chỉ ra" dưới đây là điều quan sát được ở lần chạy thử đó; câu chữ của agent thay đổi mỗi lần nên khi quay hãy dựa vào nội dung (tool, số liệu, thứ tự), không dựa vào từng chữ. Không có `OPENAI_API_KEY` thì chỉ chạy được nhánh rule-based.
 
 ## Chuẩn bị
 
@@ -43,7 +43,7 @@ Bấm **Kết thúc cuộc gọi** → "Đã kết thúc và chốt bộ nhớ".
 | 4 | `Giao về số 12 đường Nguyễn Trãi, quận Thanh Xuân, Hà Nội, thanh toán COD` | agent **đọc lại đơn** (1 AirPure Y, 5.200.000 đ, giao cho Lan, SĐT, địa chỉ, COD) và xin xác nhận; vẫn chưa có đơn. **Giữ nguyên chữ "đường", "quận"**: lần chạy thử đầu gõ "số 12 Nguyễn Trãi, Thanh Xuân, Hà Nội" thì bộ nhận diện địa chỉ không nhận ra, agent hỏi lại địa chỉ rồi báo "chưa ghi nhận được" (hạn chế đã biết, xem cuối file) |
 | 5 | `Ok đúng rồi, đồng ý` | `order.create` chạy (`price_vnd` 5.200.000, COD); tab *Đơn hàng* hiện đơn OD600001; agent báo mã đơn, tổng, ngày giao dự kiến và "nhân viên sẽ gọi xác nhận" (đơn COD trên 2 triệu) |
 
-Nhấn mạnh: tại lượt 3–4 hệ thống **cố ý chưa tạo đơn** cho tới khi khách đồng ý rõ ràng. Độ trễ quan sát được: TTFT 2–6 s mỗi lượt (lượt đầu mỗi cuộc chậm nhất) — **chưa đạt mục tiêu 3 s**, đừng nói là đạt.
+Nhấn mạnh: tại lượt 3–4 hệ thống **cố ý chưa tạo đơn** cho tới khi khách đồng ý rõ ràng. Độ trễ quan sát khi chạy lại 27/11 (cấu hình số nộp, khách Hoa C001): TTFT 1,1–2,3 s mỗi lượt, cuộc 1 lượt đầu 3,1–3,3 s. Lần chạy 27/11 cho kết quả đúng từng điểm ở bảng trên: Call Brief nhận ra khách, mở đầu tiếp nối, không hỏi lại, lượt 3–4 chưa tạo đơn, lượt 5 `order.create` → OD600001, giao dự kiến 20/10.
 
 ## Cảnh 3 — Kết quả đo và giới hạn (6:00–7:30)
 

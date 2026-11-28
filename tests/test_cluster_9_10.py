@@ -402,7 +402,7 @@ class DemoDbSafetyTest(unittest.TestCase):
         from src.memory.sqlite_store import demo_db_path, PRODUCTION_DB_PATH
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("HARNESS_DB_PATH", None)
-            self.assertTrue(demo_db_path().endswith(os.path.join("data", "demo.db")))
+            self.assertTrue(demo_db_path().endswith(os.path.join("data", "team4shop.db")))
             self.assertNotEqual(os.path.normcase(demo_db_path()), os.path.normcase(PRODUCTION_DB_PATH))
         with mock.patch.dict(os.environ, {"HARNESS_DB_PATH": os.path.join(tempfile.gettempdir(), "x.db")}):
             self.assertEqual(demo_db_path(), os.path.abspath(os.path.join(tempfile.gettempdir(), "x.db")))

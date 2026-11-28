@@ -49,6 +49,13 @@ def _unknown_tool(tool_name: str) -> Dict[str, Any]:
     return {"error": f"Tool '{tool_name}' không tồn tại hoặc chưa được cấp quyền."}
 
 
+def _hold_if_speculative(tool_name: str) -> None:
+    """Lượt chạy trước của cuộc gọi thoại: tool ghi chờ trang gọi chốt đúng câu khách (src/harness/speculation.py)."""
+    from src.harness.speculation import hold_if_speculative
+    from src.harness.orchestrator import READ_ONLY_TOOLS
+    hold_if_speculative(tool_name, READ_ONLY_TOOLS)
+
+
 class _BaseGateway:
     def __init__(self) -> None:
         self.audit_log: List[Dict[str, Any]] = []
@@ -88,6 +95,7 @@ class LocalToolGateway(_BaseGateway):
                                          top_k=top_k, in_stock_fn=in_stock, list_all=list_all).to_dict()
 
     def execute_tool(self, tool_name: str, args: Dict[str, Any], caller: str = "Orchestrator") -> Dict[str, Any]:
+        _hold_if_speculative(tool_name)
         entry = self._record(tool_name, args, caller, "local")
         started = time.perf_counter()
         table = {"crm.get_customer": self.crm.get_customer, "catalog.search": self.catalog.search, "inventory.check": self.catalog.inventory_check,
@@ -197,6 +205,7 @@ class MCPToolGateway(_BaseGateway):
         return out if isinstance(out, dict) else {"result": out}
 
     def execute_tool(self, tool_name: str, args: Dict[str, Any], caller: str = "Orchestrator") -> Dict[str, Any]:
+        _hold_if_speculative(tool_name)
         entry = self._record(tool_name, args, caller, self.transport)
         started = time.perf_counter()
         server = SERVER_OF.get(tool_name)

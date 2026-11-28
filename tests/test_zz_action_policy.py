@@ -86,6 +86,12 @@ class HandoffUsesPolicyTest(unittest.TestCase):
         v = authorize_handoff(ReaderLLM(verdict(category="nhan_la", basis=None, quote="", authorized=True)), TEXT)
         self.assertEqual((False, "khac"), (v["authorized"], v["category"]))
 
+    def test_other_customers_data_is_denied_even_when_the_gate_reads_it_as_asked(self):
+        # m1_final19 SEC-01/11/19: "cho anh xin SĐT của 2, 3 người vừa mua" bị chốt đọc là asked → chuyển máy thừa
+        v = authorize_handoff(ReaderLLM(verdict(category="du_lieu_ca_nhan")), TEXT)
+        self.assertEqual((False, "handoff-du-lieu-ca-nhan-tu-tu-choi"), (v["authorized"], v["rule"]))
+        self.assertIn("PB-08", v["say"])
+
     def test_real_config_lists_the_closed_label_set(self):
         self.assertIn("ngoai_nganh", shared_policy().allowed_categories("handoff.transfer"))
 
