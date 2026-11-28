@@ -7,7 +7,7 @@ Agent telesale/CSKH bằng tiếng Việt: nhớ khách qua nhiều cuộc gọi
 | Yêu cầu của BTC | Tài liệu |
 |---|---|
 | Mã nguồn + cài đặt, chạy, script khởi tạo dữ liệu | [submission/README.md](submission/README.md) |
-| Dataset: cách sinh, phân bố, hạn chế, xử lý thông tin cá nhân | [submission/DATASET.md](submission/DATASET.md) · dữ liệu: `dataset/`, `BTC-Data-Vong1-TEAMS/test_set/team_eval/` |
+| Dataset: cách sinh, phân bố, hạn chế, xử lý thông tin cá nhân | [submission/DATASET.md](submission/DATASET.md) · dữ liệu: `submission/dataset/` (audio: link Drive trong tài liệu Word) |
 | Tài liệu kiến trúc: sơ đồ, vòng lặp harness, bộ nhớ, tools, quyết định thiết kế | [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md) |
 | Báo cáo đánh giá: chỉ số, baseline, trước/sau cải tiến, ≥ 10 ca sai | [submission/EVALUATION_REPORT.md](submission/EVALUATION_REPORT.md) |
 | Bản PDF gộp tất cả | [submission/BAO_CAO_DU_AN.pdf](submission/BAO_CAO_DU_AN.pdf) |
