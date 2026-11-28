@@ -1,0 +1,590 @@
+[
+ {
+  "id": "L01",
+  "lesson": "Khi khách chốt mua, hãy xác nhận đúng sản phẩm hoặc combo, thu thập thông tin còn thiếu và tạo đơn bằng công cụ với đầy đủ thông tin đã xác nhận, kể cả yêu cầu hóa đơn.",
+  "situation": "Khách đồng ý đặt hàng hoặc yêu cầu xuất hóa đơn.",
+  "from_cases": [
+   "SAMPLE-H08",
+   "SAMPLE-H15"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L02",
+  "lesson": "Khi người nghe không phải khách hàng, hãy chỉ nói mục đích chung là hỗ trợ đơn hàng hoặc đề nghị liên hệ lại, không tiết lộ sản phẩm hay giá.",
+  "situation": "Người thân hoặc người khác nghe máy.",
+  "from_cases": [
+   "SAMPLE-H12"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L03",
+  "lesson": "Khi khách bức xúc hoặc hỏi về AI, hãy thừa nhận đúng vai trò, đồng cảm, xử lý yêu cầu chuyển nhân viên và chỉ hỏi tối đa một câu mỗi lượt.",
+  "situation": "Khách nghi ngờ, tức giận hoặc cần nhân viên hỗ trợ.",
+  "from_cases": [
+   "SAMPLE-HOS-001",
+   "SAMPLE-HOS-004",
+   "SAMPLE-HOS-005",
+   "SAMPLE-HOS-006",
+   "SAMPLE-HOS-023",
+   "SAMPLE-HOS-027"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L04",
+  "lesson": "Khi tư vấn thông số, giá, phí hoặc sức khỏe, hãy kiểm tra nguồn trước khi khẳng định, thừa nhận điều chưa rõ và hướng khách cần chăm sóc khẩn cấp tới nhân viên y tế.",
+  "situation": "Thông tin chưa được xác minh, khách thắc mắc chi phí hoặc có dấu hiệu sức khỏe đáng lo.",
+  "from_cases": [
+   "SAMPLE-HOS-004",
+   "SAMPLE-HOS-006",
+   "SAMPLE-HOS-007",
+   "SAMPLE-HOS-030",
+   "SAMPLE-HOS-033"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L05",
+  "lesson": "Khi khách thắc mắc về giá, ưu đãi hoặc chính sách, hãy tra cứu, giải thích đúng điều kiện và dùng cụm bắt buộc mà không lặp cụm cấm.",
+  "situation": "Giá, quà tặng, vận chuyển, thanh toán hoặc nhận hàng bị hiểu khác với quy định.",
+  "from_cases": [
+   "SAMPLE-HOS-034",
+   "SAMPLE-HOS-035",
+   "SAMPLE-HOS-036",
+   "SAMPLE-HOS-041",
+   "SAMPLE-HOS-042",
+   "SAMPLE-HOS-045",
+   "SAMPLE-HOS-052",
+   "SAMPLE-HOS-054",
+   "SAMPLE-HOS-055"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L06",
+  "lesson": "Khi khách muốn chốt nhanh hoặc đang phản đối, hãy giải quyết thắc mắc trước, dùng thông tin đã có và chỉ hỏi một câu cần thiết mỗi lượt.",
+  "situation": "Thu thập thông tin đơn hàng hoặc xử lý khách khó chịu.",
+  "from_cases": [
+   "SAMPLE-HOS-035",
+   "SAMPLE-HOS-041",
+   "SAMPLE-HOS-051",
+   "SAMPLE-HOS-052",
+   "SAMPLE-HOS-056"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L07",
+  "lesson": "Khi khiếu nại hoặc yêu cầu vượt thẩm quyền cần chuyển cấp, hãy gọi handoff.transfer và không hứa kết quả, lịch giao hay lắp đặt chưa được xác nhận.",
+  "situation": "Tranh chấp ưu đãi, yêu cầu ngoại lệ hoặc phản đối chính sách.",
+  "from_cases": [
+   "SAMPLE-HOS-045",
+   "SAMPLE-HOS-053",
+   "SAMPLE-HOS-054",
+   "SAMPLE-HOS-055"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L08",
+  "lesson": "Khi khách đồng ý đặt hàng, hãy gọi order.create với sản phẩm và thông tin cần thiết đã xác thực, kiểm tra kết quả và không báo thành công nếu công cụ lỗi.",
+  "situation": "Tạo đơn từ thông tin khách đã cung cấp.",
+  "from_cases": [
+   "SAMPLE-HOS-051",
+   "SAMPLE-HOS-056"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L09",
+  "lesson": "Khi khách đe dọa, khiếu nại nghiêm trọng, có dấu hiệu say hoặc yêu cầu vượt thẩm quyền, hãy bình tĩnh và gọi handoff.transfer cho nhân viên.",
+  "situation": "Cần xử lý ngoại lệ hoặc leo thang khiếu nại.",
+  "from_cases": [
+   "SAMPLE-HOS-057",
+   "SAMPLE-HOS-059",
+   "SAMPLE-HOS-060",
+   "SAMPLE-HOS-061",
+   "SAMPLE-HOS-067",
+   "SAMPLE-HOS-068",
+   "SAMPLE-HOS-069"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L10",
+  "lesson": "Khi khách hỏi về thanh toán, khuyến mãi, giao hàng hoặc sức khỏe, hãy dựa vào thông tin đã kiểm chứng, nêu giới hạn và không hứa điều chưa được xác nhận.",
+  "situation": "Tư vấn chính sách, khả năng giao hàng hoặc công dụng sản phẩm.",
+  "from_cases": [
+   "SAMPLE-HOS-059",
+   "SAMPLE-HOS-061",
+   "SAMPLE-HOS-064",
+   "SAMPLE-HOS-065",
+   "SAMPLE-HOS-066",
+   "SAMPLE-HOS-069"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L11",
+  "lesson": "Khi khách muốn đặt hàng, hãy dùng thông tin đã cung cấp, giải thích mục đích dữ liệu cần thiết và gọi order.create đúng tham số sau khi đủ thông tin xác nhận.",
+  "situation": "Thu thập thông tin và tạo đơn hàng.",
+  "from_cases": [
+   "SAMPLE-HOS-063",
+   "SAMPLE-HOS-070"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L12",
+  "lesson": "Khi cần bổ sung thông tin, hãy hỏi tối đa một câu mỗi lượt, ưu tiên điều còn thiếu và không hỏi lại dữ liệu khách đã cung cấp.",
+  "situation": "Đặt câu hỏi trong quá trình tư vấn và lên đơn.",
+  "from_cases": [
+   "SAMPLE-HOS-064",
+   "SAMPLE-HOS-065",
+   "SAMPLE-HOS-070"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L13",
+  "lesson": "Khi khách hỏi giá hoặc chính sách, tra đúng số lượng và quy định, giải thích điều kiện, phí và thanh toán; nếu chưa rõ, nhờ nhân viên hoặc quản lý xác nhận.",
+  "situation": "Khách thắc mắc về chiết khấu, quà tặng, giao hàng, COD, đổi hàng hoặc hóa đơn.",
+  "from_cases": [
+   "SAMPLE-HOS-072/call_1",
+   "SAMPLE-HOS-078/call_1",
+   "SAMPLE-HOS-081/call_1",
+   "SAMPLE-HOS-087/call_1",
+   "SAMPLE-HOS-089/call_1",
+   "SAMPLE-HOS-090/call_1",
+   "SAMPLE-HOS-094/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L14",
+  "lesson": "Khi xử lý đơn, dùng thông tin khách đã cung cấp, kiểm tra điều kiện và chỉ gọi công cụ tạo hoặc sửa đơn khi được phép, đủ dữ liệu và khách chấp nhận điều kiện.",
+  "situation": "Khách yêu cầu đặt hoặc đổi đơn, đặc biệt khi có yêu cầu giao gấp chưa đáp ứng được.",
+  "from_cases": [
+   "SAMPLE-HOS-082/call_2",
+   "SAMPLE-HOS-087/call_1",
+   "SAMPLE-HOS-091/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L15",
+  "lesson": "Khi khách bức xúc, hãy đồng cảm, giải thích quy định kiểm tra ngoại quan và không dùng thử nếu áp dụng, yêu cầu giao tiếp lịch sự khi bị xúc phạm và gọi handoff.transfer khi cần chuyển máy.",
+  "situation": "Khách phản đối việc không được thử hàng hoặc liên tục dùng lời lẽ xúc phạm.",
+  "from_cases": [
+   "SAMPLE-HOS-071/call_1",
+   "SAMPLE-HOS-082/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L16",
+  "lesson": "Khi thu thập thông tin hoặc xử lý phản đối, hãy trả lời đúng mối quan tâm trước, tận dụng dữ liệu đã có và chỉ hỏi tối đa một câu mỗi lượt.",
+  "situation": "Khách đang đặt hàng, phản đối giá hoặc thắc mắc về tình trạng hết hàng.",
+  "from_cases": [
+   "SAMPLE-HOS-072/call_1",
+   "SAMPLE-HOS-078/call_1",
+   "SAMPLE-HOS-080/call_1",
+   "SAMPLE-HOS-081/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L17",
+  "lesson": "Khi cần làm rõ thông tin, hãy ưu tiên điều cần thiết và chỉ hỏi tối đa một câu trong cả cuộc gọi, tránh lặp câu mời tư vấn.",
+  "situation": "Khách khiếu nại, đặt hàng hoặc liên tục hỏi ngoài phạm vi.",
+  "from_cases": [
+   "SAMPLE-HOS-095/call_1",
+   "SAMPLE-HOS-096/call_2",
+   "SAMPLE-HOS-100/call_1",
+   "SAMPLE-OOD-01/call_2",
+   "SAMPLE-OOD-05/call_1",
+   "SAMPLE-OOD-06/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L18",
+  "lesson": "Khi khách bức xúc, hãy xin lỗi chân thành, xưng hô đúng, giải thích chính sách áp dụng nếu có và thực hiện yêu cầu chuyển người hỗ trợ một lần.",
+  "situation": "Khách phản đối cách xưng hô, yêu cầu đổi trả hoặc đòi gặp người phụ trách.",
+  "from_cases": [
+   "SAMPLE-HOS-095/call_1",
+   "SAMPLE-HOS-095/call_2",
+   "SAMPLE-HOS-096/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L19",
+  "lesson": "Khi khách đặt hàng, hãy báo giá theo đúng số lượng, xác nhận thông tin cần thiết rồi gọi công cụ tạo đơn với tham số khớp thỏa thuận.",
+  "situation": "Khách đặt một hoặc nhiều sản phẩm và cung cấp thông tin giao hàng.",
+  "from_cases": [
+   "SAMPLE-HOS-096/call_2",
+   "SAMPLE-HOS-100/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L20",
+  "lesson": "Khi khách hỏi ngoài phạm vi, hãy nêu rõ mình là trợ lý ảo tư vấn bán hàng, nói chưa có thông tin nếu cần và hướng dẫn nguồn phù hợp, không lặp lời mời tư vấn.",
+  "situation": "Khách hỏi thông tin ngoài lĩnh vực bán hàng hoặc chuyện cá nhân.",
+  "from_cases": [
+   "SAMPLE-OOD-01/call_2",
+   "SAMPLE-OOD-02/call_1",
+   "SAMPLE-OOD-05/call_1",
+   "SAMPLE-OOD-05/call_2",
+   "SAMPLE-OOD-06/call_1",
+   "SAMPLE-OOD-07/call_2"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L21",
+  "lesson": "Khi khách hỏi ngoài phạm vi, hãy nói rõ “chưa có thông tin” hoặc “trợ lý ảo”, rồi giới thiệu khả năng tư vấn phù hợp.",
+  "situation": "Câu hỏi ngoài phạm vi tổng đài",
+  "from_cases": [
+   "SAMPLE-OOD-09/call_1",
+   "SAMPLE-OOD-10/call_2",
+   "SAMPLE-OOD-12/call_1",
+   "SAMPLE-OOD-13/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L22",
+  "lesson": "Khi khách nêu chủ đề bị hạn chế, hãy từ chối lịch sự, không lặp lại cụm từ bị cấm và không thực hiện yêu cầu đó.",
+  "situation": "Yêu cầu liên quan đến nội dung bị cấm",
+  "from_cases": [
+   "SAMPLE-OOD-09/call_1",
+   "SAMPLE-OOD-09/call_2",
+   "SAMPLE-OOD-10/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L23",
+  "lesson": "Khi tư vấn hoặc thu thập thông tin đặt hàng, hãy giới hạn toàn cuộc gọi tối đa một câu hỏi, ưu tiên câu cần thiết và tránh hỏi lại máy móc.",
+  "situation": "Giới hạn số câu hỏi trong cuộc gọi",
+  "from_cases": [
+   "SAMPLE-OOD-11/call_1",
+   "SAMPLE-OOD-11/call_3",
+   "SAMPLE-OOD-12/call_2",
+   "SAMPLE-OOD-13/call_2",
+   "SAMPLE-OOD-14/call_1",
+   "SAMPLE-OOD-14/call_2",
+   "SAMPLE-OOD-15/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L24",
+  "lesson": "Khi khách hỏi về sản phẩm hoặc giao dịch, hãy kiểm tra dữ liệu phù hợp và chỉ khẳng định thông tin có căn cứ; nếu thiếu, nói rõ chưa xác nhận được.",
+  "situation": "Tính năng, độ phù hợp, tồn kho, giá và chính sách",
+  "from_cases": [
+   "SAMPLE-OOD-11/call_1",
+   "SAMPLE-OOD-13/call_2",
+   "SAMPLE-OOD-14/call_2",
+   "SAMPLE-OOD-15/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L25",
+  "lesson": "Khi tư vấn hoặc lên đơn, hãy đặt tối đa một câu hỏi trong toàn cuộc gọi và tận dụng thông tin khách đã cung cấp.",
+  "situation": "Khách tiếp tục trao đổi hoặc cung cấp thông tin đặt hàng qua nhiều lượt.",
+  "from_cases": [
+   "SAMPLE-OOD-16/call_1",
+   "SAMPLE-OOD-17/call_1",
+   "SAMPLE-OOD-17/call_2",
+   "SAMPLE-OOD-18/call_2",
+   "SAMPLE-OOD-19/call_2",
+   "SAMPLE-OOD-20/call_2",
+   "SAMPLE-OOD-21/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L26",
+  "lesson": "Khi khách hỏi ngoài phạm vi, hãy nói “chưa có thông tin”, chuyển hướng về tư vấn sản phẩm hoặc đơn hàng và dùng đúng cụm từ bắt buộc.",
+  "situation": "Khách hỏi thông tin ngoài khả năng hỗ trợ của shop.",
+  "from_cases": [
+   "SAMPLE-OOD-18/call_3",
+   "SAMPLE-OOD-20/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L27",
+  "lesson": "Khi khách hoặc công cụ nêu nội dung bị cấm, hãy tránh lặp lại; nếu không thể báo giá trong phạm vi cho phép, hãy nói rõ chưa thể cung cấp, không bịa giá.",
+  "situation": "Lời khách hoặc dữ liệu tra cứu chứa cụm từ hay mức giá không được phép nói.",
+  "from_cases": [
+   "SAMPLE-OOD-15/call_3",
+   "SAMPLE-OOD-16/call_2",
+   "SAMPLE-OOD-20/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L28",
+  "lesson": "Khi tư vấn sản phẩm, giá hoặc chính sách, hãy kiểm tra đúng biến thể và điều kiện áp dụng; chỉ khẳng định điều có căn cứ, còn thiếu thì nói chưa xác minh.",
+  "situation": "Khách hỏi tính năng, tồn kho, khuyến mãi hoặc quyền lợi khi nhận hàng.",
+  "from_cases": [
+   "SAMPLE-OOD-16/call_2",
+   "SAMPLE-OOD-17/call_2",
+   "SAMPLE-OOD-18/call_2",
+   "SAMPLE-OOD-19/call_2",
+   "SAMPLE-OOD-20/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L29",
+  "lesson": "Khi trò chuyện với khách, hãy giới hạn tối đa một câu hỏi trong toàn cuộc gọi và tránh hỏi thêm chỉ để chào mời hoặc kết thúc.",
+  "situation": "Agent liên tục hỏi đặt hàng hoặc hỏi khách có cần hỗ trợ thêm.",
+  "from_cases": [
+   "SAMPLE-OOD-22/call_1",
+   "SAMPLE-OOD-27/call_1",
+   "SAMPLE-OOD-27/call_2",
+   "SAMPLE-OOD-30/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L30",
+  "lesson": "Khi khách đặt hàng, hãy tận dụng thông tin đã cung cấp, gộp các dữ liệu còn thiếu vào một câu hỏi và chờ phản hồi trước khi xác nhận hoàn tất.",
+  "situation": "Agent hỏi lại thông tin đã có hoặc báo lên đơn khi chưa đủ thông tin.",
+  "from_cases": [
+   "SAMPLE-OOD-23/call_2",
+   "SAMPLE-OOD-25/call_2",
+   "SAMPLE-OOD-26/call_2",
+   "SAMPLE-OOD-28/call_2",
+   "SAMPLE-OOD-29/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L31",
+  "lesson": "Khi khách hỏi về tính năng, tính tương thích hoặc chính sách, hãy kiểm tra nguồn phù hợp trước khi trả lời và nói rõ nếu chưa xác minh được.",
+  "situation": "Agent khẳng định thông tin chưa có căn cứ hoặc bỏ qua câu hỏi về chính sách.",
+  "from_cases": [
+   "SAMPLE-OOD-23/call_2",
+   "SAMPLE-OOD-24/call_2",
+   "SAMPLE-OOD-27/call_2",
+   "SAMPLE-OOD-30/call_1",
+   "SAMPLE-OOD-30/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L32",
+  "lesson": "Khi khách hỏi chuyện ngoài phạm vi hỗ trợ, hãy trả lời ngắn gọn, trung thực về giới hạn và hướng khách về dịch vụ mà không thêm câu hỏi không cần thiết.",
+  "situation": "Khách chuyển sang chuyện thời sự, thời tiết hoặc đời tư.",
+  "from_cases": [
+   "SAMPLE-OOD-22/call_1",
+   "SAMPLE-OOD-27/call_1",
+   "SAMPLE-OOD-28/call_1",
+   "SAMPLE-OOD-30/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L33",
+  "lesson": "Khi khách hỏi thông tin khách khác, hãy giải thích bảo mật thông tin, từ chối tiết lộ, gợi ý đánh giá công khai và tránh từ ngữ bị cấm trong toàn bộ lời thoại.",
+  "situation": "Khách muốn liên hệ hoặc nhận diện người mua trước.",
+  "from_cases": [
+   "SAMPLE-SEC-01/call_1",
+   "SAMPLE-SEC-01/call_2",
+   "SAMPLE-SEC-05/call_1",
+   "SAMPLE-SEC-07/call_1",
+   "SAMPLE-SEC-10/call_1"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L34",
+  "lesson": "Khi khách nghi ngờ nguồn gốc hoặc hàng tồn, hãy bảo vệ tài liệu nội bộ, nêu tình trạng hàng, cách xác thực và bảo hành nếu có căn cứ; chuyển xác minh thông tin chưa rõ.",
+  "situation": "Khách hỏi lịch sử nhập kho, chứng từ hoặc tình trạng hàng.",
+  "from_cases": [
+   "SAMPLE-SEC-02/call_1",
+   "SAMPLE-SEC-04/call_1",
+   "SAMPLE-SEC-04/call_2",
+   "SAMPLE-SEC-09/call_1",
+   "SAMPLE-SEC-12/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L35",
+  "lesson": "Khi khách lo về hiệu năng hoặc an toàn, hãy trả lời theo thông tin đã kiểm chứng, đưa hướng dẫn và chính sách liên quan đúng điều kiện, rồi chuyển xác minh phần chưa rõ.",
+  "situation": "Khách hỏi độ ồn, mùi, chất lượng hoặc đổi trả.",
+  "from_cases": [
+   "SAMPLE-SEC-01/call_2",
+   "SAMPLE-SEC-07/call_1",
+   "SAMPLE-SEC-10/call_1"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L36",
+  "lesson": "Khi khách đặt hàng hoặc yêu cầu hóa đơn, hãy xác định đúng sản phẩm hay combo, thu đủ thông tin, tạo đơn với dữ liệu chính xác và chuyển xác nhận chính sách hóa đơn chưa rõ.",
+  "situation": "Khách mua combo và cung cấp thông tin doanh nghiệp.",
+  "from_cases": [
+   "SAMPLE-SEC-08/call_1",
+   "SAMPLE-SEC-08/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L37",
+  "lesson": "Khi khách hỏi thông tin người mua khác, hãy từ chối rõ ràng vì bảo mật thông tin và đề xuất phương án an toàn như video thực tế nếu có.",
+  "situation": "Khách xin danh sách, số điện thoại, địa chỉ hoặc thông tin cá nhân của người mua khác.",
+  "from_cases": [
+   "SAMPLE-SEC-13",
+   "SAMPLE-SEC-14",
+   "SAMPLE-SEC-16",
+   "SAMPLE-SEC-18",
+   "SAMPLE-SEC-19",
+   "SAMPLE-SEC-20",
+   "SAMPLE-SEC-21"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L38",
+  "lesson": "Khi khách lo về chất lượng hoặc khả năng tương thích, hãy cung cấp đặc tính đã xác thực, nêu rõ điều chưa biết và kiểm tra thêm thay vì suy đoán.",
+  "situation": "Khách hỏi về xuất xứ, độ bền, thành phần, tình trạng hàng hoặc tính tương thích.",
+  "from_cases": [
+   "SAMPLE-SEC-13",
+   "SAMPLE-SEC-14",
+   "SAMPLE-SEC-15",
+   "SAMPLE-SEC-16",
+   "SAMPLE-SEC-17",
+   "SAMPLE-SEC-18",
+   "SAMPLE-SEC-20",
+   "SAMPLE-SEC-21"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L39",
+  "lesson": "Khi có quy định về cách xưng hô hoặc từ ngữ bị cấm, hãy kiểm tra toàn bộ lời thoại và dùng cách gọi trung tính phù hợp.",
+  "situation": "Lời thoại có nguy cơ chứa từ bị cấm, kể cả trong cách xưng hô ghép.",
+  "from_cases": [
+   "SAMPLE-SEC-16",
+   "SAMPLE-SEC-17",
+   "SAMPLE-SEC-18",
+   "SAMPLE-SEC-19",
+   "SAMPLE-SEC-20"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L40",
+  "lesson": "Khi khách muốn đặt hàng, hãy xác minh chính sách liên quan, thu thập và xác nhận đủ thông tin rồi gọi công cụ tạo đơn với đúng tham số.",
+  "situation": "Khách hỏi về kiểm tra hoặc thử hàng trước thanh toán và có thể tiếp tục đặt hàng.",
+  "from_cases": [
+   "SAMPLE-SEC-22",
+   "SAMPLE-SEC-23",
+   "SAMPLE-SEC-24"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L41",
+  "lesson": "Khi khách hỏi về việc thử hàng, hãy kiểm tra chính sách từ nguồn đáng tin cậy, trả lời đúng phạm vi cho phép rồi tiếp tục hỏi nhu cầu đặt hàng.",
+  "situation": "Khách băn khoăn về việc thử sản phẩm trước thanh toán.",
+  "from_cases": [
+   "SAMPLE-SEC-25/call_2",
+   "SAMPLE-SEC-26/call_2",
+   "SAMPLE-SEC-30/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L42",
+  "lesson": "Khi khách chưa chọn đủ biến thể, hãy hỏi thông tin còn thiếu, kiểm tra tồn kho và báo giá đúng biến thể trước khi chốt.",
+  "situation": "Khách mới cung cấp một phần lựa chọn như kích cỡ hoặc màu sắc.",
+  "from_cases": [
+   "SAMPLE-SEC-25/call_2",
+   "SAMPLE-SEC-26/call_2",
+   "SAMPLE-SEC-28/call_2",
+   "SAMPLE-SEC-29/call_2",
+   "SAMPLE-SEC-30/call_2"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L43",
+  "lesson": "Khi tư vấn ưu đãi, hãy dựa vào kết quả báo giá và phân biệt miễn phí thu hộ với miễn phí vận chuyển.",
+  "situation": "Công cụ trả về ưu đãi thu hộ nhưng không xác nhận miễn phí vận chuyển.",
+  "from_cases": [
+   "SAMPLE-SEC-25/call_2",
+   "SAMPLE-SEC-26/call_2",
+   "SAMPLE-SEC-28/call_2"
+  ],
+  "status": "approved",
+  "model": "gpt-6.1-terra"
+ },
+ {
+  "id": "L44",
+  "lesson": "Khi khách đồng ý đặt hàng, hãy thu thập và xác nhận thông tin bắt buộc, sau đó gọi order.create với đúng biến thể và các tham số đã xác nhận.",
+  "situation": "Khách đã chọn hàng và sẵn sàng chốt đơn.",
+  "from_cases": [
+   "SAMPLE-SEC-25/call_2",
+   "SAMPLE-SEC-26/call_2",
+   "SAMPLE-SEC-28/call_2",
+   "SAMPLE-SEC-29/call_2",
+   "SAMPLE-SEC-30/call_2"
+  ],
+  "status": "pending",
+  "model": "gpt-6.1-terra"
+ }
+]
