@@ -1081,6 +1081,9 @@ class HarnessOrchestrator:
 
         final_response_text = guard_decision.sanitized_text if closing else self.order_gate.enforce_reply(guard_decision.sanitized_text, self._last_blocked(working_session_id))      # lượt chốt: không nối câu hỏi của gate (không còn ai trả lời)
         final_response_text = vault.unmask_text(final_response_text, caller_phone) if self._last_blocked(working_session_id) else final_response_text
+        if llm_handled and not closing:
+            final_response_text = self._critic_hard_rule(final_response_text, tool_calls_executed, profile, brief, turn, current_date, working_session_id)
+            final_response_text = self._pal_multi_unit_total(final_response_text, tool_calls_executed, brief, current_date)
         final_response_text = self._no_basis_reply(tool_calls_executed, brief) or final_response_text            # D: shortlist không có căn cứ → code dựng câu, không để LLM khẳng định "phù hợp"
         final_response_text = self._ensure_prior_contact_question(working_session_id, final_response_text, reading, brief)   # C: khách nói đã liên hệ mà chưa có lịch sử → chắc chắn có câu xin SĐT/tài khoản cũ
         final_response_text = self._ensure_identity_question(working_session_id, final_response_text, brief)               # SĐT dùng chung → chắc chắn có câu xin xác nhận tên
@@ -2563,6 +2566,65 @@ class HarnessOrchestrator:
         return info
 
     _SLOT_LABEL = {"room_area_m2": "diện tích phòng", "has_children": "trẻ nhỏ trong nhà", "budget_vnd": "ngân sách", "has_pets": "thú cưng"}
+
+    _AMOUNT_RE = re.compile(r"\d{1,3}(?:[.,]\d{3})+")
+
+    def _critic_hard_rule(self, text: str, tool_calls: List[Dict[str, Any]], profile: Dict[str, Any], brief: CallBrief,
+                          turn: NormalizedTurn, on: str, sid: str) -> str:
+        """CRITIC (Gou et al., ICLR 2024) — kiểm bản nháp bằng tool rồi sửa: sản phẩm agent báo giá ở lượt này VI PHẠM luật an toàn (slot_equals, vd nhà có
+        trẻ nhỏ mà máy không có khóa trẻ em) với điều khách đã nói trong cuộc → chạy lại shortlist với đủ tiêu chí; mẫu đứng đầu khác và thỏa luật → CODE dựng câu
+        từ dữ liệu tool (SAMPLE-01: giữ AirPure X sau khi khách nói có bé nhỏ, sai cả 3 lượt đo)."""
+        if self.retriever is None:
+            return text
+        quotes = [tc for tc in tool_calls if tc.get("name") == "pricing.get_quote" and (tc.get("args") or {}).get("sku")]
+        if not quotes or any(tc.get("name") == "product.shortlist" for tc in tool_calls):
+            return text
+        said = " ".join(self._customer_texts.get(sid, []) + [turn.normalized_text])
+        slots = {**self._known_slot_values(profile, brief), **{k: v for k, v in extract_easy_slots(said, turn.extracted_entities).items()
+                                                                if k in set(self.retriever.rules.slots())}}
+        sku = quotes[-1]["args"]["sku"]
+        item = next(iter(self.mcp.execute_tool("catalog.search", {"sku": sku}, caller="ProductInfo").get("items") or []), {})
+        attrs = item.get("attributes") or {}
+        broken = [r for r in self.retriever.rules.rules if r.slot_equals is not None and r.op == "eq" and slots.get(r.slot) == r.slot_equals
+                  and r.attribute in attrs and attrs[r.attribute] != r.value]
+        if not broken:
+            return text
+        res = self._run_shortlist({"category": item.get("category", "").split("/")[-1].replace("-", " ")}, profile, brief, turn, on, sid)
+        top = next(iter(res.get("items") or []), {})
+        if not top.get("sku") or top["sku"] == sku or not isinstance(top.get("final_price_vnd"), int):
+            return text
+        tool_calls.append({"name": "product.shortlist", "tool": "product.shortlist", "args": {"critic": True, **slots}, "result": res})
+        q_args = {"sku": top["sku"], "on": on, **({"customer_phone": brief.phone} if brief.phone and brief.phone != "UNKNOWN" else {})}
+        # báo giá THẬT của mẫu mới là lời gọi cuối lượt → sản phẩm đang bàn/bộ nhớ (product_advised, price_quoted) chuyển sang mẫu mới, lượt sau LLM không quay lại mẫu cũ
+        tool_calls.append({"name": "pricing.get_quote", "tool": "pricing.get_quote", "args": q_args,
+                           "result": self.mcp.execute_tool("pricing.get_quote", q_args, caller="HarnessOrchestrator")})
+        hon = brief.honorific or "anh/chị"
+        why = "; ".join(r.reason for r in broken)
+        return (f"Dạ em xin điều chỉnh lại đề xuất: {item.get('name', 'mẫu vừa nêu')} không đáp ứng tiêu chí an toàn ({why}). "
+                f"Với nhu cầu của {hon}, em đề xuất {top['name']} giá {_money(top['final_price_vnd'])}. {hon[:1].upper() + hon[1:]} có muốn em tư vấn thêm về mẫu này không ạ?")
+
+    def _pal_multi_unit_total(self, text: str, tool_calls: List[Dict[str, Any]], brief: CallBrief, on: str) -> str:
+        """PAL (Gao et al., ICML 2023) — phép tính do code làm: lời agent có tổng = đơn giá × k (k ≥ 2) mà lượt chưa gọi pricing.quote_order, trong khi sản phẩm có KM
+        theo số lượng (`min_qty`/`use_quote_order`) → code gọi quote_order và thay số tổng bằng tổng thật (TEST-14: 15.380.000 thay vì 11.685.000)."""
+        if any(tc.get("name") == "pricing.quote_order" for tc in tool_calls):
+            return text
+        for tc in reversed(tool_calls):
+            r = tc.get("result") or {}
+            unit = r.get("final_price_vnd") if tc.get("name") == "pricing.get_quote" else None
+            if not isinstance(unit, int) or not any(p.get("reason") == "min_qty" or "use_quote_order" in str(p.get("reason"))
+                                                      for p in r.get("ineligible_promos") or []):
+                continue
+            for m in self._AMOUNT_RE.finditer(text):
+                val = int(re.sub(r"[.,]", "", m.group()))
+                k = val // unit if unit else 0
+                if k >= 2 and val == unit * k:
+                    args = {"lines": [{"sku": tc["args"]["sku"], "qty": k}], "on": on, **({"customer_phone": brief.phone} if brief.phone and brief.phone != "UNKNOWN" else {})}
+                    q = self.mcp.execute_tool("pricing.quote_order", args, caller="HarnessOrchestrator")
+                    if isinstance(q.get("total_vnd"), int) and q["total_vnd"] != val:
+                        tool_calls.append({"name": "pricing.quote_order", "tool": "pricing.quote_order", "args": args, "result": q})
+                        return text[:m.start()] + _money(q["total_vnd"]).rstrip("đ ") + text[m.end():]
+            return text
+        return text
 
     def _no_basis_reply(self, tool_calls: List[Dict[str, Any]], brief: CallBrief) -> Optional[str]:
         """D: lượt chỉ gọi `product.shortlist` mà kết quả `no_basis` (khách nêu thông tin nhưng KHÔNG tiêu chí nào áp dụng cho nhóm này) → CODE dựng câu trả lời từ dữ liệu tool
