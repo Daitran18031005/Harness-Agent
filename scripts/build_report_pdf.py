@@ -10,11 +10,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUB = os.path.join(HERE, "submission")
 PARTS = [  # (tiêu đề phần, file)
     ("Phần 1 — Tổng quan & cài đặt", "README.md"),
-    ("Phần 2 — Kiến trúc: tổng quan", "architecture_docs/README.md"),
-    ("Phần 2.1 — Hệ thống & vòng lặp harness", "architecture_docs/01_SYSTEM_AND_HARNESS_LOOP.md"),
-    ("Phần 2.2 — Thiết kế bộ nhớ", "architecture_docs/02_MEMORY_DESIGN.md"),
-    ("Phần 2.3 — Danh mục tool", "architecture_docs/03_TOOL_CATALOG.md"),
-    ("Phần 2.4 — Quyết định thiết kế", "architecture_docs/04_DESIGN_DECISIONS.md"),
+    ("Phần 2 — Kiến trúc", "ARCHITECTURE.md"),
     ("Phần 3 — Dataset", "DATASET.md"),
     ("Phần 4 — Báo cáo đánh giá", "EVALUATION_REPORT.md"),
 ]

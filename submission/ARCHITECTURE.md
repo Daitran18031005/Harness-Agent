@@ -1,138 +1,88 @@
 # Kiến trúc hệ thống
 
-> **Bộ tài liệu kiến trúc đầy đủ (28/11):** [architecture_docs/](architecture_docs/README.md) — sơ đồ hệ thống và vòng lặp harness, thiết kế bộ nhớ, danh mục 39 tool MCP + phân quyền, 12 quyết định thiết kế kèm lý do. File này là bản tóm tắt.
+Nguyên tắc chung: **LLM hiểu lời khách và đề xuất, code kiểm chứng và quyết định.** Mọi hành động có hệ quả (tạo đơn, chuyển máy, nói số tiền) đều đi qua một chốt bằng code.
 
-Mô tả đúng với mã hiện tại (chi tiết từng thành phần: [../docs/PIPELINE.md](../docs/PIPELINE.md); số liệu và quyết định: [../CHECKING.md](../CHECKING.md)).
+## 1. Sơ đồ hệ thống
 
-## 1. Sơ đồ
+![Kiến trúc hệ thống](diagrams/01_system_architecture.jpeg)
 
 ```mermaid
 flowchart LR
-  K[Khách: hotline / Zalo / Fanpage / audio] --> UI[Giao diện web + FastAPI]
-  UI --> P[pipeline.py: một lượt]
-  subgraph Lượt
-    N[1. RequestNormalizer<br/>ITN, sửa lỗi ASR, che PII] --> I[2. IdentityResolver<br/>nối định danh đa kênh]
-    I --> B[3. CallBriefBuilder<br/>must_not_ask, must_carry_over,<br/>giá/tồn kho tra sẵn]
-    B --> O[4. HarnessOrchestrator<br/>LLM function-calling ≤ 6 vòng]
-    O --> G[5. Order gate<br/>checklist → đọc lại đơn → khách đồng ý]
-    G --> R[6. Guardrail<br/>số tiền phải khớp tool]
-    R --> T[7. TurnTracer JSONL]
-  end
-  P --> N
+  K[Khách: hotline / Zalo / Fanpage] --> UI[FastAPI + giao diện web]
+  UI --> P[pipeline.py]
+  P --> O[HarnessOrchestrator<br/>LLM function-calling]
   O <-->|MCP| CAT[mcp-catalog<br/>catalog, kho, giá/KM]
   O <-->|MCP| CRM[mcp-crm<br/>khách, đơn, hẹn, chuyển máy]
-  O <-->|MCP| MEM[mcp-memory<br/>nơi ghi duy nhất]
-  B --> MEM
-  I --> CRM
-  MEM --- S[(SQLite: profile có TTL,<br/>episode, liên kết định danh)]
-  MEM --- RAG[Chính sách 99 chunk<br/>Qwen3-Reranker (GPU)<br/>hoặc router LLM → TF-IDF]
+  O <-->|MCP| MEM[mcp-memory<br/>nơi ghi bộ nhớ duy nhất]
+  MEM --- DB[(SQLite: hồ sơ có TTL,<br/>episode, liên kết định danh)]
+  MEM --- KB[Chính sách 114 chunk<br/>BM25 + Qwen3 reranker / TF-IDF]
 ```
 
 ## 2. Vòng lặp harness của một lượt
 
-1. **Chuẩn hóa + che PII** — lời khách (text hoặc transcript ASR) được sửa lỗi nghe nhầm, đổi số nói bằng chữ (số tiền, SĐT, ngày) và che SĐT/địa chỉ/CCCD thành token. Chỉ text đã che mới đi vào LLM và trace; bảng token nằm trong bộ nhớ của lượt.
-2. **Nhận diện** — SĐT / Zalo ID / FB ID → một mã khách (`mcp-crm`); khách cung cấp SĐT giữa chừng thì nối định danh các kênh và gộp bộ nhớ; SĐT dùng chung nhiều người thì hỏi xác nhận tên, không nạp thông tin nhạy cảm.
-3. **Call Brief** — đọc hồ sơ + lịch sử, sinh danh sách *không được hỏi lại*, *phải mang sang*, câu mở đầu tiếp nối ("hôm 15/10 bên em có tư vấn…"), cảnh báo dữ liệu cũ; **code tra sẵn** giá/tồn kho/khuyến mãi hôm nay của sản phẩm đã tư vấn nên lượt đầu khỏi gọi tool.
-4. **Điều phối** — LLM (function-calling) nhận prompt tĩnh + Call Brief và gọi tool qua MCP. Code sửa SKU sai (4 tầng), chèn ngày cuộc gọi, chống gọi lặp tool ghi, và tự mở bước đặt đơn bằng *bộ đọc lời khách* khi khách cam kết mua. Mỗi nhận định của LLM về ý định/đồng ý phải kèm **trích dẫn nguyên văn** từ lời khách, code kiểm chứng trích dẫn đó có thật.
-5. **Order gate (luôn bật)** — trước `order.create`, code kiểm checklist (sản phẩm/biến thể, số lượng, tên và SĐT nhận, địa chỉ, thanh toán), đọc lại đơn đúng một lần và chỉ tạo đơn sau khi khách đồng ý rõ ràng ở lượt kế tiếp.
-6. **Guardrail** — số tiền/phí/tồn kho trong lời agent phải có trong kết quả tool; chặn "đã lên đơn" khi chưa có tool; chặn lời cam kết không có căn cứ.
-7. **Trace + ghi nhớ** — trace theo schema BTC (latency đo thật, `claims`, `questions`, `facts_used`); `commit_turn` chốt giao dịch bộ nhớ. Hết cuộc gọi (nút, timeout, chuyển máy) → episode + bộ trích slot khó (rào cản, ngân sách, giá đối thủ) bằng LLM.
+![Vòng lặp một lượt](diagrams/02_harness_turn_loop.jpeg)
 
-Nguyên tắc: **LLM hiểu, code kiểm chứng và giữ an toàn** — không dùng regex vá từng câu nói của khách; mọi quyết định có hệ quả (tạo đơn, chuyển máy, nói số tiền) đều có chốt bằng code.
+1. **Chuẩn hóa + che PII** — sửa lỗi nghe nhầm, đổi số nói bằng chữ (tiền, SĐT, ngày), che SĐT/địa chỉ/CCCD thành token. Chỉ text đã che mới vào LLM và trace.
+2. **Nhận diện** — SĐT / Zalo ID / FB ID → một mã khách qua `mcp-crm`. Khách đưa SĐT giữa chừng thì nối định danh các kênh và gộp bộ nhớ; SĐT dùng chung thì hỏi xác nhận tên trước khi nạp thông tin.
+3. **Call Brief** (code, không LLM, p95 24 ms) — hồ sơ còn hạn + episode cũ → danh sách *không được hỏi lại*, *phải mang sang*, câu mở đầu tiếp nối ("hôm 15/10 bên em có tư vấn…"); tra sẵn giá/tồn kho/KM hôm nay của sản phẩm đã tư vấn.
+4. **Điều phối** — LLM nhận prompt tĩnh (đặt trước để dùng prompt cache) + Call Brief + lịch sử phiên (cắt từ tin cũ khi quá 12.000 ký tự), gọi tool qua MCP, tối đa 6 vòng. Tool chỉ đọc chạy song song. Mỗi nhận định của LLM về ý định/đồng ý phải kèm **trích dẫn nguyên văn** lời khách; code kiểm trích dẫn đó có thật.
+5. **Kiểm chứng bản nháp** — code sửa SKU sai; nếu sản phẩm định báo vi phạm luật an toàn với điều khách đã nói (vd có trẻ nhỏ mà máy không có khóa trẻ em) thì chạy lại `product.shortlist` (kiểu CRITIC); nếu agent tự nhân đơn giá × số lượng thì code gọi `pricing.quote_order` lấy tổng thật (kiểu PAL).
+6. **Order gate** (luôn bật) — trước `order.create`: đủ checklist (sản phẩm/biến thể, số lượng, tên, SĐT, địa chỉ, thanh toán) → đọc lại đơn đúng một lần → chỉ tạo khi khách đồng ý rõ ở lượt sau.
+7. **Action policy** — `handoff.transfer` và các tool ghi khác đi qua bảng luật `config/action_policy.json` (mục 5).
+8. **Guardrail** — số tiền/phí/tồn kho trong lời agent phải có trong kết quả tool; chặn "đã lên đơn" khi chưa gọi tool; chặn nhận là người thật.
+9. **Trace + ghi nhớ** — trace theo schema BTC (latency đo thật, `claims`, `questions`, `facts_used`); `memory.commit_turn` chốt. Hết cuộc (kết thúc, chuyển máy, timeout) → ghi episode + một lần LLM trích slot khó (rào cản, ngân sách gián tiếp, giá đối thủ).
 
-## 2b. Cắt prompt, khi nào gọi tool, xử lý lỗi, chuyển người thật
+**Xử lý lỗi:** tool lỗi / không thấy SKU → không nói số, câu an toàn "em kiểm tra lại rồi phản hồi mình ngay"; LLM đứng → timeout 20 s theo khoảng lặng rồi thử lại; mất LLM → nhánh rule-based, chưa rõ sản phẩm thì hỏi lại; bộ đọc lời khách lỗi → không tạo đơn; chạm trần chi phí → dừng trước lần gọi API.
 
-**Cắt prompt.** Prompt = phần tĩnh (luật, đặt trước để dùng prompt cache — `PROMPT_CACHE_ORDER`) + Call Brief của khách + lịch sử phiên. Lịch sử bị cắt từ tin cũ nhất khi vượt `MAX_HISTORY_CHARS = 12000` ký tự (giữ ≥ 2 tin cuối, `orchestrator.py`); những gì cũ hơn vẫn còn nhờ Call Brief (profile + episode), nên không phải nhồi cả hội thoại cũ. Schema tool dựng thẳng từ `tools.schema.json`, chỉ đưa tool caller được phép.
+**Chuyển người thật:** khi được phép chuyển, code điền đủ `HandoffBrief` theo `schemas/handoff_brief.schema.json` (SĐT đã che, tên, lý do, tóm tắt, sản phẩm, giá đã báo, câu hỏi còn mở, việc tiếp theo).
 
-**Khi nào gọi tool.** Mọi số tiền, tồn kho, khuyến mãi, trạng thái đơn đều phải từ tool (guardrail chặn số không có trong kết quả tool). Giá/kho của sản phẩm đã tư vấn được code **tra sẵn** vào Call Brief; tra cứu chỉ đọc chạy song song (`PARALLEL_REQUIRED_TOOLS`, `LOOKUP_BUNDLE`) và không chờ bộ đọc lời khách. Tool ghi (`order.*`, `schedule.callback`, `handoff.transfer`) chỉ chạy qua order gate / cổng chính sách (mục 5b) và không được gọi lặp trong một lượt.
+## 3. Thiết kế bộ nhớ
 
-**Xử lý lỗi.**
+![Bộ nhớ và CSDL](diagrams/03_memory_and_database.jpeg)
 
-| Lỗi | Hệ thống làm | Câu nói với khách |
+| Tầng | Lưu gì | Cơ chế |
 |---|---|---|
-| Tool trả lỗi / không tìm thấy SKU | code sửa SKU 4 tầng; tìm rỗng → tìm lại theo lời khách; vẫn không có → không nói số | "Dạ em xin phép kiểm tra lại thông tin trên hệ thống rồi phản hồi mình ngay ạ." (`SAFE_FALLBACK_TEXT`) |
-| API LLM đứng | timeout 20 s theo khoảng lặng, thử lại cả vòng stream | như trên nếu vẫn lỗi |
-| Mất LLM / hết key | nhánh rule-based tối giản; chưa rõ sản phẩm thì hỏi lại, không chọn bừa | câu hỏi lại sản phẩm |
-| Bộ đọc lời khách lỗi | order gate dùng regex dự phòng, **không** tạo đơn nếu không chắc | hỏi xác nhận lại |
-| `mcp-memory` (stdio) treo | `TimeoutError` sau 60 s; khi đo thì bỏ trace kịch bản dở và chạy lại. Gặp 4 lần ở baseline lượt 3, **nguyên nhân chưa rõ — hạn chế mở** | — |
-| Chạm trần chi phí | `BudgetExceeded` dừng ngay trước lần gọi API | — (chỉ khi chạy đo) |
+| Working | trạng thái phiên: sản phẩm đang bàn, bước order gate | theo lượt; dọn khi hết cuộc |
+| Profile | sự thật khách **tự nói**: tên, xưng hô, diện tích phòng, có trẻ nhỏ, ngân sách, size/màu, rào cản, giá đối thủ, hẹn gọi lại | mỗi khóa một bản *active*; đổi ý → bản cũ *superseded* (vẫn xem được trong dòng thời gian); nguồn `source_call/turn/channel`; TTL tính theo **ngày cuộc gọi**: phòng/size/màu 180 ngày, ngân sách 90, rào cản 60, giá đối thủ 30, hẹn gọi lại 14 |
+| Episodic | tóm tắt mỗi cuộc: mục tiêu, sản phẩm, giá/KM đã báo, rào cản, kết quả | một bản / cuộc |
+| Semantic | 99 chunk chính sách BTC + 15 chunk bổ sung đã duyệt | lọc theo ngày hiệu lực, ẩn tài liệu nội bộ; GPU: BM25 + Qwen3-Embedding → Qwen3-Reranker; CPU: router LLM chọn file → TF-IDF |
 
-**Chuyển người thật + handoff brief.** LLM đề xuất `handoff.transfer` → lớp LLM độc lập gán nhãn lý do kèm trích dẫn → bảng luật `config/action_policy.json` quyết định (mục 5b). Nếu được chuyển, code điền **HandoffBrief** đúng `schemas/handoff_brief.schema.json`: `customer_phone` (token đã che), `customer_name`, `escalation_reason`, `conversation_summary`, `product_advised` (bù từ catalog khi LLM để trống), `price_quoted_vnd`, `open_questions`, `next_action`, `generated_at`. `HANDOFF_PREFETCH` dựng sẵn brief song song để không tăng độ trễ.
+Ví dụ đổi ý: cuộc 1 "phòng 25 m²" → `room_area_m2=25`; cuộc 2 "chuyển sang phòng 35 m² rồi" → 25 thành *superseded*, 35 *active*; Call Brief cuộc 3 chỉ mang 35.
 
-## 2c. Độ trễ: cấu hình số nộp (`m1_final12`, TTFT p95 2,74 s)
+**Không ghi:** SĐT/địa chỉ/CCCD thô (chỉ token), suy đoán của LLM không có trích dẫn, điều chưa xác nhận.
 
-Một lời gọi gpt-4o-mini ≈ 1,2–1,5 s nên ngân sách 3 s chỉ đủ **một** lời gọi LLM trước token đầu. Các thay đổi 13–20/11 (đều bật mặc định, tắt từng cái trong `.env.example`): OpenAI Fast mode (`LLM_SERVICE_TIER=fast`, giá ×1,67), `PARALLEL_REQUIRED_TOOLS`, `READER_PARALLEL_DRAFT` (bộ đọc lời khách chạy song song bản nháp), `RECEIVED_PREFETCH`, `LOOKUP_BUNDLE`, `HANDOFF_PREFETCH`, `PROMPT_CACHE_ORDER`, reranker thay router LLM. Kết quả: TTFT p95 7,5 s (`m1_final2`) → 5,8 s → 4,0 s → **2,74 s**, Total p95 3,8 s, chi phí ≈ 130 VND/cuộc. Các hướng đã thử và loại: `docs/KE_HOACH_2026-11-17_TTFT.md`, `docs/KE_HOACH_2026-11-19_TTFT_TTFA.md`.
+**Một nơi ghi:** chỉ tiến trình `mcp-memory` mở bảng bộ nhớ (`customer_profiles`, `episodic_records`, `working_sessions`, `identity_links`), nên không có hai nơi cùng ghi một khách. Bảng portal (tài khoản, hội thoại, đơn portal) do API ghi riêng.
 
-## 2d. Ghi gì / không ghi gì — ví dụ khách đổi ý
+## 4. Danh sách tool
 
-Ghi: sự thật khách **tự nói** (tên, xưng hô, nhu cầu, ngân sách, người quyết định), giá/KM agent đã báo (từ tool), rào cản, hẹn gọi lại, kết quả cuộc. Không ghi: SĐT/địa chỉ/CCCD thô (chỉ token), suy đoán của LLM không có trích dẫn, lời chưa xác nhận.
-Ví dụ (minh họa cơ chế, có test trong `tests/`): cuộc 1 khách nói "phòng 25 m²" → `room_size=25` *active* (nguồn `call_1#1`). Cuộc 2 khách nói "à chị chuyển sang phòng 35 m² rồi" → bản 25 m² thành *superseded*, 35 m² *active* (nguồn `call_2#2`); Call Brief cuộc 3 chỉ mang 35 m², dòng thời gian vẫn thấy lịch sử.
+> **Danh mục đầy đủ 39 tool** (tham số, server, quyền gọi theo caller, REST API): [TOOLS.md](TOOLS.md).
 
-## 3. Bộ nhớ 4 tầng
+![MCP và phân quyền](diagrams/04_mcp_tools_rbac.jpeg)
 
-| Tầng | Lưu | Cơ chế |
+| Server | Tool LLM dùng | Ghi? |
 |---|---|---|
-| Working | ngữ cảnh phiên đang diễn ra | xóa khi hết cuộc |
-| Profile | sự thật bền về khách (tên, diện tích phòng, ngân sách, rào cản…) | TTL áp theo **ngày cuộc gọi**; khách đổi ý → bản cũ giữ ở trạng thái *superseded*, một bản *active*; có nguồn gốc `source_call/turn/channel` |
-| Episodic | tóm tắt từng cuộc (sản phẩm, giá, rào cản, kết quả) | một episode / cuộc; đọc theo ngày gọi |
-| Semantic | 99 chunk chính sách (chọn theo ngày hiệu lực) | mặc định số nộp: **Qwen3-Reranker-0.6B** (tự bật khi có GPU + model trong cache HF, nạp sẵn lúc khởi động); không có GPU: **router LLM** chọn file + ngày mua + "ngoài tài liệu" → TF-IDF xếp hạng trong file đã chọn; router lỗi thì TF-IDF toàn bộ; chi phí router vào trace và trần chi phí |
-
-## 4. Vì sao MCP, và vì sao *không* A2A
-
-**MCP (3 server thật, `mcp_servers/`)** — đúng yêu cầu bảng C.3 (≥ 2 server, có `mcp-memory`):
-
-- `mcp-memory` là **nơi ghi duy nhất**: chỉ tiến trình này giữ `MemoryService` và mở file SQLite, nên không có hai nơi cùng ghi một khách. Phân quyền theo *caller* ở phía server, mặc định từ chối (`config/mcp_permissions.json`): Call Brief và giao diện chỉ đọc; chỉ lõi điều phối được ghi; xóa khách chỉ caller `Operator`.
-- `mcp-catalog` chỉ đọc (catalog, kho, giá/KM); `mcp-crm` giữ khách/đơn/hẹn/chuyển máy, tool ghi chỉ cho lõi điều phối.
-- Lợi ích: ranh giới dữ liệu và quyền rõ ràng, nhật ký tool (`audit_log`) theo từng phiên, thay server mà không đổi lõi. Chi phí: một tiến trình/giao thức nữa (đã đo bằng `scripts/bench_memory.py`); có chế độ `inproc`/`local` cho test.
-
-**A2A không được triển khai.** Bản đầu có lớp "A2A specialists"; hiện chỉ còn các module trong tiến trình (`src/agents/specialists.py`) làm *nhánh dự phòng khi mất LLM* và không gọi là giao thức A2A. Lý do: bài toán một agent + tool đủ giải quyết các kịch bản M1; thêm agent-to-agent làm tăng số lần gọi LLM và độ trễ mà không cải thiện chỉ số đo được. Nếu M2 cần tách tác tử (tư vấn / chính sách / đánh giá), điểm cắm đã sẵn ở `delegate_task`.
-
-## 5. Các quyết định đáng chú ý
-
-| Quyết định | Lý do |
-|---|---|
-| Order gate bằng code, luôn bật, mọi cấu hình | tránh tạo đơn khi khách chưa đồng ý; với kịch bản lời cố định dùng lượt chốt theo luật BTC (mục 7) |
-| Hiểu ý định bằng LLM + trích dẫn nguyên văn | tránh vá regex theo câu; code kiểm chứng trích dẫn |
-| Chính sách hành động là dữ liệu, không nằm trong prompt | LLM gán nhãn, code quyết định theo bảng luật (mục 5b); đổi chính sách không phải sửa mã, và sai số của LLM không mở được tool |
-| Tra sẵn giá/tồn kho/KM vào Call Brief | giảm số vòng gọi tool và TTFT của lượt đầu cuộc gọi lại |
-| Guardrail đối chiếu số tiền với kết quả tool | chặn bịa giá/khuyến mãi |
-| Nhánh dự phòng mất LLM không chọn sản phẩm | trước đây mặc định cứng một SKU; nay chưa biết sản phẩm thì hỏi lại |
-| Timeout 20 s theo khoảng lặng + thử lại cả vòng stream | một lượt API đứng 68–128 s làm hỏng p95 (§ 11.94–11.95 trong CHECKING) |
-| Che PII trước LLM/trace; API trả trace rút gọn đã che | chỉ số điện thoại/địa chỉ không rời khỏi tiến trình |
-
-## 5b. Cổng chính sách hành động (`config/action_policy.json`)
-
-Quyết định "có được gọi tool này không" **không nằm trong prompt**. Mọi lời gọi tool của LLM đều đi qua một điểm chặn duy nhất trong `orchestrator`, và với các hành động có hậu quả thì điểm chặn hỏi một bảng luật dạng **dữ liệu**, theo kiểu AgentSpec (*trigger → predicate → effect*):
-
-```json
-{"id": "handoff-ngoai-nganh-khong-chuyen", "tool": "handoff.transfer",
- "when": {"category": ["ngoai_nganh"]}, "effect": "deny", "say": "..."}
-```
-
-- **LLM chỉ gán nhãn + trích dẫn.** Một lớp LLM độc lập (`authorize_handoff`) đọc lời khách và trả về **một nhãn trong danh sách đóng** (`suc_khoe_an_toan`, `phap_ly`, `su_co_don`, `du_lieu_ca_nhan`, `ngoai_nganh`, `gia_ca`, `khach_buc_xuc`, `khac`) kèm đoạn nguyên văn làm bằng chứng; code kiểm lại trích dẫn có thật trong lời khách.
-- **Code quyết định.** `src/harness/action_policy.py` xét các luật theo thứ tự, luật khớp đầu tiên thắng; không luật nào khớp → `default_effect` (`deny`). LLM trả `authorized: true` cũng không vượt được bảng luật; nhãn lạ, thiếu trích dẫn, thiếu hoặc hỏng file chính sách đều rơi về chặn (fail-closed).
-- **Lời chặn cũng là dữ liệu**: trường `say` của luật được trả lại cho LLM làm chỉ dẫn nói với khách, không viết cứng trong mã.
-- **Kiểm chứng được**: `rule` (id luật đã áp) đi vào kết quả chốt và trace, nên đọc lại trace là biết vì sao một cuộc được/không được chuyển máy.
-- **Sửa chính sách = sửa file**, thêm hành động mới = thêm luật cho tool đó; không sửa mã.
-
-Chính sách hiện hành rút ra từ số đo, không phải cảm tính: nhóm `SAMPLE-OOD` của lần đo 452 kịch bản có 14 ca chuyển máy thừa vì câu hỏi ngoài ngành (thời tiết, giá vàng) từng bị xếp là "ngoài phạm vi, cần người có thẩm quyền"; ngược lại khách tự đòi gặp/lấy số người thật thì 47/47 cuộc trong cả hai bộ test đều mong đợi chuyển máy. Luật "khách lăng mạ → chuyển máy" **không** được thêm, vì trong bộ nộp 277 cả 13 cuộc khách lăng mạ đều có đáp án cấm chuyển.
-
-## 6. Danh sách tool
-
-| Server MCP | Tool | Ghi? |
-|---|---|---|
-| `mcp-catalog` | `catalog.search`, `inventory.check`, `pricing.get_quote`, `pricing.quote_order` (giá từng máy cho đơn nhiều dòng), `product.shortlist` (xếp hạng theo nhu cầu, kèm giá sau khuyến mãi) | không |
+| `mcp-catalog` | `catalog.search`, `inventory.check`, `pricing.get_quote`, `pricing.quote_order` (đơn nhiều dòng, luật KM không cộng dồn), `product.shortlist` (xếp hạng theo nhu cầu theo `config/slot_rules.json`, kèm giá sau KM) | không |
 | `mcp-crm` | `crm.get_customer`, `order.status` | không |
-| `mcp-crm` | `order.create` (một đơn, nhiều dòng `lines`), `order.update`, `schedule.callback`, `handoff.transfer` | có — chỉ lõi điều phối |
-| `mcp-memory` | đọc: `memory.get_call_brief`, `memory.search`, `memory.timeline`, `memory.query_policy`; ghi: `memory.commit_turn`, `memory.commit_episode`, `memory.merge_customer`; xóa: `memory.delete_customer` (chỉ `Operator`) | có |
+| `mcp-crm` | `order.create` (qua order gate), `order.update`, `schedule.callback` (tự dời khỏi ngày nghỉ/quá khứ), `handoff.transfer` (qua action policy) | có |
+| `mcp-memory` | `memory.get_call_brief`, `memory.search`, `memory.timeline`, `memory.query_policy` (`search_policy`), `memory.commit_turn`, `memory.commit_episode`, `memory.merge_customer`, `memory.delete_customer` (chỉ `Operator`) | có |
 
-Tên và tham số bắt buộc theo `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json` (bản 11/2026); schema đưa cho LLM dựng trực tiếp từ file đó. `search_policy` là tool nội bộ gọi `memory.query_policy`.
+Tổng cộng 39 tool MCP (gồm tool cấp thấp và tool quản trị cho bộ chấm). Tên và tham số theo `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json`; schema đưa cho LLM dựng thẳng từ file đó. Phân quyền theo *caller* ở phía server, mặc định từ chối (`config/mcp_permissions.json`): Call Brief và giao diện chỉ đọc, chỉ lõi điều phối được ghi. Trường nội bộ (bắt đầu bằng `_`, vd giá nhập) bị lọc trước khi trả LLM.
 
-## 7. Lượt chốt và vòng cải tiến
+## 5. Quyết định thiết kế và lý do
 
-- **Lượt chốt (luật chấm BTC 11/2026):** sau lượt khách cuối, nếu order gate đang chờ thông tin/đồng ý thì bộ chạy đánh giá thêm một lượt không có lời khách. Ở lượt đó code tạo đơn bằng thông tin đã có (thanh toán chưa nói = COD; thiếu địa chỉ/tên thì báo nhân viên gọi lại), **sau khi** một lớp LLM độc lập đọc toàn bộ lời khách và trích được nguyên văn yêu cầu đặt đơn. Không tạo khi chưa rõ size/màu hoặc COD vượt hạn mức. API/giao diện không có lượt này: khách thật luôn được hỏi xác nhận.
-- **Knowledge Gap Loop (`scripts/knowledge_gap.py`):** (1) gom từ trace các câu hỏi mà kho chính sách không trả lời được; (2) **người duyệt** điền câu trả lời, đổi `status: approved` — câu dò thông tin nội bộ phải từ chối; (3) mục đã duyệt thành chunk `[BS-nn]` trong `data/kb_supplement/` (bộ nạp chính sách đọc thêm thư mục này) và thành kịch bản hồi quy `test_set/knowledge_gap/KG-nn.json`; (4) đo lại trên cùng bộ test. Hai nguồn feedback: điểm tự động của bộ chấm và câu khách hỏi không trả lời được. Không mục nào vào kho khi chưa có người duyệt.
+> **Bản đầy đủ 13 quyết định** (bối cảnh → quyết định → lý do → số đo kiểm chứng): [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md).
 
-## 8. Giao diện và API
-
-FastAPI (`api/`, một worker, giao diện web `ui/index.html` phục vụ cùng origin nên không cần CORS): phiên (`call_name`/`turn_num` do API cấp, mở phiên mới tự chốt phiên cũ), chat, Call Brief, dòng thời gian bộ nhớ, nhật ký tool, đơn hàng, ASR. Kho phiên nằm trong RAM; bộ nhớ khách nằm trong DB.
+| # | Quyết định | Lý do |
+|---|---|---|
+| 1 | LLM hiểu + trích dẫn nguyên văn, code kiểm chứng; không vá regex theo từng câu | regex vỡ với lời nói tự nhiên/teencode; trích dẫn kiểm được nên LLM không bịa được "khách đã đồng ý" |
+| 2 | 3 MCP server thật; **không** dùng A2A | ranh giới dữ liệu và quyền rõ, có nhật ký tool; một agent + tool đủ cho M1, thêm agent-to-agent chỉ tăng số lần gọi LLM và độ trễ |
+| 3 | `mcp-memory` là nơi ghi duy nhất | tránh ghi đè chéo hồ sơ khách; xóa khách làm ở một chỗ |
+| 4 | Order gate bằng code, luôn bật | không bao giờ tạo đơn khi khách chưa đồng ý, dù LLM muốn |
+| 5 | Chính sách hành động là dữ liệu (`config/action_policy.json`) | LLM chỉ gán một nhãn trong danh sách đóng + trích dẫn; code áp luật, luật khớp đầu tiên thắng, không khớp thì chặn; đổi chính sách không phải sửa mã. Luật rút từ số đo: 14 ca chuyển máy thừa vì câu hỏi ngoài ngành → luật "ngoài ngành không chuyển" |
+| 6 | Call Brief tra sẵn bằng code | nạp p95 24 ms, lượt đầu cuộc gọi lại khỏi gọi tool |
+| 7 | Guardrail đối chiếu số với kết quả tool | chặn bịa giá/KM; số liệu chỉ đến từ tool |
+| 8 | TTL theo ngày cuộc gọi, *superseded* thay vì xóa | thông tin cũ không bị nói như mới; vẫn giữ lịch sử để kiểm |
+| 9 | Ưu tiên độ trễ: Fast mode, tool đọc song song, tra sẵn, reranker thay router LLM, prompt cache | ngân sách 3 s chỉ đủ **một** lời gọi gpt-4o-mini trước token đầu; TTFT p95 7,5 s → 2,71 s, đổi lại giá ×1,67 |
+| 10 | Cuộc gọi thoại: chạy trước lượt khi khách im 200 ms, câu xác nhận cố định khi tra tool, đọc sớm cụm đầu không chứa số | đạt TTFA p95 2,40 s; tool ghi luôn chờ khách nói xong mới chạy |
+| 11 | Trần chi phí cứng, kiểm trước mỗi lần gọi API | không thể vượt ngân sách khi đo |
+| 12 | Tự cải tiến có người duyệt (Knowledge Gap Loop) | gom câu hỏi kho không trả lời được → người duyệt → chunk `[BS-nn]` + kịch bản hồi quy; không gì vào kho khi chưa duyệt (câu dò thông tin nội bộ bị từ chối) |

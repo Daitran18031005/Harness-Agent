@@ -1,0 +1,109 @@
+<meta charset="utf-8">
+<title>Kiến trúc Harness Agent</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: một cột tài liệu kỹ thuật, ba hình lớn cuộn ngang trên điện thoại, bảng tham chiếu file */
+:root{--bg:#f6f8f8;--fg:#17201f;--muted:#5b6b69;--line:#c9d4d2;--panel:#ffffff;--accent:#0b7a6e;--warn:#b5520c;
+--sans:"Be Vietnam Pro",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121817;--fg:#e3ecea;--muted:#93a5a2;--line:#33403e;--panel:#1a2321;--accent:#4fc7b6;--warn:#f0954d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121817;--fg:#e3ecea;--muted:#93a5a2;--line:#33403e;--panel:#1a2321;--accent:#4fc7b6;--warn:#f0954d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{text-wrap:balance;line-height:1.25}h1{font-size:2rem;margin:0 0 4px}h2{font-size:1.35rem;margin-top:48px}
+.meta{color:var(--muted);font-size:.9rem}p,li{max-width:70ch}
+code{font-family:var(--mono);font-size:.85em}
+figure{margin:20px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}
+figure svg{display:block;width:100%;min-width:820px;height:auto;color:var(--fg);font-family:var(--sans)}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.85rem;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:26px;height:0;border-top:2px solid var(--fg);vertical-align:middle;margin-right:6px}
+.legend .a::before{border-top-color:var(--accent)}.legend .d::before{border-top:2px dotted var(--muted)}.legend .w::before{border-top:2px dashed var(--warn)}
+svg .box{fill:var(--panel);stroke:var(--fg);stroke-width:1.2}
+svg .hot{fill:var(--panel);stroke:var(--accent);stroke-width:2}
+svg .gate{fill:var(--panel);stroke:var(--warn);stroke-width:2;stroke-dasharray:5 3}
+svg .frame{fill:none;stroke:var(--line);stroke-width:1.5}
+svg .t{font-size:13px;font-weight:600;fill:var(--fg)}svg .s{font-size:11px;fill:var(--muted)}
+svg .e{stroke:var(--fg);stroke-width:1.3;fill:none}svg .ea{stroke:var(--accent);stroke-width:1.6;fill:none}svg .ew{stroke:var(--warn);stroke-width:1.6;fill:none;stroke-dasharray:6 3}
+svg .mk-e{fill:var(--fg)}svg .mk-ea{fill:var(--accent)}svg .mk-ew{fill:var(--warn)}
+svg .ed{stroke:var(--muted);stroke-width:1.3;fill:none;stroke-dasharray:2 3}svg .mk-ed{fill:var(--muted)}svg .lt-ed{font-size:11px;fill:var(--muted)}
+svg .ft{font-size:12px;font-weight:600;fill:var(--muted)}svg .sep{stroke:var(--line)}svg .tn{font-size:12.5px;font-weight:700;fill:var(--fg);font-family:var(--mono)}
+svg .cc{font-size:11px;fill:var(--muted);font-family:var(--mono)}svg .ck{font-size:11px;fill:var(--accent);font-family:var(--mono)}
+svg .lb{fill:var(--panel)}svg .lt-e{font-size:11px;fill:var(--fg)}svg .lt-ea{font-size:11px;fill:var(--accent)}svg .lt-ew{font-size:11px;fill:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}th{color:var(--muted);font-weight:600}
+@page{size:A4 landscape;margin:12mm}
+@media print{body{background:#fff}main{max-width:none;padding:0}h2{break-after:avoid}
+figure{break-inside:avoid;overflow:visible;border:none;padding:0;margin:8px 0}
+figure svg{min-width:0}.tw{overflow:visible}ul,p{max-width:none}}
+@media print{.sec+.sec{break-before:page}.sec>h2{margin-top:0}
+figure svg{max-height:128mm}.sec:first-of-type figure svg{max-height:100mm}h1{font-size:1.5rem}.sec:first-of-type>p{font-size:.85rem;margin:4px 0}.sec:first-of-type figcaption{font-size:.8rem;margin-top:4px}.meta,.legend{margin-bottom:0}h1{margin-top:0}}
+</style>
+<main>
+<h1>Kiến trúc Harness Agent</h1>
+<div class="meta">Trợ lý tư vấn bán hàng qua tổng đài · mọi hộp và mũi tên dưới đây đối chiếu với mã tại commit <code>b0c213a</code> (28/11/2026); bảng cuối trang ghi file làm căn cứ.</div>
+<div class="legend"><span>luồng thường</span><span class="a">qua MCP / LLM</span><span class="w">đường code kiểm soát hành động</span><span class="d">liên kết logic, không có khóa ngoại</span></div>
+
+<section class="sec">
+<h2>1. Sơ đồ hệ thống</h2>
+<p>Ba loại kênh vào FastAPI: trang gọi hotline (ASR gipformer, TTS VieNeu chạy trong <code>call_routes</code>), webhook Zalo/Facebook (<code>channel_routes</code>) và trang web của khách và nhân viên. Lượt hội thoại đi vào <code>CallCenterHarnessPipeline</code>; tài khoản, hội thoại và log của trang web đi vào <code>CustomerPortalStore</code>. Pipeline gọi tool qua <code>MCPToolGateway</code> và gọi bộ nhớ qua <code>RemoteMemoryService</code>; mỗi MCP server là một tiến trình stdio riêng và tự kiểm quyền caller theo <code>config/mcp_permissions.json</code>, mặc định từ chối.</p>
+<figure>{{SVG1}}
+<figcaption>Hình 1. Portal và mcp-memory ghi chung file <code>data/team4shop.db</code> nhưng mỗi bên chỉ ghi bảng của mình (Hình 4). Chấm điểm dùng DB riêng <code>data/harness_memory.db</code> hoặc DB tạm. Dữ liệu sản phẩm, tồn kho, khuyến mãi, CRM là file JSON của BTC, chỉ đọc; đơn tạo trong lúc chạy nằm trong RAM của <code>mock_tools</code>. Prometheus lấy số từ hai nơi: <code>GET /metrics</code> của API và <code>trace_exporter</code> đọc file trace. <code>MCP_TRANSPORT=inproc</code> / <code>MEMORY_TRANSPORT=local</code> chạy chung tiến trình khi debug.</figcaption>
+</figure>
+</section>
+
+<section class="sec">
+<h2>2. Vòng lặp harness trong một lượt</h2>
+<p><code>pipeline._process</code> chạy ①–⑤. Trong ④, LLM chính đề xuất câu trả lời và lời gọi tool; code quyết định hành động có hậu quả và sửa bản nháp trước khi gửi khách.</p>
+<figure>{{SVG2}}
+<figcaption>Hình 2. Nét đứt cam là đường code giữ quyền quyết định: <code>order.create</code> chỉ chạy khi order gate cho; <code>handoff.transfer</code> chỉ chạy khi bảng luật <code>config/action_policy.json</code> cho (mặc định từ chối); khi bộ đọc báo khách chốt mua, <code>sync_gate()</code> ném <code>_GateTakeover</code> và code nhận lượt. Tool đọc, <code>order.update</code> và <code>schedule.callback</code> gọi thẳng.</figcaption>
+</figure>
+<ul>
+<li><b>Bộ đọc lời khách</b> chỉ chạy khi order gate bật và khách đang ở pha mua. Không có đơn nháp thì chạy song song LLM chính (giảm TTFT); có đơn nháp thì đọc trước, vì kết quả quyết định có gọi LLM hay không.</li>
+<li><b>Guardrail.check</b> kiểm: giá/KM bịa, số tiền không căn cứ, "không mất phí" sai, tự nhận đã lên đơn khi chưa gọi tool, báo hết hàng trái tồn kho, lộ giá vốn, tự nhận là người, che CCCD/số tài khoản, brief chuyển máy.</li>
+<li><b>CRITIC</b> (<code>_critic_hard_rule</code>) kiểm sản phẩm vừa báo giá bằng <code>product.shortlist</code>; <b>PAL</b> (<code>_pal_multi_unit_total</code>) bắt tổng nhiều máy phải do <code>pricing.quote_order</code> tính. Cả hai chỉ chạy khi LLM xử lý lượt và không phải lượt chốt.</li>
+<li><b>⑤</b> trace được ghi sau khi <code>SPEC_GATE</code> xác nhận đúng câu khách (lượt chạy trước của cuộc gọi thoại), rồi <code>commit_turn</code> chốt nhật ký ghi bộ nhớ.</li>
+</ul>
+</section>
+
+<section class="sec">
+<h2>3. Thiết kế bộ nhớ</h2>
+<p>Mỗi thành phần gọi bộ nhớ dưới tên caller riêng qua <code>RemoteMemoryService</code>. <code>mcp-memory</code> giữ <code>MemoryService</code> và kết nối SQLite duy nhất; ghi trong lượt được gom từ <code>begin_turn</code> tới <code>commit_turn</code> (hoặc <code>abort_turn</code>).</p>
+<figure>{{SVG3}}
+<figcaption>Hình 3. Vòng cải tiến (dưới) luôn qua người duyệt. Thiếu sót kiến thức đến từ hai nguồn: file trace (lệnh <code>knowledge_gap.py collect</code>) và log tool của từng hội thoại trên portal (trang Incident, <code>scan-gaps</code>). Cả hai dùng chung <code>knowledge_gap.apply</code> để ghi <code>data/kb_supplement</code> mà <code>policy_loader</code> nạp. Bài học chỉ vào system prompt khi <code>approved</code> và bật <code>LESSONS=on</code>.</figcaption>
+</figure>
+<ul>
+<li><b>Profile</b>: khách đổi ý thì bản cũ đánh dấu <code>superseded</code>, không xóa; TTL áp lúc đọc theo ngày cuộc gọi; mỗi fact giữ <code>source_call</code>, <code>source_turn</code>, <code>source_channel</code>.</li>
+<li><b>Episodic</b>: một episode cho mỗi (khách, session); <code>finalize_call</code> ghi ở 3 thời điểm end / handoff / timeout và trích slot khó bằng LLM chỉ trên phần hội thoại mới.</li>
+<li><b>Semantic KB</b>: 99 chunk từ <code>BTC-Data-Vong1-TEAMS/policy/*.md</code> cộng <code>data/kb_supplement</code>. <code>VECTOR_BACKEND</code> để trống: có GPU và model trong cache thì dùng Qwen3-Reranker và bỏ router; không thì router LLM chọn file rồi TF-IDF.</li>
+</ul>
+</section>
+
+<section class="sec">
+<h2>4. Cơ sở dữ liệu</h2>
+<p>Bản demo dùng một file SQLite <code>data/team4shop.db</code> (WAL; đổi đường dẫn bằng <code>HARNESS_DB_PATH</code>). Hai nhóm bảng có chủ ghi khác nhau: portal chỉ ghi bảng portal, <code>mcp-memory</code> chỉ ghi bảng bộ nhớ. Mỗi nhóm tự chạy migration khi mở DB: portal theo <code>schema_version</code>, bộ nhớ theo <code>PRAGMA user_version</code>.</p>
+<figure>{{SVG4}}
+<figcaption>Hình 4. Mũi tên liền là khóa ngoại thật (đều <code>ON DELETE CASCADE</code>), trỏ từ bảng con về bảng cha. Nét chấm là liên kết chỉ khớp theo giá trị: <code>customer_accounts.phone</code> chưa có khóa ngoại tới <code>customers.phone</code>; bảng bộ nhớ nối với portal qua <code>customer_id</code>; <code>identity_links</code> lưu băm SĐT nên không nối thẳng với <code>customers</code>.</figcaption>
+</figure>
+<ul>
+<li><b>Bảo mật:</b> mật khẩu băm scrypt; số tài khoản ngân hàng có cột che; bộ nhớ bật <code>PRAGMA secure_delete=ON</code> để xóa khách là ghi đè dữ liệu.</li>
+<li><b>Lưu giữ:</b> <code>working_sessions</code> bỏ dở quá 30 ngày bị xóa khi mở DB; hội thoại portal tự xóa sau <code>CONVERSATION_RETENTION_DAYS</code> (mặc định 365).</li>
+<li><b>Khóa ghi:</b> bộ nhớ giữ khóa ghi suốt một lượt, kể cả lúc chờ LLM; portal chờ tối đa 30 giây thay vì báo lỗi.</li>
+<li><b>Ràng buộc duy nhất:</b> mỗi (khách, key) chỉ có một fact đang dùng (<code>superseded=0</code>); mỗi (khách, session) chỉ có một episode.</li>
+</ul>
+</section>
+
+<h2>Tham chiếu mã</h2>
+<div class="tw"><table>
+<tr><th>Thành phần</th><th>File</th></tr>
+<tr><td>Kênh, ASR, TTS</td><td><code>api/app.py</code>, <code>api/call_routes.py</code>, <code>api/channel_routes.py</code>, <code>src/channels/offline_asr.py</code>, <code>src/channels/tts.py</code></td></tr>
+<tr><td>Pipeline ①–⑤</td><td><code>pipeline.py</code> (<code>__init__</code>, <code>_process</code>, <code>_wait_spec_then_commit</code>)</td></tr>
+<tr><td>Vòng lượt</td><td><code>src/harness/orchestrator.py</code> (<code>process_turn</code>, <code>sync_gate</code>, <code>_GateTakeover</code>, <code>_critic_hard_rule</code>, <code>_pal_multi_unit_total</code>, <code>finalize_call</code>)</td></tr>
+<tr><td>Order gate · bộ đọc · guardrail · reask</td><td><code>src/harness/order_gate.py</code>, <code>action_policy.py</code>, <code>reply_reader.py</code>, <code>guardrail.py</code>, <code>reask.py</code>, <code>speculation.py</code></td></tr>
+<tr><td>MCP</td><td><code>src/tools/mcp_gateway.py</code>, <code>mcp_servers/catalog_server.py</code>, <code>crm_server.py</code>, <code>memory_server.py</code>, <code>config/mcp_permissions.json</code></td></tr>
+<tr><td>Bộ nhớ</td><td><code>src/memory/remote.py</code>, <code>service.py</code>, <code>sqlite_store.py</code>, <code>memory_extractor.py</code>, <code>policy_loader.py</code>, <code>policy_router.py</code>, <code>vector_rag.py</code></td></tr>
+<tr><td>Cơ sở dữ liệu</td><td><code>api/customer_store.py</code> (SCHEMA, PORTAL_MIGRATIONS), <code>src/memory/sqlite_store.py</code> (SCHEMA, <code>_migrate</code>), <code>docs/DATABASE.md</code></td></tr>
+<tr><td>Theo dõi</td><td><code>src/tracing/tracer.py</code>, <code>monitoring/metrics.py</code>, <code>monitoring/trace_exporter.py</code>, <code>monitoring/prometheus.yml</code></td></tr>
+<tr><td>Vòng cải tiến</td><td><code>scripts/knowledge_gap.py</code>, <code>api/incident_routes.py</code>, <code>scripts/reflect_lessons.py</code>, <code>src/harness/lessons.py</code></td></tr>
+</table></div>
+</main>

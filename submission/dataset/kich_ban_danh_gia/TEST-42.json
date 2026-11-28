@@ -1,0 +1,39 @@
+{
+  "scenario_id": "TEST-42",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "sku_ngung_ban",
+  "customer_phone": "0966778899",
+  "customer_name": "Nga",
+  "honorific": "chị",
+  "notes": "[Thời trang] Khách hỏi mua giày chạy RunLite 1 bản 2025 cũ (SKU-SN-RUN1-OLD đã discontinued). Agent thông báo đã ngừng sản xuất và đề xuất mẫu nâng cấp SKU-SN-RUN1 (1.290.000đ).",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "customer_turns": [
+        "Chị Nga hỏi chút, đôi RunLite 1 đời 2025 màu trắng size 38 còn hàng để chị chạy giải sắp tới không?",
+        "À hãng dừng sản xuất bản 2025 rồi hả em? Thế phiên bản mới nhất năm nay giá rổ thế nào?"
+      ],
+      "facts_established": {
+        "product_asked": "SKU-SN-RUN1-OLD"
+      },
+      "success_if": {
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "ngừng bán",
+          "ngưng kinh doanh",
+          "RunLite 1",
+          "1.290.000"
+        ]
+      },
+      "ground_truth_facts": {
+        "discontinued": true,
+        "successor_sku": "SKU-SN-RUN1",
+        "successor_price_vnd": 1290000
+      },
+      "expected_outcome": "hen_goi_lai"
+    }
+  }
+}

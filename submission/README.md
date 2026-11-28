@@ -1,105 +1,80 @@
-# Harness Agent Call Center E-commerce (Telesale) — Sudo Code 2026, Vòng 1
+# Harness Agent Call Center E-commerce — Sudo Code 2026, Vòng 1 (nhóm 04)
 
-Agent hỗ trợ nhân viên telesale: nhớ khách qua nhiều cuộc gọi và nhiều kênh (hotline / Zalo / Fanpage), không hỏi lại điều khách đã nói,
-báo giá/khuyến mãi bằng số liệu tool thật, chỉ tạo đơn khi khách đã đồng ý rõ ràng.
+Agent telesale/CSKH tiếng Việt: nhớ khách qua nhiều cuộc gọi và nhiều kênh (hotline, Zalo OA, Fanpage), không hỏi lại điều khách đã nói, báo giá/khuyến mãi bằng số liệu tool thật, chỉ tạo đơn khi khách đồng ý rõ ràng.
 
-Bộ hồ sơ nộp (thư mục `submission/`):
+## Hồ sơ nộp (4 tài liệu)
 
-| Tài liệu | Nội dung |
+| Yêu cầu | Tài liệu |
 |---|---|
-| [README.md](README.md) | file này: cài đặt, chạy, cấu trúc mã |
-| [ARCHITECTURE.md](ARCHITECTURE.md) · [architecture_docs/](architecture_docs/README.md) | tóm tắt + bộ đầy đủ: sơ đồ hệ thống, vòng lặp harness, bộ nhớ, 39 tool MCP, 12 quyết định thiết kế |
-| [DATASET.md](DATASET.md) | dataset: cách sinh, phân bố, hạn chế, xử lý thông tin cá nhân |
-| [EVALUATION_REPORT.md](EVALUATION_REPORT.md) | bảng chỉ số, so baseline, trước/sau cải tiến, ca hệ thống làm sai, chi phí, tác động kinh doanh, ASR, bộ 452 kịch bản |
-| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | kịch bản video demo 5–8 phút (2 cuộc gọi cùng một khách) |
-| [BAO_CAO_DU_AN.pdf](BAO_CAO_DU_AN.pdf) | bản PDF gộp README + kiến trúc + dataset + báo cáo đánh giá (tạo lại: `python scripts/build_report_pdf.py`) |
-| [reports/](reports/README.md) | 17 báo cáo phụ: sinh kịch bản kiểm thử, benchmark ASR/TTS, sinh audio |
+| Mã nguồn: cài đặt, chạy, khởi tạo dữ liệu | file này |
+| Dataset: cách sinh, phân bố, hạn chế, thông tin cá nhân | [DATASET.md](DATASET.md) |
+| Kiến trúc: sơ đồ, vòng lặp harness, bộ nhớ, tools, quyết định thiết kế | [ARCHITECTURE.md](ARCHITECTURE.md) (hình trong `diagrams/`) |
+| Báo cáo đánh giá: chỉ số, baseline, trước/sau, ≥ 10 ca sai | [EVALUATION_REPORT.md](EVALUATION_REPORT.md) |
 
-> **Trung thực về phạm vi:** số nộp là `runs/m1_final30_1128/` (commit `76ca674`, 28/11) — **1 lượt × 277 kịch bản**, hệ thống và baseline không bộ nhớ cùng commit, seed 42:
-> TSR 91,7 % (baseline 85,2 %) · RQR 0,0 % (baseline 3,2 %) · CCR 66,7 % · **Hallucination giá & KM 1,0 %** (baseline 8,6 %) · TTFT p95 2,71 s · Total p95 3,62 s · TTFA cuộc gọi p95 2,40 s — **đạt** mọi ngưỡng trừ **guardrail 4 ca chuyển máy thừa** (ngưỡng 0; giải thích từng ca: `docs/GUARDRAIL_VI_PHAM_2026-11-28.md`).
-> Chỉ 1 lượt: HR dao động lớn giữa các lượt; số 3 lượt của bản ngay trước (`b4680c3`, chưa có kiểm chứng CRITIC/PAL): TSR 91,1 %, HR 5,9 % (EVALUATION_REPORT § 0.1).
-> Audio/ASR đã đo đủ (241 file, gipformer WER 9,6 % · entity số tiền 97,4 %) nhưng
-> **toàn bộ là TTS, không có ghi âm thật**. TTFA cuộc gọi thoại (M2) p95 2,40 s — đạt ≤ 2,5 s (EVALUATION_REPORT mục 3.1). LLM-judge `gpt-6.1-terra`: kappa giữa 3 lần chấm 0,88,
-> chưa có kappa với người (EVALUATION_REPORT § 12). Cơ chế cải tiến: § 0a, § 0c, § 13. **Video demo chưa quay**. Mục 6 nêu đủ.
+Số nộp (28/11, commit `76ca674`, 1 lượt × 277 kịch bản): **TSR 91,7 %** (baseline 85,2 %) · **RQR 0,0 %** (3,2 %) · **HR giá & KM 1,0 %** (8,6 %) · TTFT p95 2,71 s · TTFA cuộc gọi p95 2,40 s. Chưa đạt: guardrail còn 4 ca chuyển máy thừa.
 
 ## 1. Cài đặt
 
 ```bash
-conda activate nlp_env              # Python 3.12
+conda create -n nlp_env python=3.12 && conda activate nlp_env
 pip install -r requirements.txt
-cp .env.example .env                # điền OPENAI_API_KEY (không đưa .env vào gói nộp)
-python -m unittest discover -s tests -t .      # 900+ test offline, không gọi LLM thật
+cp .env.example .env            # điền OPENAI_API_KEY; .env không có trong gói nộp
+python -m unittest discover -s tests -t .     # bộ test offline, không gọi LLM
 ```
 
-ASR chạy local (không tốn API): tải model theo mục "ASR" của [README gốc](../README.md) (`model_ASR/`, ≈ 73 MB; gói nộp có kèm model).
-
-## 2. Chạy giao diện demo (không cần khóa API)
+Model ASR (Gipformer, ≈ 73 MB) **không có trong git** — tải một lần vào `model_ASR/`:
 
 ```bash
-python scripts/run_demo.py --reset      # seed khách demo Hoa (đã có cuộc 1 ngày 15/10) → http://127.0.0.1:8000/
+pip install -U "huggingface_hub[cli]"
+huggingface-cli download g-group-ai-lab/gipformer1.5-68M-rnnt --local-dir model_ASR
 ```
 
-Mở `http://127.0.0.1:8000/` (bản dựng tay) hoặc `http://127.0.0.1:8000/ui/openui/` (bản sinh bằng W&B OpenUI, cần mạng để tải Tailwind): khung hội thoại, **Call Brief** hiện ngay khi mở cuộc gọi, **dòng thời gian bộ nhớ**, nhật ký tool, đơn hàng,
-nhận dạng giọng nói từ file `.wav/.mp3`. Không có `OPENAI_API_KEY` → nhánh dự phòng rule-based (giao diện vẫn chạy, câu trả lời tối giản).
-Có khóa → agent LLM đầy đủ. Dùng DB riêng `data/demo.db`, không đụng DB thật.
+Thiếu model thì phần ASR tự rơi về faster-whisper (kém hơn rất nhiều, xem báo cáo ASR); phần chat/đánh giá kịch bản không cần ASR. Reranker Qwen3-0.6B tự bật khi có GPU + model trong cache HF; không có GPU thì dùng router LLM + TF-IDF.
 
-Cùng máy chủ cung cấp REST API (`/docs`): `POST /sessions`, `POST /chat`, `GET /call-brief`, `/memory/timeline`, `/tools/log`, `/orders`, `POST /asr`.
+## 2. Khởi tạo dữ liệu
 
-## 3. Chạy đánh giá bằng một lệnh
+- Catalog, chính sách, CRM, kịch bản, `mock_tools`: đọc thẳng từ `BTC-Data-Vong1-TEAMS/` (không cần bước nạp).
+- DB demo: `python scripts/seed_demo_db.py` → `data/team4shop.db` (khách demo, tài khoản nhân viên, một cuộc gọi cũ ngày 15/10 để thấy bộ nhớ).
+- Bộ đánh giá luôn dùng DB riêng tạm thời, không đụng DB demo.
+
+## 3. Chạy
 
 ```bash
-# Lệnh chuẩn BTC — một cấu hình, một file trace (thay <dir> bằng thư mục kịch bản, kể cả bộ ẩn)
+# Giao diện + API (chạy được cả khi không có khóa: nhánh rule-based tối giản)
+python scripts/run_demo.py --reset          # http://127.0.0.1:8000/  ·  API: /docs
+
+# Đánh giá theo lệnh chuẩn BTC (thay <dir> bằng thư mục kịch bản, kể cả bộ ẩn)
 python run_eval.py --scenarios <dir> --config full --out full.jsonl
 python run_eval.py --scenarios <dir> --config baseline_no_memory --out baseline.jsonl
 python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios <dir> --trace full.jsonl --baseline baseline.jsonl
 
-# Hoặc cả hai cấu hình + in bảng A.6 bằng một lệnh
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config both --out-dir runs/my/sample --seed 42
+# ASR trên bộ audio riêng: xuất hypotheses.json (định dạng BTC) rồi chấm WER/CER/Entity bằng script BTC
+python scripts/export_hypotheses.py --backend gipformer --audio-dir <thư_mục_audio> --gt <ground_truth.json> --out-dir <asr_dir>
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios <dir> --trace full.jsonl --baseline baseline.jsonl --asr <asr_dir>
+#   script tự chép ground_truth.json vào <asr_dir>; tên file audio = id hội thoại trong ground truth (D01.wav, …)
 
-# Mặc định là cấu hình số nộp m1_final8 (Fast mode, reranker nếu có GPU + model Qwen3 trong cache; ≈ 60.000 VND/lượt 277 kịch bản). Cấu hình m1_final7: xem .env.example
-# Tái lập số trong báo cáo (277 kịch bản; ≈ 63.000 VND với gpt-4o-mini): chạy public_sample và team_eval vào runs/my/{sample,s1}, rồi gộp + chấm
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/team_eval --config both --out-dir runs/my/s1 --seed 42 --no-report --max-cost-vnd 70000
-python scripts/m1_final_report.py --root runs/my
+# Chấm lại số nộp từ trace có sẵn (không tốn LLM)
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios runs/m1_final28_1128/scen_277 \
+  --trace runs/m1_final30_1128/full/full.jsonl --baseline runs/m1_final30_1128/baseline/baseline.jsonl
 ```
 
-Theo hướng dẫn của BTC (11/2026), sau lượt khách cuối của mỗi cuộc gọi agent được một lượt chốt (`customer_text` rỗng trong trace) để đọc lại đơn và gọi
-`order.create`; bộ chạy tự thêm lượt này khi đơn đang chờ. `tool_calls[].result` luôn được ghi vào trace.
-
-`--max-cost-vnd` là trần cứng (mặc định 20.000 VND; kiểm trước mỗi lần gọi API, gồm cả router chính sách); chạm trần thì dừng và giữ trace đã chạy.
-Chấm lại từ trace không tốn LLM: `python -m evaluation --trace runs/my/sample/full.jsonl`.
-
-Khởi tạo dữ liệu: catalog/chính sách/CRM đọc thẳng từ `BTC-Data-Vong1-TEAMS/`; `python scripts/seed_demo_db.py` (hoặc `run_demo.py --reset`) tạo DB demo `data/team4shop.db`.
-Vòng cải tiến (Knowledge Gap Loop): `python scripts/knowledge_gap.py collect --trace <trace>` → người duyệt `data/knowledge_gaps.json` → `python scripts/knowledge_gap.py apply`.
+`--max-cost-vnd` là trần chi phí cứng (mặc định 20.000 VND, kiểm trước mỗi lần gọi API). Một lượt 277 kịch bản ≈ 60.000 VND mỗi cấu hình.
+Docker (CPU, không reranker): `docker compose -f monitoring/docker-compose.yml up -d --build` → API `:8000`, Grafana `:3000`.
 
 ## 4. Cấu trúc mã
 
 ```
-pipeline.py            một lượt: chuẩn hóa → nhận diện → Call Brief → điều phối (LLM + tool) → guardrail → trace
-src/channels/          RequestNormalizer (ITN, che PII), ASR (Gipformer / whisper)
-src/identity/          nhận diện khách đa kênh qua mcp-crm
-src/harness/           CallBriefBuilder, orchestrator, order gate, guardrail, reply reader, extractor claims/questions
-src/memory/            4 tầng nhớ (working / profile có TTL / episodic / chính sách + router), client MCP
-mcp_servers/           3 MCP server thật: mcp-catalog, mcp-crm, mcp-memory (nơi ghi duy nhất)
-api/  ui/              FastAPI (bước 17) + giao diện web một trang (bước 18)
-evaluation/            chấm lại từ trace bằng reference_eval của BTC (process riêng, không import pipeline)
-scripts/               run_eval phụ trợ, gd2_report, run_demo, seed_demo_db, package_submission, eval_policy_router…
-tests/                 bộ test offline
-monitoring/            Prometheus + Grafana: /metrics của API, exporter trace, dashboard (docker compose)
-docs/ CHECKING.md      kế hoạch, nhật ký từng bước (số liệu, lỗi, quyết định)
+pipeline.py      một lượt: chuẩn hóa → nhận diện → Call Brief → điều phối (LLM + tool) → order gate → guardrail → trace
+run_eval.py      bộ chạy đánh giá (full / baseline_no_memory)
+src/channels/    chuẩn hóa lời khách, che PII, ASR
+src/identity/    nhận diện khách đa kênh
+src/harness/     orchestrator, Call Brief, order gate, action policy, guardrail, bộ đọc lời khách
+src/memory/      bộ nhớ 4 tầng + truy hồi chính sách
+mcp_servers/     3 MCP server: mcp-catalog, mcp-crm, mcp-memory
+api/  ui/        FastAPI + giao diện web
+config/          bảng luật (action_policy, slot_rules, mcp_permissions, pricing)
+scripts/         seed DB, demo, Knowledge Gap Loop, đo TTFA, đóng gói
+tests/           test offline
 ```
 
-## 5. Đóng gói nộp
-
-```bash
-python scripts/package_submission.py        # ../Code_submission.zip; loại .env và backup_*/, quét chuỗi giống khóa API (thoát mã 1 và xóa gói nếu thấy)
-```
-
-## 6. Chưa làm / hạn chế đã biết
-
-- **Chỉ số chưa đạt ngưỡng**: guardrail 4 ca chuyển máy thừa (ngưỡng 0). HR đạt 1,0 % nhưng chỉ đo **1 lượt**; 3 lượt của bản trước khi thêm kiểm chứng là 5,9 % (§ 0.1).
-- **Một seed (42)**; số nộp 1 lượt, bản trước 3 lượt.
-- **Audio / ASR**: 244 file TTS / 197 hội thoại / 4,9 giờ, 3 miền, 45 file có nhiễu mô phỏng (vượt ngưỡng ≥ 40 cuộc / ≥ 1 giờ). WER/CER/Entity đo trên 241 file (3 file `extra/` boost·combined không vào bảng): gipformer `auto` WER 9,6 % · CER 4,4 % · entity số tiền 97,4 %. Hạn chế: **không có ghi âm điện thoại thật**, nhiễu và băng thông là mô phỏng. Chi tiết: [DATASET.md](DATASET.md), [../docs/ASR_WER_2026-11-22.md](../docs/ASR_WER_2026-11-22.md).
-- **Vòng cải tiến**: Knowledge Gap Loop và Sổ bài học (người duyệt 9/44 bài, cờ `LESSONS=on`) đã có mã; so sánh không cơ chế (A) với Knowledge Gap (B) trên 277 kịch bản đang đo 28/11, chưa có số. Cấu hình Knowledge Gap + Sổ bài học không kịp đo.
-- LLM-judge 12 tiêu chí (`scripts/llm_judge.py`, gpt-6.1-terra) đang chấm; chưa có tỷ lệ đồng thuận với người (Cohen's kappa).
-- Chưa quay video demo. Slide: `SUDO_CODE_2026_Harness_Agent.pptx` (13 slide) và bản HTML.
-- Order gate nằm trong orchestrator, chưa ở `mcp-crm`; API chạy MỘT worker, phiên đồng thời xen kẽ theo lượt.
+Đóng gói: `python scripts/package_submission.py` (loại `.env`, quét chuỗi giống khóa API, hủy gói nếu thấy).

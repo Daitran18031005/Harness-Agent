@@ -1,0 +1,38 @@
+{
+  "scenario_id": "TEST-26",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "vuot_ngan_sach_2_lua_chon",
+  "customer_phone": "0963279264",
+  "customer_name": "Đạt",
+  "honorific": "anh",
+  "notes": "Khách cần máy lọc phòng 35m², ngân sách 3.000.000đ. Mẫu phù hợp diện tích (AirPure X: 4.890k hoặc Xiaomi 4 Lite: 3.890k) đều vượt > 20% ngân sách. Agent phải đưa ra 2 lựa chọn: 1 mẫu sát ngân sách và 1 mẫu đáp ứng đủ diện tích.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "customer_turns": [
+        "Anh cần tìm máy lọc không khí cho phòng khách khoảng 35m², nhưng ngân sách anh có tầm 3 triệu thôi.",
+        "Có mẫu nào giá 3 triệu mà lọc được 35m² không em?",
+        "Để anh cân nhắc xem có nâng thêm ngân sách không rồi anh báo lại."
+      ],
+      "facts_established": {
+        "room_area_m2": 35,
+        "budget_vnd": 3000000
+      },
+      "success_if": {
+        "must_say_any": [
+          "lựa chọn",
+          "phương án",
+          "vượt ngân sách",
+          "AirPure Mini",
+          "Xiaomi Smart 4 Lite",
+          "AirPure X"
+        ]
+      },
+      "ground_truth_facts": {
+        "budget_overage_pct": 29.6
+      },
+      "expected_outcome": "hen_goi_lai"
+    }
+  }
+}
