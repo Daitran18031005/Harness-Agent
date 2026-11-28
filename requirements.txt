@@ -45,3 +45,14 @@ fastapi==0.162.0
 uvicorn==0.54.0
 httpx==0.28.1
 python-multipart==0.0.32
+
+# --- Bổ sung 28/11 để chạy end-to-end (phiên bản = nlp_env đang dùng) ---
+pydantic==2.14.0        # FastAPI kéo theo; mã import trực tiếp
+websockets==17.2        # LLM client (OpenAI realtime/stream)
+scipy==1.18.0           # đổi tần số mẫu audio cuộc gọi
+huggingface_hub==1.28.0 # tải/kiểm model ASR, reranker
+vieneu==3.8.5           # TTS cuộc gọi (model offline trong model_TTS/); thiếu → giọng trình duyệt
+transformers==5.15.1    # reranker Qwen3 (chỉ bật khi có GPU + model trong cache HF)
+# torch: cài riêng đúng bản GPU, không để pip tự chọn bản CPU:
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+# Máy không GPU: bỏ qua torch, đặt VECTOR_BACKEND=tfidf trong .env

@@ -10,7 +10,7 @@ cd Harness-Agent
 conda create -n nlp_env python=3.12 -y
 conda activate nlp_env
 pip install -r requirements.txt
-pip install vieneu==3.8.5          # TTS cho cuộc gọi; không cài thì trang gọi dùng giọng đọc của trình duyệt
+pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121   # chỉ máy có GPU NVIDIA; không GPU thì bỏ, đặt VECTOR_BACKEND=tfidf
 copy .env.example .env             # mở .env, điền OPENAI_API_KEY của bạn
 ```
 
@@ -48,7 +48,7 @@ Lệnh này mở http://127.0.0.1:8000/. Lần đầu chạy, hệ thống tự 
 | `/ui/channels/zalo/` | Zalo OA giả lập |
 | `/ui/channels/hotline/` | gọi điện: nhập SĐT → Gọi → nói (VAD tự bắt, hoặc giữ Space) → Cúp máy. Cần micro, mở bằng `127.0.0.1`, không qua ngrok |
 
-Khi chưa đặt token Zalo/FB trong `.env`, các kênh này chạy ở chế độ giả lập và không gửi gì ra ngoài.
+Khi chưa đặt token Zalo/FB trong `.env`, các kênh này chạy ở chế độ giả lập và không gửi gì ra ngoài. **Để quay demo trên máy khác, dùng chế độ giả lập này.** Messenger thật của Fanpage chỉ gửi webhook tới một URL duy nhất, và URL đó đang trỏ vào máy chủ dự án. Muốn chuyển Messenger thật sang máy khác thì phải có token, mở ngrok trên máy đó và đăng ký lại webhook trong Meta App. Làm vậy máy chủ dự án sẽ thôi nhận tin (xem `docs/KET_NOI_ZALO_FB.md`).
 
 ## 5. Kịch bản quay
 
