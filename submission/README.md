@@ -25,8 +25,10 @@ python -m unittest discover -s tests -t .     # bộ test offline, không gọi 
 Model ASR (Gipformer, ≈ 73 MB) **không có trong git** — tải một lần vào `model_ASR/`:
 
 ```bash
-pip install -U "huggingface_hub[cli]"
-huggingface-cli download g-group-ai-lab/gipformer1.5-68M-rnnt --local-dir model_ASR
+# lệnh `hf` có sẵn từ huggingface_hub trong requirements.txt — KHÔNG `pip install -U huggingface_hub` (bản 2.x làm gãy transformers)
+hf download g-group-ai-lab/gipformer1.5-68M-rnnt encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt --local-dir model_ASR
+# VAD Silero (số WER chính thức đo với VAD auto = Silero + năng lượng; thiếu file thì chỉ dùng VAD năng lượng)
+curl -L -o model_ASR/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 ```
 
 Thiếu model thì phần ASR tự rơi về faster-whisper (kém hơn rất nhiều, xem báo cáo ASR); phần chat/đánh giá kịch bản không cần ASR. Reranker Qwen3-0.6B tự bật khi có GPU + model trong cache HF; không có GPU thì dùng router LLM + TF-IDF.
