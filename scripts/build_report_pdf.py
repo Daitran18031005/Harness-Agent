@@ -11,7 +11,10 @@ SUB = os.path.join(HERE, "submission")
 PARTS = [  # (tiêu đề phần, file)
     ("Phần 1 — Tổng quan & cài đặt", "README.md"),
     ("Phần 2 — Kiến trúc", "ARCHITECTURE.md"),
+    ("Phần 2.1 — Danh sách tool", "TOOLS.md"),
+    ("Phần 2.2 — Quyết định thiết kế và lý do", "DESIGN_DECISIONS.md"),
     ("Phần 3 — Dataset", "DATASET.md"),
+    ("Phần 3.1 — Bộ dữ liệu nộp (3 phần)", "dataset/README.md"),
     ("Phần 4 — Báo cáo đánh giá", "EVALUATION_REPORT.md"),
 ]
 CHROME = next((p for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
