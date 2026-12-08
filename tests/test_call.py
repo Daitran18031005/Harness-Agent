@@ -342,6 +342,13 @@ class CallTest(unittest.TestCase):
         self.assertNotIn("password_hash", res.text)
         self.assertNotIn("bank_account", res.text)
 
+        # rào cản đã bị thay trong bộ nhớ (khách chốt đơn) → Call Brief cũ lưu trong hội thoại không được hiện lại
+        self.assertEqual(body["call_brief"]["blocker"], "can hoi chong")
+        conv = self.store.create_conversation("0984726714", "web_chat", "2026-10-15", customer_id="C001")
+        self.store.save_call_brief(conv["conversation_id"], {"blocker": "can hoi chong"})
+        p.memory.set_profile_fact("C001", "blocker", None)
+        self.assertIsNone(self.client.get("/api/call/brief", params={"phone": "0984726714"}).json()["call_brief"]["blocker"])
+
         self.assertEqual(self.client.get("/api/call/brief", params={"phone": "123"}).status_code, 422)
         self.assertEqual(
             self.client.get("/api/call/brief", params={"phone": "0984726714"}, headers={"X-Forwarded-For": "1.2.3.4"}).status_code,

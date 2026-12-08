@@ -593,6 +593,18 @@ class SeedScriptTest(unittest.TestCase):
         self.assertEqual(seed_demo(m, reset=True)["episodes"], 1)
         m.close()
 
+    def test_reseed_without_reset_keeps_newer_customer_facts(self):        # khởi động lại server sau khi khách chốt đơn
+        from scripts.seed_demo_db import seed_demo, DEMO_CUSTOMER_ID
+        m = MemoryService(enable_persistence=True, db_path=self.db)
+        seed_demo(m)
+        m.set_profile_fact(DEMO_CUSTOMER_ID, "blocker", None)
+        m.set_profile_fact(DEMO_CUSTOMER_ID, "channels_seen", ["hotline", "web_chat"])
+        seed_demo(m)
+        f = m.get_profile_facts(DEMO_CUSTOMER_ID)
+        self.assertIsNone(f["blocker"])
+        self.assertEqual(f["channels_seen"], ["hotline", "web_chat"])
+        m.close()
+
     def test_cli_main_runs(self):
         from scripts.seed_demo_db import main
         self.assertEqual(main(["--db", self.db, "--reset"]), 0)
@@ -701,6 +713,20 @@ class CallFinalizerTest(unittest.TestCase):
         self.assertEqual((ep.outcome, ep.product_advised, ep.price_quoted_vnd, ep.blocker, ep.call_index),
                          ("hen_goi_lai", "SKU-AP-Y", 5200000, "can hoi chong", 1))
         self.assertEqual(ep.customer_goal, "hoi may loc")
+
+    def test_created_order_supersedes_old_blocker(self):
+        self.mem.set_profile_fact("C1", "blocker", "can hoi chong")
+        order = [{"name": "order.create", "args": {"sku": "SKU-AP-Y"}, "result": {"order_id": "OD600001", "status": "created"}}]
+        self._run(self._fin(FakeJSONLLM()), "end", MSGS_2, tool_calls=order)
+        self.assertIsNone(self.mem.get_profile_facts("C1").get("blocker"))
+        ep = self.mem.get_episodes("C1")[0]
+        self.assertEqual((ep.outcome, ep.blocker), ("chot_don", None))
+        self.assertEqual(self.mem.profile_versions("C1")["blocker"][0].superseded, True)     # bản cũ vẫn xem được trong dòng thời gian
+
+    def test_no_order_keeps_blocker(self):
+        self.mem.set_profile_fact("C1", "blocker", "can hoi chong")
+        self._run(self._fin(FakeJSONLLM()), "end", MSGS_2)
+        self.assertEqual(self.mem.get_profile_facts("C1")["blocker"], "can hoi chong")
 
     def test_slot_ttl_applied(self):
         with mock.patch.dict(os.environ, LLM_ON):

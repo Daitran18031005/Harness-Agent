@@ -48,9 +48,13 @@ def seed_demo(memory, reset: bool = False, operator=None) -> dict:
                                "Dùng DB demo (data/demo.db) hoặc --db khác.")
         (operator or memory).delete_customer_data(DEMO_CUSTOMER_ID)
     memory.begin_turn("call_1#turn1", call_date=DEMO_CALL_DATE, channel="hotline")
+    # chỉ điền fact còn thiếu: khởi động lại server không được đè lên fact khách đã cập nhật sau đó (vd. rào cản đã bị thay khi chốt đơn)
+    existing = memory.get_profile_facts(DEMO_CUSTOMER_ID)
     for key, value, ttl in DEMO_FACTS:
-        memory.set_profile_fact(DEMO_CUSTOMER_ID, key, value, session_id=DEMO_SESSION_ID, ttl_days=ttl, observed_on=DEMO_CALL_DATE)
-    memory.set_profile_fact(DEMO_CUSTOMER_ID, "channels_seen", ["hotline"], observed_on=DEMO_CALL_DATE)
+        if key not in existing:
+            memory.set_profile_fact(DEMO_CUSTOMER_ID, key, value, session_id=DEMO_SESSION_ID, ttl_days=ttl, observed_on=DEMO_CALL_DATE)
+    if "channels_seen" not in existing:
+        memory.set_profile_fact(DEMO_CUSTOMER_ID, "channels_seen", ["hotline"], observed_on=DEMO_CALL_DATE)
     memory.add_episode(DEMO_CUSTOMER_ID, EpisodeRecord(
         session_id=DEMO_SESSION_ID, call_index=1, call_date=DEMO_CALL_DATE, channel="hotline",
         customer_goal="Hỏi máy lọc không khí phòng 25m2 có trẻ nhỏ",

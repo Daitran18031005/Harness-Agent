@@ -322,10 +322,12 @@ class CallFinalizer:
                     mem.set_profile_fact(customer_id, key, slots[key], ttl_days=SLOT_TTL.get(key), observed_on=call_date)
 
         # 2) episode của cuộc gọi (upsert theo session): dựng từ fact THẬT trong bộ nhớ + tool đã chạy
-        facts = mem.get_profile_facts(customer_id, on_date=call_date)
-        others = [e for e in mem.get_episodes(customer_id) if e.session_id != session_id]
         created_order = next((tc.get("result") for tc in tool_calls
                               if tc.get("name") == "order.create" and (tc.get("result") or {}).get("status") == "created"), None)
+        if created_order and mem.get_profile_facts(customer_id).get("blocker"):
+            mem.set_profile_fact(customer_id, "blocker", None, observed_on=call_date)   # khách đã đặt đơn: rào cản cũ hết hiệu lực (superseded), Call Brief sau không hỏi lại
+        facts = mem.get_profile_facts(customer_id, on_date=call_date)
+        others = [e for e in mem.get_episodes(customer_id) if e.session_id != session_id]
         if created_order:
             outcome = "chot_don"
         elif trigger == "handoff":

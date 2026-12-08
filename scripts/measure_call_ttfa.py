@@ -84,12 +84,20 @@ def main(argv=None) -> int:
                     help="đo xen kẽ: lượt chẵn/lẻ bật/tắt chạy trước (đảo thứ tự theo cuộc gọi) để hai bên cùng điều kiện API")
     ap.add_argument("--speculate", action="store_true",
                     help="bước A: gửi bản nháp lúc khách vừa im 200 ms, chốt sau SPEC_WINDOW_MS (VAD 700 ms); mọi bản nháp đều khớp (lạc quan: không đo ca khách nói tiếp)")
+    ap.add_argument("--no-memory", action="store_true",
+                    help="baseline_no_memory: xóa 4 bảng bộ nhớ trong BẢN SAO DB (mỗi cuộc một SĐT riêng nên không có bộ nhớ rò giữa các cuộc)")
     a = ap.parse_args(argv)
 
     tmp = tempfile.mkdtemp(prefix="ttfa_")
     db = os.path.join(tmp, "team4shop.db")
     from scripts.backup_db import backup
     shutil.copy2(backup("data/team4shop.db", tmp, keep=1), db)       # bản sao nhất quán, DB thật không bị ghi
+    if a.no_memory:
+        import sqlite3
+        with sqlite3.connect(db) as con:
+            for t in ("customer_profiles", "episodic_records", "working_sessions", "identity_links"):
+                con.execute(f"DELETE FROM {t}")
+    assert len({phone for phone, _, _ in CALLS}) == len(CALLS), "--no-memory cần mỗi cuộc một SĐT"
     os.environ["HARNESS_DB_PATH"] = db
     trace_path = os.path.join(tmp, "trace.jsonl")
     os.environ["API_TRACE_FILE"] = trace_path        # trace pipeline của chính lần đo (ttft/total) — ghép ttfa_ms để chấm bằng reference_eval

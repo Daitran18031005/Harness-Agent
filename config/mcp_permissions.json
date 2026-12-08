@@ -12,19 +12,22 @@
       "HarnessOrchestrator",
       "SkuResolver",
       "ProductInfo",
-      "CallBriefBuilder"
+      "CallBriefBuilder",
+      "StaffCopilot"
     ],
     "inventory.check": [
       "LLMOrchestrator",
       "HarnessOrchestrator",
       "SkuResolver",
-      "CallBriefBuilder"
+      "CallBriefBuilder",
+      "StaffCopilot"
     ],
     "pricing.get_quote": [
       "LLMOrchestrator",
       "LLMOrchestrator-AutoRepair",
       "HarnessOrchestrator",
-      "CallBriefBuilder"
+      "CallBriefBuilder",
+      "StaffCopilot"
     ],
     "pricing.quote_order": [
       "LLMOrchestrator",

@@ -333,7 +333,7 @@ class VariantFromCustomerWordsTest(GateBase):
     def test_a_missing_variant_is_asked_in_its_own_sentence(self):
         _t, tc, meta = self.turn(NEW_PHONE, "lấy giày RunLite 2 Pro", [("order.create", {"customer_phone": "CURRENT_CUSTOMER", "sku": "SKU-SN-RUN2", "qty": 1, "price_vnd": 1521000})], "Dạ ạ.")
         say = meta["order_gate"][-1]["say"]
-        self.assertIn("mình chọn size và màu nào ạ?", say)
+        self.assertIn("Anh/chị chọn size và màu nào ạ?", say)
         self.assertNotIn("xin mình chọn", say)
 
     def test_readback_says_the_colour_with_diacritics(self):

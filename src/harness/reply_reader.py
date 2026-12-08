@@ -47,6 +47,7 @@ JSON gồm các khóa:
 - "qty_quote": đoạn nguyên văn chứa số lượng đó, hoặc ""
 - "address": địa chỉ NHẬN HÀNG khách vừa nói trong lời này (số nhà, đường, khu, phường/quận, tỉnh — kể cả khi viết thiếu dấu/thiếu chữ "số", "đường"), chép đúng như khách nói; null nếu không có hoặc chỉ là token dạng <ADDR_n>
 - "address_quote": đoạn nguyên văn chứa địa chỉ đó, hoặc ""
+- "address_saved": true nếu khách muốn giao tới địa chỉ ĐÃ CÓ/đã lưu mà không nói ra địa chỉ (vd. "địa chỉ cũ", "như lần trước", "chỗ hôm trước") — khi đó KHÔNG ghi "address"
 - "product_sku": MÃ SKU của sản phẩm khách đang nói tới/chốt trong lời này, CHÉP ĐÚNG MỘT mã trong danh sách "Sản phẩm ứng viên" (danh sách có thể dư, gồm cả phụ kiện/combo; lời khách là ASR nên tên có thể bị nghe sai — chọn theo ý nghĩa và ngữ cảnh cuộc gọi, kể cả khi khách gọi tắt: "combo đó", "cái máy hôm trước", "bản Pro"). Phụ kiện/combo khác máy chính: "màng lọc của máy X" là màng lọc, không phải máy X. Món khách nhắc như QUÀ TẶNG/khuyến mãi kèm theo ("có tặng túi trữ sữa không em") không phải sản phẩm khách đang mua → không ghi mã đó. null nếu khách không nói tới sản phẩm nào, không chắc là mã nào, hay sản phẩm khách nói không có trong danh sách — đừng đoán theo âm gần giống
 - "product_quote": đoạn nguyên văn trong lời khách chỉ ra sản phẩm đó, hoặc ""
 - "extra_items": danh sách món KHÁC khách muốn mua THÊM trong CÙNG đơn, mỗi món {"name": tên món chép như khách nói, "qty": số nguyên, "quote": đoạn nguyên văn}; [] nếu không có
@@ -104,6 +105,7 @@ Khóa (mỗi *_quote = đoạn NGUYÊN VĂN trong lời khách làm bằng chứ
 - recipient_name: tên NGƯỜI NHẬN (không phải sản phẩm/thương hiệu); name_quote
 - qty: số lượng (nguyên) khách NÓI RÕ trong lời này; qty_quote
 - address: địa chỉ NHẬN HÀNG khách vừa nói, chép như khách nói (kể cả thiếu dấu/thiếu chữ "số", "đường"); null nếu chỉ là token <ADDR_n>; address_quote
+- address_saved: true nếu khách muốn giao tới địa chỉ ĐÃ CÓ/đã lưu mà không nói ra ("địa chỉ cũ", "như lần trước") — khi đó không ghi address
 - product_sku: ĐÚNG MỘT mã trong "Sản phẩm ứng viên" mà khách đang nói tới/chốt (chọn theo ý nghĩa và ngữ cảnh, kể cả gọi tắt "combo đó", "cái máy hôm trước", "bản Pro"; ASR có thể nghe sai tên). "màng lọc của máy X" là màng lọc, không phải máy X. Món nhắc như quà tặng/khuyến mãi kèm ("có tặng túi trữ sữa không") không phải sản phẩm đang mua. null nếu không nói tới, không chắc, hay không có trong danh sách — đừng đoán theo âm gần giống; product_quote
 - extra_items: món KHÁC khách mua THÊM trong cùng đơn, mỗi món {"name","qty","quote"}
 - payment: COD|bank|momo|zalopay — hình thức khách vừa CHỌN; payment_quote
@@ -143,7 +145,7 @@ READER_COMPACT = os.environ.get("READER_COMPACT", "").strip().lower() in ("on", 
 # OpenAI kiểm song song phần trùng nháp (giải mã đoán trước). Token nháp bị loại vẫn tính tiền như token ra.
 READER_PREDICT = os.environ.get("READER_PREDICT", "").strip().lower() in ("on", "1", "true")
 COMPACT_KEYS = {"stance": "st", "stance_quote": "stq", "confidence": "cf", "only_answers": "oa", "affirmed": "af", "affirmed_quote": "afq",
-                "recipient_name": "nm", "name_quote": "nmq", "qty": "qt", "qty_quote": "qtq", "address": "ad", "address_quote": "adq",
+                "recipient_name": "nm", "name_quote": "nmq", "qty": "qt", "qty_quote": "qtq", "address": "ad", "address_quote": "adq", "address_saved": "ads",
                 "product_sku": "sku", "product_quote": "skq", "extra_items": "ex", "payment": "pay", "payment_quote": "payq",
                 "order_intent": "oi", "intent_quote": "oiq", "asks_question": "aq", "asks_price_promo": "pp", "price_promo_quote": "ppq",
                 "asks_transfer": "tr", "transfer_quote": "trq", "claims_prior_contact": "pc", "prior_contact_quote": "pcq"}
@@ -318,6 +320,7 @@ class ReplyReading:
     candidates: List[str] = field(default_factory=list)          # SKU ứng viên đã đưa cho LLM
     product_sku: Optional[str] = None                            # SKU khách nói tới, ĐÚNG một mã trong danh sách ứng viên (đều lấy từ catalog), kèm trích dẫn nguyên văn — TEST-44 "combo đó"
     extra_items: List[Dict[str, Any]] = field(default_factory=list)   # món mua thêm cùng đơn [{name, qty}] (tên nằm trong trích dẫn) — TEST-153
+    address_saved: bool = False                                  # khách chỉ nhắc "địa chỉ cũ": dùng địa chỉ đã lưu (order gate), không ghi cụm từ làm địa chỉ
     address: Optional[str] = None                                # địa chỉ nhận hàng khách vừa nói (đã kiểm chứng nguyên văn) — B1
     confidence: float = 0.0
     commits: bool = False                                        # order_intent = commit KÈM trích dẫn nguyên văn đã kiểm chứng
@@ -346,7 +349,7 @@ def reading_trace_dict(r: Optional[ReplyReading], skipped: bool = False) -> Dict
         return {"source": "regex_fallback"}
     return {"source": "llm", "stance": r.stance, "confidence": r.confidence, "only_answers": r.only_answers, "affirmed": r.affirmed,
             "order_intent": "commit" if r.commits else "other", "asks_question": r.asks_question, "asks_price_promo": r.price_topic, "prior_contact": r.prior_contact, "recipient_name": r.recipient_name, "payment": r.payment, "product_sku": r.product_sku, "product_raw": r.product_raw, "product_quote": r.evidence.get("product"),
-            "product_verified": r.product_sku is not None, "candidates": r.candidates, "address": bool(r.address), "evidence": r.evidence, "guard": r.guard or None,
+            "product_verified": r.product_sku is not None, "candidates": r.candidates, "address": bool(r.address), "address_saved": r.address_saved, "evidence": r.evidence, "guard": r.guard or None,
             "llm_calls": len(r.usage), "vnd_cost": round(sum(float(u.get("vnd_cost", 0) or 0) for u in r.usage), 2),
             "latency_ms": sum(int(u.get("latency_ms", 0) or 0) for u in r.usage),
             "prompt_tokens": sum(int(u.get("prompt_tokens", 0) or 0) for u in r.usage), "cached_tokens": sum(int(u.get("cached_tokens", 0) or 0) for u in r.usage)}
@@ -402,6 +405,23 @@ def exact_model_skus(text: str, catalog: List[Dict[str, Any]] = ()) -> List[str]
     return out
 
 
+def _addr_in_quote(addr: str, quote: str) -> bool:
+    """Mọi từ của địa chỉ LLM chép đều có trong trích dẫn — so không dấu, bỏ dấu câu, số đọc bằng chữ đổi ra chữ số
+    (ASR: "số mười hai đường nguyễn trãi" ↔ LLM "12 Nguyễn Trãi" — lỗi 02/12 cổng đơn không nhận địa chỉ)."""
+    from src.channels.normalizer import _parse_number_run, _vocab_token
+    words, out, i = quote.split(), [], 0
+    while i < len(words):
+        j = i
+        while j < len(words) and _vocab_token(words[j].strip(",.")) is not None:
+            j += 1
+        value, has_mag = _parse_number_run([_vocab_token(w.strip(",.")) for w in words[i:j]]) if j > i else (0, True)
+        out.append(str(value) if value and not has_mag else " ".join(words[i:max(j, i + 1)]))
+        i = max(j, i + 1)
+    toks = lambda t: re.findall(r"\w+", fold(t))
+    need = toks(addr)
+    return bool(need) and set(need) <= set(toks(quote) + toks(" ".join(out)))
+
+
 def verify(raw: Dict[str, Any], text: str, candidates: Any = ()) -> ReplyReading:
     """Chỉ giữ phần của `raw` có bằng chứng nguyên văn trong `text`."""
     r = ReplyReading()
@@ -437,7 +457,8 @@ def verify(raw: Dict[str, Any], text: str, candidates: Any = ()) -> ReplyReading
             re.search(rf"(?<!\d){qty}(?!\d)", q) or (qty <= 10 and re.search(rf"(?<!\w){NUM_WORDS[qty]}(?!\w)", fold(q)))):
         r.qty, r.evidence["qty"] = qty, q
     addr, q = raw.get("address"), _quoted(raw.get("address_quote"), text)
-    if isinstance(addr, str) and addr.strip() and "<" not in addr and q and fold(addr).strip() in fold(q):
+    r.address_saved = raw.get("address_saved") is True
+    if not r.address_saved and isinstance(addr, str) and addr.strip() and "<" not in addr and q and _addr_in_quote(addr, q):
         r.address, r.evidence["address"] = addr.strip(), q
     pay, q = raw.get("payment"), _quoted(raw.get("payment_quote"), text)
     if pay in PAYMENTS and q:

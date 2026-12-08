@@ -90,6 +90,16 @@ class ChannelsTest(unittest.TestCase):
         link = self.store.get_channel_link("zalo:u8")
         self.assertEqual((link["phone"], link["verified"]), ("0901234567", 1))
 
+    def test_zalo_shared_phone_merges_memory_said_before_linking(self):
+        p = self.app.state.pipeline
+        anon = p.identity_resolver.identity_map.resolve_master_id("zalo:u9")
+        p.identity_memory.set_profile_fact(anon, "room_area_m2", 25)       # điều khách nói trên Zalo trước khi chia sẻ SĐT
+        self.client.post("/api/channels/zalo/webhook", json={
+            "event_name": "user_submit_info", "timestamp": "1", "sender": {"id": "u9"}, "info": {"name": "Lan", "phone": "0911222999"}})
+        master = p.identity_resolver.identity_map.resolve_master_id("0911222999")
+        self.assertNotEqual(master, anon)
+        self.assertEqual(p.identity_memory.get_profile_facts(master).get("room_area_m2"), 25)
+
     def test_staff_sees_ai_chats_by_channel_and_can_take_over(self):
         from api.staff_routes import DEMO_STAFF_CREDS, seed_demo_accounts
         seed_demo_accounts(self.store)
@@ -110,6 +120,59 @@ class ChannelsTest(unittest.TestCase):
             self.assertEqual(t.json()["handoff_status"], "active")
             self.assertEqual(self.client.post(f"/api/staff/conversations/{cid}/reply", json={"message": "Em chào anh"}).status_code, 200)
         self.assertEqual([c.args[1] for c in out.call_args_list], ["p5", "p5"])
+
+    def test_staff_chat_is_remembered_when_handed_back_to_ai(self):
+        from api.staff_routes import DEMO_STAFF_CREDS, seed_demo_accounts
+        from api import channel_routes
+        seed_demo_accounts(self.store)
+        self.client.post("/api/staff/auth/login", json={"username": DEMO_STAFF_CREDS["username"], "password": DEMO_STAFF_CREDS["password"]})
+        with mock.patch.dict(os.environ, {"ZALO_OA_ACCESS_TOKEN": ""}), mock.patch.object(channel_routes, "send_outbound", return_value=True):
+            self._zalo("u5", "cho anh gặp nhân viên")
+            cid = self.store.list_conversations(contact_id="zalo:u5")[0]["conversation_id"]
+            self.client.post(f"/api/staff/conversations/{cid}/takeover")
+            self._zalo("u5", "có giày chạy bộ không em")
+            self.client.post(f"/api/staff/conversations/{cid}/reply", json={"message": "Dạ còn mẫu Runlite 1 giá 1.290.000đ ạ"})
+            self.assertEqual(self.client.post(f"/api/staff/conversations/{cid}/end").status_code, 200)
+        p = self.app.state.pipeline
+        master = p.identity_resolver.identity_map.resolve_master_id("zalo:u5")
+        note = p.identity_memory.get_profile_facts(master).get("staff_handoff_note") or ""
+        self.assertIn("Runlite 1", note)
+        self.assertIn("có giày chạy bộ", note)
+        hist = p.memory.get_working(f"SESS-{master}-2026-10-15").messages_in_session
+        self.assertIn("Runlite 1", hist[-1]["content"])
+
+    def test_address_change_updates_profile(self):
+        p = self.app.state.pipeline
+        o, facts = p.orchestrator, lambda: p.memory.get_profile_facts("C1")
+        o._persist_new_address("C1", ["Cho chị đổi địa chỉ giao sang số 5 đường Láng Hạ, quận Đống Đa, Hà Nội"])
+        self.assertEqual(facts().get("shipping_address"), "số 5 đường Láng Hạ, quận Đống Đa, Hà Nội")
+        o._persist_new_address("C1", ["Em ơi cho chị đổi địa chỉ giao đơn sang số 7 đường Kim Mã, quận Ba Đình, Hà Nội nhé"])
+        self.assertEqual(facts().get("shipping_address"), "số 7 đường Kim Mã, quận Ba Đình, Hà Nội")
+        # địa chỉ nói ở lượt trước, lượt gọi tool chỉ "đúng rồi em"
+        o._persist_new_address("C1", ["đúng rồi em", "đổi sang số 9 đường Kim Mã, quận Ba Đình, Hà Nội giúp chị"])
+        self.assertTrue(facts()["shipping_address"].startswith("số 9 đường Kim Mã"))
+        # không tìm được địa chỉ: cảnh báo, rồi tìm được thì gỡ cảnh báo
+        o._persist_new_address("C1", ["đúng rồi em"])
+        self.assertIn("chưa ghi được địa chỉ mới", facts().get("shipping_address_warning") or "")
+        o._persist_new_address("C1", ["số 3 đường Láng, quận Đống Đa, Hà Nội"])
+        self.assertFalse(facts().get("shipping_address_warning"))
+
+    def test_hotline_resolution_note_is_remembered(self):
+        from api.staff_routes import _remember_staff_segment
+        p = self.app.state.pipeline
+        cid = _remember_staff_segment(p, {"channel": "hotline", "messages": [], "handoff_started_at": ""}, "0911000111",
+                                      "Khách hẹn giao thứ 7, đã báo giá AirPure Y")
+        self.assertIn("hẹn giao thứ 7", p.memory.get_profile_facts(cid).get("staff_handoff_note"))
+
+    def test_shared_phone_resolution_note_goes_to_conversation_customer(self):
+        from api.staff_routes import _remember_staff_segment
+        p = self.app.state.pipeline
+        conv = {"channel": "hotline", "messages": [], "handoff_started_at": ""}
+        # SĐT dùng chung, chưa gắn khách vào hội thoại: không ghi (không đoán người)
+        self.assertIsNone(_remember_staff_segment(p, dict(conv), "0958421083", "Khách hẹn giao thứ 7"))
+        cid = _remember_staff_segment(p, {**conv, "customer_id": "C034"}, "0958421083", "Khách hẹn giao thứ 7")
+        self.assertEqual(cid, "C034")
+        self.assertIn("hẹn giao thứ 7", p.memory.get_profile_facts("C034").get("staff_handoff_note"))
 
     def test_open_link_goes_to_real_messenger_only_when_live(self):
         with mock.patch.dict(os.environ, {"FB_PAGE_ACCESS_TOKEN": "", "FB_MESSENGER_URL": "https://m.me/team4shop"}):

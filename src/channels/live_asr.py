@@ -40,33 +40,42 @@ _SIZE_SAI = re.compile(r"\bsai(?=\s+(?:\d|không|một|hai|ba|bốn|năm|sáu|b�
 
 def canonical_products(text: str) -> str:
     """Thay cách đọc sai tên hàng bằng tên catalog. Không chắc khớp thì giữ nguyên câu."""
-    toks: List[str] = _tokens(text)
+    spans = list(re.finditer(r"[\w&]+", text))
+    toks: List[str] = [m.group() for m in spans]
     names = _short_names()
     hits = [(i, sku) for i, sku, score in product_mentions(text) if score >= 0.84 and sku in names]
     if not hits:
         return text
     out: List[str] = []
     pos = 0
+    last_token = 0
     for i, sku in hits:
-        if i < pos:
+        if i < last_token:
             continue
         # độ dài đoạn khớp: cửa sổ ngắn nhất bắt đầu từ i mà product_mentions vẫn nhận ra đúng SKU
         n = next((k for k in range(1, 8) if i + k <= len(toks)
-                  and any(p == 0 and s == sku for p, s, _ in product_mentions(" ".join(toks[i:i + k])))), 0)
+                  and any(p == 0 and s == sku and score >= 0.84 for p, s, score in product_mentions(" ".join(toks[i:i + k])))), 0)
         if not n:
             continue
-        out += toks[pos:i] + [names[sku]]
-        pos = i + n
+        end_token = i + n
         # "ran lai MỘT" → "RunLite 1": số đọc ngay sau đã nằm trong tên thì bỏ, khỏi thành "RunLite 1 một"
-        if pos < len(toks) and _DIGIT_WORDS.get(toks[pos].lower()) == names[sku].split()[-1]:
-            pos += 1
-    out += toks[pos:]
-    return " ".join(out)
+        if end_token < len(toks) and _DIGIT_WORDS.get(toks[end_token].lower()) == names[sku].split()[-1]:
+            end_token += 1
+        start, end = spans[i].start(), spans[end_token - 1].end()
+        out += [text[pos:start], names[sku]]
+        pos = end
+        last_token = end_token
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def clean_live_transcript(raw: str, contact_id: str, call_date: Optional[str] = None) -> str:
     if not (raw or "").strip():
         return ""
     text = _SIZE_SAI.sub("size", to_lower_vi(raw))
+    from .spoken_fields import protect_spoken_fields
+    text, restore = protect_spoken_fields(text)
     text = normalize_transcript(text, contact_id, call_date).normalized_text or text
+    for key, value in restore.items():
+        text = text.replace(key, value)
     return canonical_products(text)

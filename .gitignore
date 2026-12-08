@@ -61,3 +61,11 @@ BTC-Data-Vong1-TEAMS/asr/phone_demo/
 
 # Trọng số TTS VieNeu (~313 MB), chép tay theo HUONG_DAN_CHAY_DEMO.md
 model_TTS/
+
+# Không đưa lên repo: bản sao lưu, log chạy test, dữ liệu BTC chưa rõ quyền phát hành
+submission/_backup_*/
+*_tests.log
+spoken_identity_*.log
+report.json
+BTC-Data-Vong1-TEAMS/asr/Customer_human/
+BTC-Data-Vong1-TEAMS/test_set/Dataset test_/

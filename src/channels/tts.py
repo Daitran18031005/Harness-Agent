@@ -80,6 +80,8 @@ def to_wav(samples, sample_rate: int = 48000) -> bytes:
 
 def synthesize_wav(text: str) -> Optional[bytes]:
     """Đọc `text` thành WAV; None nếu TTS không khả dụng hoặc lỗi (cuộc gọi vẫn tiếp tục bằng chữ)."""
+    from .speech_text import speech_text
+    text = speech_text(text)
     engine = _get_engine()
     if engine is None or not (text or "").strip():
         return None

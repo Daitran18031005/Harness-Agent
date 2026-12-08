@@ -22,6 +22,8 @@ from typing import Any, Callable, Dict, List, Optional
 from src.harness.fact_usage import fold
 
 GATE_ONLY_ARGS = ("recipient_name", "recipient_phone")       # tham số chỉ có ở phía LLM/gate, gỡ trước khi gọi MCP và trước khi ghi trace
+from src.harness.reply_reader import _addr_in_quote  # noqa: E402
+
 FIELDS = ("item", "qty", "recipient_name", "recipient_phone", "address", "payment")
 LABEL = {"item": "sản phẩm/biến thể", "qty": "số lượng", "recipient_name": "tên người nhận", "recipient_phone": "số điện thoại nhận hàng",
          "address": "địa chỉ nhận hàng", "payment": "hình thức thanh toán"}
@@ -272,7 +274,7 @@ class OrderGate:
         else:
             out["recipient_phone"] = FieldState("missing")
         # địa chỉ
-        if d.address and (addr_stated(d.address_token) or self._said(st, d.address)):
+        if d.address and (addr_stated(d.address_token) or self._said(st, d.address) or any(_addr_in_quote(d.address, t) for t in st.texts)):   # số đọc bằng chữ qua ASR
             out["address"] = FieldState("stated", d.address, d.address_token or d.address)
         elif d.address and k.address and norm_value(d.address) == norm_value(k.address):
             out["address"] = FieldState("known", d.address, d.address_token or k.address_token)
@@ -310,12 +312,12 @@ class OrderGate:
         price = f", giá {money(p.unit_price)} một sản phẩm" if p.unit_price else ""
         tot = (f", tổng {money(total)}" if total else "") + p.promo_note + (", miễn phí vận chuyển" if p.freeship else "")
         pay = PAYMENT_LABEL.get(fields["payment"].value or "", fields["payment"].value or "")
-        return (f"Dạ em đọc lại đơn mình nhé: {qty} {item}{price}{tot}; giao cho {fields['recipient_name'].shown}, số điện thoại "
+        return (f"Dạ em đọc lại đơn của {addr} nhé: {qty} {item}{price}{tot}; giao cho {fields['recipient_name'].shown}, số điện thoại "
                 f"{fields['recipient_phone'].shown}, địa chỉ {fields['address'].shown}; {pay}. {addr[:1].upper() + addr[1:]} xác nhận đặt đơn này giúp em nhé?")
 
     @staticmethod
     def _confirm_and_ask(addr: str, fields: Dict[str, FieldState], to_confirm: List[str], asks: List[str], item_ask: str = "") -> str:
-        parts = []
+        parts, Addr = [], addr[:1].upper() + addr[1:]
         if to_confirm:
             bits = []
             if "recipient_name" in to_confirm:
@@ -329,9 +331,9 @@ class OrderGate:
             parts.append("Dạ em xin xác nhận lại: " + ", ".join(bits) + ", đúng không ạ?")
         nouns = [ASK[a] for a in asks if a != "item"]
         if nouns:
-            parts.append(("Dạ " if not parts else "") + "mình cho em xin " + " và ".join(nouns) + " ạ?")
+            parts.append(("Dạ " + addr if not parts else Addr) + " cho em xin " + " và ".join(nouns) + " ạ?")
         if "item" in asks:
-            parts.append(("Dạ " if not parts else "") + (item_ask or ASK["item"]) + " ạ?")       # "mình chọn size và màu nào ạ?" (câu riêng, không ghép vào "cho em xin …")
+            parts.append(("Dạ " if not parts else "") + re.sub(r"^mình\b", addr if not parts else Addr, item_ask or ASK["item"]) + " ạ?")       # "mình chọn size và màu nào ạ?" (câu riêng, không ghép vào "cho em xin …")
         return " ".join(parts)
 
     @staticmethod
@@ -375,7 +377,7 @@ class OrderGate:
                 price = f", giá {money(product.unit_price)} một sản phẩm" if product.unit_price else ""
                 who = [f"{lbl} {fields[f].shown}" for f, lbl in (("recipient_name", "giao cho"), ("recipient_phone", "số điện thoại"), ("address", "địa chỉ"))
                        if fields[f].status != "missing" and fields[f].shown]
-                say = (f"Dạ em đọc lại đơn mình nhé: {qty} {item}{price}" + (f", tổng {money(total)}" if total else "") + product.promo_note
+                say = (f"Dạ em đọc lại đơn của {addressing} nhé: {qty} {item}{price}" + (f", tổng {money(total)}" if total else "") + product.promo_note
                        + (", miễn phí vận chuyển" if product.freeship else "") + (f"; {', '.join(who)}" if who else "") + f"; {pay}."
                        + (f" Em chưa có {' và '.join(later)} nên nhân viên sẽ gọi lại {addressing} để xác nhận trước khi giao ạ." if later else ""))
                 st.stage, st.snapshot, st.created = "done", snap, {"snapshot": snap, "turn": st.turn, "real": {k: v.value for k, v in fields.items()}}
@@ -395,7 +397,7 @@ class OrderGate:
                 st.abandoned_turn = st.turn
                 st.pending_confirm, st.ask_streak, st.last_ask_key, st.last_ask_turn = None, 0, None, None
                 labels = " và ".join(LABEL_SHORT[a] for a in asks) or "thông tin đặt đơn"
-                say = (f"Dạ em chưa ghi nhận được {labels} ạ. {addressing[:1].upper() + addressing[1:]} cứ nhắn/gọi lại khi tiện, em giữ giúp thông tin sản phẩm cho mình nhé!")
+                say = (f"Dạ em chưa ghi nhận được {labels} ạ. {addressing[:1].upper() + addressing[1:]} cứ nhắn/gọi lại khi tiện, em giữ giúp thông tin sản phẩm cho {addressing} nhé!")
                 dec = {**base, "allow": False, "action": "give_up", "missing": missing, "to_confirm": to_confirm, "say": say, "must_contain": []}
                 return self._record(st, dec)
             if st.ask_streak == 1 and asks:
@@ -403,7 +405,7 @@ class OrderGate:
             else:
                 say = self._confirm_and_ask(addressing, fields, to_confirm, asks, product.variant_ask)
             if "address" in asks and st.addr_ref_turn == st.turn:    # B2: khách nhắc địa chỉ cũ mà chưa có địa chỉ lưu → nói thẳng, không bịa
-                say = "Dạ em chưa có địa chỉ đã lưu của mình ạ. " + (say[3:] if say.startswith("Dạ ") else say)
+                say = f"Dạ em chưa có địa chỉ đã lưu của {addressing} ạ. " + (say[3:] if say.startswith("Dạ ") else say)
             if to_confirm:
                 st.pending_confirm = {"turn": st.turn, "values": {f: norm_value(fields[f].value) for f in to_confirm}}
             must = [(product.variant_must or MUST_WORD[a]) if a == "item" else MUST_WORD[a] for a in asks] + (["dung khong"] if to_confirm else [])

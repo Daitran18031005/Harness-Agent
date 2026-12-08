@@ -144,7 +144,7 @@ def _sync_api_turn_to_store(
 
     ch = _channel(s)
     try:
-        _, latest_brief = p.preview_brief(s.contact_id, ch, s.call_date)
+        _, latest_brief = p.preview_brief(s.contact_id, ch, s.call_date, call_name=s.call_name)
         brief_dict = latest_brief.to_dict()
     except Exception:
         brief_dict = dict(result.get("call_brief") or {})
@@ -249,7 +249,7 @@ def chat(body: ChatRequest, request: Request):
 @router.get("/call-brief", response_model=CallBriefResponse)
 def call_brief(request: Request, session_id: str = Query(...)):
     s = _session(request, session_id)
-    _, brief = _pipeline(request).preview_brief(s.contact_id, _channel(s), s.call_date)
+    _, brief = _pipeline(request).preview_brief(s.contact_id, _channel(s), s.call_date, call_name=s.call_name)
     return {"session_id": s.session_id, "customer_id": brief.customer_id, "call_brief": scrub(brief.to_dict())}
 
 
@@ -296,4 +296,5 @@ def asr(file: UploadFile = File(...)):
         os.unlink(tmp.name)
     if not text:
         raise HTTPException(422, "Không nhận ra lời nói trong file (hoặc ASR lỗi) — hãy nhập tay.")
-    return {"text": text, "backend": offline_asr._backend_name()}
+    from src.channels.live_asr import clean_live_transcript
+    return {"text": clean_live_transcript(text, "0900000000"), "raw_text": text, "backend": offline_asr._backend_name()}

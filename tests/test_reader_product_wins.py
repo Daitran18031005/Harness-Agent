@@ -63,6 +63,6 @@ class VariantQuestionTest(unittest.TestCase):
     def test_gate_uses_custom_question_and_keyword(self):
         from src.harness.order_gate import OrderGate, ProductInfo
         say = OrderGate._confirm_and_ask("anh", {}, [], ["item"], "mình chọn màu nào (đen hay trắng)")
-        self.assertIn("mình chọn màu nào (đen hay trắng) ạ?", say)
+        self.assertIn("anh chọn màu nào (đen hay trắng) ạ?", say)
         self.assertNotIn("size và màu", say)
         self.assertIn("size và màu", OrderGate._confirm_and_ask("anh", {}, [], ["item"]))

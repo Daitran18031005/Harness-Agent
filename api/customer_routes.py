@@ -145,6 +145,7 @@ SLOT_LABELS: Dict[str, str] = {
     "objection": "Ý kiến phản đối",
     "shipping_address": "Địa chỉ giao hàng",
     "payment_method": "Hình thức thanh toán",
+    "channels_seen": "Kênh đã liên hệ",
 }
 
 BLOCKER_LABELS: Dict[str, str] = {
@@ -152,6 +153,10 @@ BLOCKER_LABELS: Dict[str, str] = {
     "so sanh gia": "Đang so sánh giá với nơi khác",
     "het hang": "Sản phẩm tạm hết hàng",
     "ambiguous_identity": "Số điện thoại dùng chung nhiều thành viên",
+    "cho con gai quyet": "Chờ con gái quyết định",
+    "cho con trai quyet": "Chờ con trai quyết định",
+    "cho nguoi nha quyet": "Chờ người nhà quyết định",
+    "can hoi vo": "Cần hỏi vợ trước khi quyết",
 }
 
 CHANNEL_LABELS: Dict[str, str] = {
@@ -678,6 +683,10 @@ def auth_login(body: LoginRequest, request: Request, response: Response) -> Dict
         raise HTTPException(401, "Số điện thoại hoặc mật khẩu không đúng.")
     sid = store.create_auth_session(acc["account_id"])
     _set_auth_cookie(response, sid)
+    # tài khoản seed/tạo ngoài luồng đăng ký chưa có địa chỉ trong bộ nhớ → agent không xác nhận được "giao địa chỉ cũ"; không ghi đè địa chỉ khách đã nói trong chat
+    cid = acc.get("customer_id")
+    if cid and acc.get("shipping_address") and not _pipeline(request).memory.get_profile_facts(cid).get("shipping_address"):
+        _sync_profile_to_memory(request, phone, cid, None, acc["shipping_address"])
     return {"authenticated": True, "account": acc}
 
 
@@ -969,11 +978,13 @@ def _enrich_customer_call_brief(raw_brief: Dict[str, Any], acc: Dict[str, Any]) 
             else (acc.get("name") or "Quý khách")
         ),
         "honorific": b.get("honorific") or acc.get("honorific") or "anh/chị",
-        "shipping_address": acc.get("shipping_address") or "",
+        "shipping_address": (b.get("profile_facts") or {}).get("shipping_address") or b.get("shipping_address") or acc.get("shipping_address") or "",
         "product_advised": sku,
         "product_name": _product_display(sku) if sku else None,
         "blocker": blocker,
         "blocker_label": BLOCKER_LABELS.get(blocker or "", blocker or ""),
+        "fact_labels": SLOT_LABELS,
+        "known_location": (b.get("profile_facts") or {}).get("known_location") or (b.get("history_context") or {}).get("known_location") or "",
         "must_not_ask": must_not_ask,
         "must_not_ask_items": [{"key": k, "label": SLOT_LABELS.get(k, k)} for k in must_not_ask],
         "must_carry_over": must_carry_over,
@@ -1061,6 +1072,12 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
             honorific=acc.get("honorific"),
         )
 
+    if body.is_audio:
+        from .call_routes import _reask_unclear_audio
+        reask = _reask_unclear_audio(request, conv, body.message)
+        if reask:
+            return reask
+
     with p.lock:
         start = len(p.mcp_gateway.audit_log)
         try:
@@ -1082,6 +1099,11 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
 
         sess.turn_num += 1
         sess.customer_id = result.get("customer_id") or sess.customer_id
+        if ch == InputChannel.HOTLINE:
+            resolved_brief = result.get("call_brief") or {}
+            acc = {"phone": contact,
+                   "name": resolved_brief.get("customer_name") or "Quý khách",
+                   "honorific": resolved_brief.get("honorific") or "anh/chị"}
         turn_entries = _collect_turn_tool_entries(p, start, result)
         sess.tool_log += turn_entries
         try:
@@ -1123,7 +1145,7 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
         except Exception:
             logger.warning("[customer_api] quét knowledge gap sau lượt lỗi", exc_info=True)
         try:
-            _, latest_brief = p.preview_brief(sess.contact_id, ch, sess.call_date)
+            _, latest_brief = p.preview_brief(sess.contact_id, ch, sess.call_date, call_name=sess.call_name)
             brief_dict = latest_brief.to_dict()
         except Exception:
             brief_dict = result.get("call_brief") or {}
@@ -1186,7 +1208,7 @@ def run_customer_turn(request: Request, acc: Dict[str, Any], body: CustomerChatR
 @router.post("/asr")
 def customer_asr(request: Request, file: UploadFile = File(...)) -> Dict[str, Any]:
     """Nhận file audio (.wav/.mp3/.m4a/.ogg/.webm): ưu tiên ASR offline (`offline_asr`), fallback OpenAI Whisper (`whisper-1`) khi có API key."""
-    _require_account(request)
+    account = _require_account(request)
     from src.channels import offline_asr
 
     suffix = os.path.splitext(file.filename or "")[1].lower()
@@ -1236,7 +1258,10 @@ def customer_asr(request: Request, file: UploadFile = File(...)) -> Dict[str, An
 
     if not text:
         raise HTTPException(422, "Không nhận ra lời nói trong file audio — hãy thử file rõ hơn hoặc nhập tay.")
-    return {"text": text, "backend": backend, "filename": file.filename or f"audio{suffix}"}
+    from src.channels.live_asr import clean_live_transcript
+    raw_text = text
+    text = clean_live_transcript(raw_text, account["phone"], _catalog_maps()["reference_date"])
+    return {"text": text, "raw_text": raw_text, "backend": backend, "filename": file.filename or f"audio{suffix}"}
 
 
 @router.get("/inspector")

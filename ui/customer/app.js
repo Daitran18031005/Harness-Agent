@@ -1623,7 +1623,7 @@ async function uploadAudioFile(file) {
     $("chat-input").value = res.text;
     autoResizeInput();
     state.pendingIsAudio = true;
-    const backendLabel = res.backend === "openai-whisper" ? "Đã nhận dạng (Whisper)" : `Đã nhận dạng (${res.backend})`;
+    const backendLabel = res.backend === "openai-whisper" ? "Đã nhận dạng và chuẩn hóa (Whisper)" : `Đã nhận dạng và chuẩn hóa (${res.backend})`;
     $("audio-status-text").textContent = backendLabel;
     $("audio-status-text").dataset.tone = "ok";
     $("chat-input").focus();

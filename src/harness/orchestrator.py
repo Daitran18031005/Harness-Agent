@@ -617,6 +617,14 @@ class HarnessOrchestrator:
                         chunks = self.memory.query_policy(f"{q} | {turn.llm_text}" if _query_context() and turn.llm_text else q, on_date=current_date)
                         self._note_policy_route(working_session_id, llm_client)
                         return {"chunks": chunks}, args
+                    if name == "crm.get_customer":
+                        from src.identity.customer_scope import scoped_crm_result
+                        # IdentityResolver already selected the subject. The model cannot
+                        # substitute a different phone/channel or retrieve sibling profiles.
+                        keys = self._crm_keys_for_turn(turn, caller_phone)
+                        raw = self.mcp.execute_tool(name, keys, caller="LLMOrchestrator")
+                        own = scoped_crm_result(raw, brief.customer_id)
+                        return vault.mask_value(own, caller_phone), vault.redact_args_for_trace(keys)
                     if name == "product.shortlist":
                         return self._run_shortlist(args, profile, brief, turn, current_date, working_session_id), args
                     if name in self.TOOLS_WITH_ON_PARAM:
@@ -1036,7 +1044,7 @@ class HarnessOrchestrator:
                 facts_used.extend(["product_advised", "price_quoted_vnd"])
                 if "room_area_m2" in profile or "room_area_m2" in brief.profile_facts:
                     facts_used.append("room_area_m2")
-                if "blocker" in profile or brief.blocker:
+                if profile.get("blocker") or brief.blocker:
                     facts_used.append("blocker")
                 order_id = order_res.get("order_id", "OD1000")
                 proposal_text = f"Dạ em đã tạo đơn thành công mã {order_id} cho {brief.addressing()}. Sản phẩm {product_name(target_sku)} có giá ưu đãi là {verified_price:,}đ, bên em sẽ giao trong 2 ngày tới ạ!"
@@ -1181,6 +1189,9 @@ class HarnessOrchestrator:
                                           grounded_skus={x for x in (self._reader_product(working_session_id), self._mentioned_sku(turn.normalized_text)) if x})
         if any(c.get("name") == "order.create" and (c.get("result") or {}).get("status") == "created" for c in tool_calls_executed):
             self._persist_order_details(customer_id, working_session_id, caller_phone)
+        if any(c.get("name") == "order.update" and (c.get("args") or {}).get("action") == "update_address"
+               and "error" not in (c.get("result") or {}) for c in tool_calls_executed):
+            self._persist_new_address(customer_id, [turn.raw_input or turn.normalized_text] + self._customer_texts.get(working_session_id, [])[::-1])
 
         extraction = None
         if any(c.get("name") == "handoff.transfer" and "error" not in (c.get("result") or {}) for c in tool_calls_executed):
@@ -1214,6 +1225,11 @@ class HarnessOrchestrator:
         return final_response_text, tool_calls_executed, metadata
 
     # ---------------------------------------------------------------- order gate (code chặn order.create)
+    @staticmethod
+    def _crm_keys_for_turn(turn, phone):
+        from src.identity.resolver import IdentityResolver
+        return {**IdentityResolver._lookup_keys(turn), **({"phone": phone} if phone else {})}
+
     def _canonical_sku(self, sku: Any, user_text: str, known_parent: Optional[str]) -> Any:
         """SKU hợp lệ của catalog cho giá trị LLM truyền vào order.create. LLM đôi khi truyền TÊN sản phẩm ("AirPure Y") thay vì SKU; vì đơn nháp được giữ
         qua nhiều lượt và code (không phải LLM) mới là bên tạo đơn, SKU phải được chuẩn hóa NGAY khi gate nhận đơn nháp."""
@@ -1555,7 +1571,7 @@ class HarnessOrchestrator:
                            name=(exec_args.get("recipient_name") or None), phone=None if own_phone or not valid_phone else rphone_real,
                            phone_token=None if own_phone else rphone_tok, address=addr_real, address_token=addr_tok)
         name = profile.get("recipient_name") or (brief.customer_name if brief.customer_name and brief.customer_name != "Quý khách" else None)
-        saved_addr = profile.get("shipping_address")
+        saved_addr = None if profile.get("shipping_address_warning") else profile.get("shipping_address")   # khách đã đổi mà chưa rõ địa chỉ mới: hỏi lại
         known = OrderKnown(name=name, address=saved_addr, address_token=vault.address_token_for(saved_addr) if saved_addr else None,
                            payment=profile.get("payment_method"), caller_phone=caller_phone)
         dec = self.order_gate.evaluate(sid, draft, known, product, addressing=brief.honorific or "anh/chị",
@@ -2246,6 +2262,21 @@ class HarnessOrchestrator:
         if phone and phone != caller_phone and re.fullmatch(r"0\d{9}", str(phone)):
             self.memory.set_profile_fact(customer_id, "recipient_phone", phone, ttl_days=365)
 
+    def _persist_new_address(self, customer_id: str, customer_texts: List[str]) -> None:
+        """order.update(update_address) của BTC không có tham số địa chỉ: lấy địa chỉ mới từ lời khách (lượt này trước, rồi lùi các lượt trước
+        trong cuộc — khách nói địa chỉ rồi mới "đúng rồi em") để Call Brief không giữ địa chỉ cũ. Không tìm được thì ghi cảnh báo thay vì im lặng."""
+        from src.privacy.pii_vault import detect_addresses
+        for text in customer_texts:
+            spans = detect_addresses(text or "")
+            if spans:
+                s, e = spans[-1]
+                self.memory.set_profile_fact(customer_id, "shipping_address", re.sub(r"^(?:(?:giao|đơn|hàng|sang|về|tới|đến|ở|tại|thành|là|địa chỉ)\s+)+", "", text[s:e].strip(" .,"), flags=re.I), ttl_days=365)
+                if self.memory.get_profile_facts(customer_id).get("shipping_address_warning"):
+                    self.memory.set_profile_fact(customer_id, "shipping_address_warning", None)
+                return
+        self.memory.set_profile_fact(customer_id, "shipping_address_warning",
+                                     "Khách đã đổi địa chỉ giao nhưng hệ thống chưa ghi được địa chỉ mới — hỏi lại khách, không dùng địa chỉ cũ.", ttl_days=30)
+
     # ---------------------------------------------------------------- chốt cuộc gọi (bước 9)
     def commit_turn(self) -> List[Dict[str, Any]]:
         """Chốt lượt: commit giao dịch DB của lượt và trả nhật ký ghi bộ nhớ (→ trace.memory_writes). Lõi (pipeline/bộ chạy đánh giá) mở lượt bằng
@@ -2473,6 +2504,8 @@ class HarnessOrchestrator:
             f"kênh khách đã liên hệ: {channels or 'chưa rõ'}, "
             f"dữ liệu theo từng kênh: {getattr(brief, 'facts_by_channel', None) or 'chưa có'}, "
             f"câu mở đầu đề xuất: {brief.suggested_opening}",
+            f"Lịch sử CRM của CHÍNH khách đã xác định (chỉ dữ kiện ghi nhận, không suy ra giá/tồn kho hiện tại): {brief.crm_sessions}",
+            "Chỉ được sử dụng hồ sơ của khách hiện tại. Không nêu, xác nhận hoặc phủ nhận tên, lịch sử, đơn hàng hay địa chỉ của người khác dùng chung số điện thoại.",
             "Size/màu/variant_sku trong 'thông tin đã biết' CHỈ là lựa chọn cho SẢN PHẨM ĐÃ TƯ VẤN; khách chuyển sang sản phẩm khác thì KHÔNG dùng, phải hỏi lại size/màu."
             + (f" Khách ĐANG xem sản phẩm khác ({self._product_info(focus_parent).get('name') or focus_parent}), không phải '{brief.product_advised}'." if other_product else ""),
         ]

@@ -392,10 +392,11 @@ class IdentityChannelTest(unittest.TestCase):  # bước 8
 
     def test_shared_phone_choice_sticks_within_session_and_brief_ids_differ(self):
         r = self.c["resolver"]
-        self.assertEqual(r.resolve(self.turn("cô là Loan đây", InputChannel.HOTLINE, "0958421083")).customer_id, "C034")
-        self.assertEqual(r.resolve(self.turn("ok lấy máy lọc nước", InputChannel.HOTLINE, "0958421083")).customer_id, "C034")
+        scope = ("0958421083", "hotline", "2026-10-15", "loan")   # lựa chọn chỉ nhớ trong đúng cuộc gọi
+        self.assertEqual(r.resolve(self.turn("cô là Loan đây", InputChannel.HOTLINE, "0958421083"), call_scope=scope).customer_id, "C034")
+        self.assertEqual(r.resolve(self.turn("ok lấy máy lọc nước", InputChannel.HOTLINE, "0958421083"), call_scope=scope).customer_id, "C034")
         r2 = build_components()["resolver"]
-        a = r2.resolve(self.turn("alo", InputChannel.HOTLINE, "0958421083"))
+        a = r2.resolve(self.turn("alo", InputChannel.HOTLINE, "0958421083"), call_scope=("0958421083", "hotline", "2026-10-15", "other"))
         self.assertTrue(a.is_ambiguous)
         b1 = self.c["brief"].build(a, "2026-10-15")
         self.assertNotEqual(b1.customer_id, "AMBIGUOUS")

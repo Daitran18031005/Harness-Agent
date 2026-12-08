@@ -309,6 +309,68 @@ def _build_staff_brief_context(request: Request, conv: Dict[str, Any]) -> Dict[s
     }
 
 
+# Tên khóa rõ nghĩa cho LLM: 'room_area_m2' là diện tích TỐI ĐA máy đáp ứng (FAQ-01), LLM từng đọc ngược thành "từ 30m² trở lên".
+_ATTR_VI = {"room_area_m2": "phu_hop_phong_toi_da_m2", "warranty_months": "bao_hanh_thang", "max_weight_kg": "tai_trong_toi_da_kg",
+            "child_safe_lock": "co_khoa_tre_em", "stages": "so_loi_loc", "return_days": "so_ngay_doi_tra", "material": "chat_lieu",
+            "features": "tinh_nang"}
+_COLOR_VI = {"den": "đen", "trang": "trắng", "xam": "xám", "xanh": "xanh", "do": "đỏ", "hong": "hồng", "be": "be", "nau": "nâu"}
+
+
+def _fold_vi(s: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFKD", (s or "").replace("đ", "d").replace("Đ", "D"))
+    return " ".join("".join(c for c in s if not unicodedata.combining(c)).lower().split())
+
+
+def _loose_mentions(text: str) -> List[Tuple[str, str]]:
+    """Dự phòng khi bộ nhận diện tên chặt không bắt được: khớp HÃNG/MẪU ("Karofi", "Philips") hoặc LOẠI ("nồi chiên không dầu").
+    Hãng khớp được ưu tiên; chỉ khớp loại mà ra quá 3 mẫu thì coi là mơ hồ, không trả gì (Copilot gợi ý hỏi lại mẫu)."""
+    from api.customer_routes import CATALOG_DIR
+    with open(os.path.join(CATALOG_DIR, "products.json"), encoding="utf-8") as fh:
+        products = json.load(fh).get("products", [])
+    t = f" {_fold_vi(text)} "
+    brand, kind = [], []
+    for pr in products:
+        name = pr["name"]
+        if "NGỪNG BÁN" in name or pr["sku"].startswith(("SKU-BDL", "SKU-AP-FLT", "SKU-XM-FLT")):
+            continue
+        words = name.split()
+        cut = next((i for i, w in enumerate(words) if i > 0 and (w[:1].isupper() or w[:1].isdigit())), len(words))
+        kind_phrase, model = _fold_vi(" ".join(words[:cut])), [_fold_vi(w) for w in words[cut:] if len(w) >= 4 and not w[:1].isdigit()]
+        if any(f" {m} " in t for m in model):
+            brand.append(pr["sku"])
+        elif kind_phrase and f" {kind_phrase}" in t:
+            kind.append(pr["sku"])
+    return [(s, "name") for s in brand[:3]] if brand else ([(s, "category") for s in kind] if len(kind) <= 3 else [])
+
+
+def _catalog_facts(p, texts: List[str], eff_date: str, extra_sku: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Sản phẩm nhắc tới trong hội thoại → dữ liệu THẬT từ catalog/báo giá (màu, size, giá, KM, thuộc tính) để Copilot không tự bịa."""
+    from src.harness.orchestrator import product_mentions
+    matched = {extra_sku: "name"} if extra_sku else {}
+    for t in texts:
+        found = [(sku, "name") for _, sku, score in sorted(product_mentions(t or ""), key=lambda m: -m[2]) if score >= 0.8] or _loose_mentions(t or "")
+        for s, how in found:
+            matched.setdefault(s, how)
+    facts = []
+    for sku, how in list(matched.items())[:3]:
+        items = (p.mcp_gateway.execute_tool("catalog.search", {"sku": sku}, caller="StaffCopilot").get("items") or [])
+        if not items:
+            continue
+        it = items[0]
+        variants = it.get("variants") or []
+        q = p.mcp_gateway.execute_tool("pricing.get_quote", {"sku": sku, "on": eff_date}, caller="StaffCopilot")
+        facts.append({
+            "sku": sku, "name": it.get("name"), "matched_by": how, "list_price_vnd": it.get("list_price_vnd"),
+            "final_price_vnd": q.get("final_price_vnd"),
+            "promos": [x.get("promo_code") for x in q.get("applied_promos") or [] if x.get("discount_vnd") or x.get("type") != "freecod"],
+            "colors": sorted({_COLOR_VI.get(v.get("color"), v.get("color")) for v in variants if v.get("color")}),
+            "sizes": sorted({v.get("size") for v in variants if v.get("size") is not None}),
+            "attributes": {_ATTR_VI.get(k, k): v for k, v in (it.get("attributes") or {}).items()},
+        })
+    return facts
+
+
 def _collect_policy_hints(request: Request, query_text: str, eff_date: str) -> List[Dict[str, str]]:
     """Lấy tối đa 4 đoạn chính sách/nội bộ phù hợp nhất để hỗ trợ gợi ý trả lời."""
     p = _pipeline(request)
@@ -859,6 +921,46 @@ def takeover_staff_conversation(conversation_id: str, request: Request) -> Dict[
     return {"conversation_id": conversation_id, "handoff_status": "active", "handoff_ticket_id": ticket_id}
 
 
+def _remember_staff_segment(p, conv: Dict[str, Any], contact_id: str, resolution_note: str = "", call_date: str = "2026-10-15") -> Optional[str]:
+    """Nhân viên trả lại cho AI: đoạn nhân viên ↔ khách chỉ nằm trong DB portal, agent không thấy. Ghi tóm tắt vào hồ sơ (Call Brief)
+    và vào lịch sử phiên làm việc để lượt AI kế tiếp biết nhân viên đã tư vấn gì."""
+    from src.channels.normalizer import InputChannel
+
+    since = conv.get("handoff_started_at") or ""
+    lines = []
+    for m in conv.get("messages") or []:
+        if m["role"] in ("user", "staff") and (m.get("created_at") or "") >= since and (m.get("content") or "").strip():
+            who = "Khách" if m["role"] == "user" else f"Nhân viên {m.get('sender_name') or ''}".strip()
+            lines.append(f"{who}: {m['content'].strip()}")
+    if resolution_note:      # gọi thoại thuần không có tin nhắn: ghi chú xử lý là nguồn duy nhất
+        lines.append(f"Ghi chú xử lý của nhân viên: {resolution_note}")
+    if not lines:
+        return None
+    note = re.sub(r"(?<!\d)0\d{9}(?!\d)", "[SĐT]", "\n".join(lines[-20:])[-1500:])   # SĐT không vào prompt LLM
+    channel = {c.value: c for c in InputChannel}.get(conv.get("channel"), InputChannel.WEB_CHAT)
+    identity, _ = p.preview_brief(contact_id, channel=channel, call_date=call_date)
+    cid = identity.customer_id
+    if not cid or identity.is_ambiguous:
+        # SĐT dùng chung: preview không có phạm vi cuộc gọi nên luôn mơ hồ. Dùng khách đã gắn với hội thoại lúc chuyển máy (đã xác minh trong cuộc).
+        cid = conv.get("customer_id")
+        if not cid:
+            return None
+    with p.lock:
+        p.memory.begin_turn("staff_handoff#end", customer_id=cid, call_date=call_date, channel=channel.value)
+        try:
+            p.memory.set_profile_fact(cid, "staff_handoff_note", note, ttl_days=90)
+            sid = f"SESS-{cid}-{call_date}"
+            st = p.memory.get_working(sid)
+            p.memory.set_working(session_id=sid, messages_in_session=list(st.messages_in_session) + [
+                {"role": "system", "content": "Nhân viên đã trực tiếp trao đổi với khách (agent không tham gia). Khách hỏi lại thì dựa vào đoạn này; "
+                                    "nhắc lại giá/khuyến mãi/tồn kho thì PHẢI gọi tool tra lại, không chép số từ đây:\n" + note}])
+            p.orchestrator.commit_turn()
+        except Exception:
+            p.memory.abort_turn()
+            raise
+    return cid
+
+
 @router.post("/conversations/{conversation_id}/end")
 def end_staff_conversation(
     conversation_id: str,
@@ -886,6 +988,10 @@ def end_staff_conversation(
                 sess.ended = True
         except Exception:
             logger.debug("[staff] finalize on end skipped for %s", conversation_id, exc_info=True)
+        try:
+            _remember_staff_segment(p, conv, sess.contact_id if sess else (conv.get("external_ref") or conv["contact_id"]), note)
+        except Exception:
+            logger.warning("[staff] ghi đoạn chat nhân viên vào bộ nhớ lỗi: %s", conversation_id, exc_info=True)
 
     handoff_via_web = bool((conv.get("handoff_brief") or {}).get("handoff_via_web"))
     is_call = conv.get("channel") == "hotline" and not handoff_via_web
@@ -953,6 +1059,12 @@ def suggest_staff_reply(
     channel_mode = "voice_call" if is_voice_call else "text_chat"
 
     if llm is not None and getattr(llm, "available", False) and hasattr(llm, "complete_json"):
+        try:
+            catalog_facts = _catalog_facts(p, [staff_question] + [m.get("content") or "" for m in reversed(messages[-8:])],
+                                           eff_date, call_brief.get("product_advised"))
+        except Exception:
+            logger.warning("[staff] tra catalog cho Copilot lỗi", exc_info=True)
+            catalog_facts = []
         masked_history = [
             {
                 "role": m.get("role"),
@@ -981,6 +1093,7 @@ def suggest_staff_reply(
                 "Nhiệm vụ: phân tích nhanh ngữ cảnh cuộc gọi từ transcript ASR/Call Brief và gợi ý 2-3 câu THOẠI NÓI MIỆNG tự nhiên, ngắn gọn (mỗi gợi ý 1-3 câu dễ đọc thành tiếng ngay trên loa), lịch sự bằng tiếng Việt.\n"
                 "Quy tắc bắt buộc:\n"
                 "- Tuyệt đối bám sát giá, tồn kho, bảo hành, khuyến mãi từ `call_brief.precomputed` và `policy_hints`; không tự giảm giá vượt quy định.\n"
+                "- Màu, size, giá, mã khuyến mãi của sản phẩm CHỈ lấy từ `catalog_facts`. Sản phẩm/thuộc tính không có trong đó thì gợi ý nói em kiểm tra lại, TUYỆT ĐỐI không tự đoán. Mục có `matched_by`=`category` chỉ là sản phẩm CÙNG LOẠI shop đang bán, KHÔNG phải món khách gọi tên: khách hỏi hãng/mẫu không có trong `catalog_facts` thì nói shop chưa kinh doanh mẫu đó rồi mới giới thiệu mẫu cùng loại.\n"
                 "- KHÔNG gợi ý hỏi lại các mục trong `must_not_ask`.\n"
                 "- Nếu `staff_question` có nội dung, BẮT BUỘC ưu tiên trả lời đúng trọng tâm câu hỏi nhân viên vừa hỏi khi đang nghe máy.\n"
                 "- Mỗi mục trong `suggestions` PHẢI có `label` ngắn gọn phản ánh đúng mục đích riêng biệt (VD: 'Tiếp nối & Chốt nhu cầu', 'Nhấn mạnh ưu đãi & bảo hành', 'Chốt giờ gọi lại / lên đơn'), KHÔNG dùng chung một label lặp lại.\n"
@@ -994,6 +1107,7 @@ def suggest_staff_reply(
                 "Nhiệm vụ: phân tích nhanh tình huống và gợi ý 2-3 câu trả lời mẫu tự nhiên, lịch sự bằng tiếng Việt để nhân viên gửi trực tiếp cho khách.\n"
                 "Quy tắc bắt buộc:\n"
                 "- Tuyệt đối bám sát giá, tồn kho, bảo hành, khuyến mãi từ `call_brief.precomputed` và `policy_hints`; không tự giảm giá vượt quy định.\n"
+                "- Màu, size, giá, mã khuyến mãi của sản phẩm CHỈ lấy từ `catalog_facts`. Sản phẩm/thuộc tính không có trong đó thì gợi ý nói em kiểm tra lại, TUYỆT ĐỐI không tự đoán. Mục có `matched_by`=`category` chỉ là sản phẩm CÙNG LOẠI shop đang bán, KHÔNG phải món khách gọi tên: khách hỏi hãng/mẫu không có trong `catalog_facts` thì nói shop chưa kinh doanh mẫu đó rồi mới giới thiệu mẫu cùng loại.\n"
                 "- KHÔNG gợi ý hỏi lại các mục trong `must_not_ask`.\n"
                 "- Nếu `staff_question` có nội dung, BẮT BUỘC ưu tiên giải đáp đúng trọng tâm câu hỏi/tình huống nhân viên vừa hỏi (dựa trên chính sách và thẩm quyền giảm giá trong `policy_hints`) ở ít nhất 1-2 gợi ý đầu tiên.\n"
                 "- Mỗi mục trong `suggestions` có `label` cụ thể theo từng hướng xử lý (không lặp lại cùng một tiêu đề chung chung).\n"
@@ -1006,6 +1120,7 @@ def suggest_staff_reply(
             "call_brief": safe_brief,
             "recent_messages": masked_history,
             "policy_hints": policy_hints,
+            "catalog_facts": catalog_facts,
             "staff_question": _mask_pii_for_llm(staff_question, conv["contact_id"], call_brief.get("shipping_address") or "") if staff_question else None,
         }
         try:
@@ -1483,6 +1598,7 @@ def _load_reference_eval():
 
 def _load_c4_eval_report() -> Dict[str, Any]:
     candidates = [      # lần đo mới nhất trước (bộ 277 của số nộp); m1_final2 là số ngày 11/11, chỉ còn làm dự phòng
+        ("runs/m1_final30_1128/report277_vs_baseline.json", _os.path.join(_ROOT_DIR, "runs", "m1_final30_1128", "report277_vs_baseline.json")),
         ("runs/m1_final19/full/r1/report_scen_277.json", _os.path.join(_ROOT_DIR, "runs", "m1_final19", "full", "r1", "report_scen_277.json")),
         ("runs/m1_final2/report.json", _os.path.join(_ROOT_DIR, "runs", "m1_final2", "report.json")),
         ("runs/gd2_run6/gd2_report.json", _os.path.join(_ROOT_DIR, "runs", "gd2_run6", "gd2_report.json")),

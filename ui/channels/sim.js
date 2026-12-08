@@ -4,8 +4,16 @@
 
 const CHANNEL = document.body.dataset.channel;
 // kênh đã nối thật (có token + URL) → chuyển sang ứng dụng thật, không giả lập nữa
-fetch(`/api/channels/${CHANNEL}/link`).then((r) => r.json()).then((l) => { if (l.live) location.replace(l.url); }).catch(() => {});
 const STORE_KEY = "sim_users_" + CHANNEL;
+fetch(`/api/channels/${CHANNEL}/link`).then((r) => r.json()).then((l) => {
+  if (l.live) return location.replace(l.url);
+  // máy chủ chạy với --reset-chats: bỏ danh sách khách cũ lưu trong trình duyệt, về khách mặc định
+  if (l.reset_id && localStorage.getItem(STORE_KEY + "_reset") !== l.reset_id) {
+    localStorage.setItem(STORE_KEY + "_reset", l.reset_id);
+    localStorage.removeItem(STORE_KEY);
+    location.reload();
+  }
+}).catch(() => {});
 const $ = (id) => document.getElementById(id);
 
 function el(tag, cls, text) {

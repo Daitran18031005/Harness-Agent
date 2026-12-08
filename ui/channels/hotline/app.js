@@ -51,7 +51,7 @@ const I18N = {
     call_hint: "Rảnh tay: cứ nói tự nhiên, ngừng ~0,7 giây là trợ lý trả lời. Nói chen lúc trợ lý đang nói thì trợ lý dừng lại.",
     hang_btn: "Cúp máy",
     brief_title: "Call Brief phiên tư vấn",
-    brief_sub: "Tóm tắt nhu cầu, sản phẩm đã xem và ghi nhớ dài hạn từ các lần liên hệ trước theo SĐT.",
+    brief_sub: "Tóm tắt cuộc hiện tại và lịch sử của hồ sơ đã được xác nhận.",
     refresh_btn: "Làm mới",
     back_call: "← Quay lại cuộc gọi",
     settings_title: "Cài đặt giao diện",
@@ -97,11 +97,12 @@ const I18N = {
   },
 };
 
-const VAD = { startMs: 120, specMs: 200, endSilenceMs: 700, preRollMs: 300, minSpeechMs: 400, fillerAfterMs: 1200, bargeMs: 250 };
+const VAD = { startMs: 80, specMs: 200, endSilenceMs: 700, preRollMs: 300, minSpeechMs: 200, fillerAfterMs: 1200, bargeMs: 180 };
 let convId = null, micStream = null, ctx = null, proc = null, muted = false, handoffActive = false, currentPhone = "";
 let callState = "idle"; // idle | listening | speaking | busy
-let noise = 0.005, aboveMs = 0, belowMs = 0, speechMs = 0;
-let preRoll = [], speech = [];
+const capture = new VoiceCapture(VAD);
+let streamAbort = null;
+const turns = new SerialVoiceQueue(turn => sendTurn(turn.frames, turn.rate, turn.tEnd, turn.draft), () => capture.speaking);
 let playQueue = [], playing = null, playToken = 0, filler = null;
 let spec = null;
 let currentView = "call";
@@ -294,19 +295,26 @@ function renderCallBrief(data) {
     { class: "brief-grid" },
     kv(currentPrefs.lang === "en" ? "Customer" : "Khách hàng", `${b.customer_name || "Quý khách"} (${b.honorific || "anh/chị"})`),
     kv(currentPrefs.lang === "en" ? "Phone" : "Số điện thoại", b.phone || (data && data.phone) || "—"),
-    kv(currentPrefs.lang === "en" ? "Shipping Address" : "Địa chỉ giao hàng", b.shipping_address || "Chưa cập nhật"),
+    kv(currentPrefs.lang === "en" ? "Shipping Address" : "Địa chỉ giao hàng", b.shipping_address || "Chưa có địa chỉ giao hàng đầy đủ"),
+    kv(currentPrefs.lang === "en" ? "Known Locality" : "Khu vực khách đã cung cấp", b.known_location || "Chưa cập nhật"),
     kv(currentPrefs.lang === "en" ? "Product Discussed" : "Sản phẩm quan tâm", b.product_name || b.product_advised || "Chưa xác định"),
     kv(currentPrefs.lang === "en" ? "Price Quoted" : "Giá đã báo", b.price_quoted_vnd != null ? formatMoney(b.price_quoted_vnd) : "—"),
-    kv(currentPrefs.lang === "en" ? "Issue / Blocker" : "Vấn đề / Rào cản", b.blocker_label || b.blocker || "Không có")
+    kv(currentPrefs.lang === "en" ? "Issue / Blocker" : "Vấn đề / Rào cản", (b.blocker_label || b.blocker || "Chưa ghi nhận") + ((b.history_context || {}).blocker_is_historical ? " (ghi nhận lần trước, cần xác nhận lại)" : ""))
   );
 
   const facts = b.profile_facts && typeof b.profile_facts === "object" ? b.profile_facts : {};
   for (const [fk, fv] of Object.entries(facts)) {
-    if (fv == null || fv === "" || fk === "product_advised" || fk === "blocker") continue;
-    grid.append(kv(fk, Array.isArray(fv) ? fv.join(", ") : typeof fv === "object" ? JSON.stringify(fv) : String(fv)));
+    if (fv == null || fv === "" || ["product_advised", "blocker", "customer_name", "honorific", "shipping_address", "known_location", "price_quoted_vnd"].includes(fk)) continue;
+    const label = (b.fact_labels || {})[fk] || fk;
+    const value = fk.endsWith("_vnd") && typeof fv === "number" ? formatMoney(fv) : Array.isArray(fv) ? fv.join(", ") : typeof fv === "object" ? JSON.stringify(fv) : String(fv);
+    grid.append(kv(label, value));
   }
 
   const mainCard = buildEl("div", { class: "brief-card" }, head, grid);
+  const historical = b.history_context || {};
+  if (historical.pending_decision && !historical.blocker_is_historical) {
+    grid.append(kv("Rào cản ghi nhận lần trước", `${historical.pending_decision} (${historical.recorded_on || "không rõ ngày"}; thông tin lịch sử)`));
+  }
 
   if (b.suggested_opening) {
     mainCard.append(
@@ -358,7 +366,23 @@ function renderCallBrief(data) {
   box.replaceChildren(mainCard, epCard);
 }
 
-async function loadCallBrief() {
+let briefLoadVersion = 0;
+
+function updateCallBriefBanner(data) {
+  const b = data.call_brief || {};
+  const resolved = b.customer_id && !b.customer_id.startsWith("AMB-") && b.blocker !== "ambiguous_identity";
+  $("brief").hidden = !resolved;
+  if (resolved) {
+    const parts = [b.customer_name || "Quý khách", `${b.previous_calls_count || 0} cuộc trước`];
+    if (b.last_call_date) parts.push(`gần nhất ${b.last_call_date}`);
+    if (b.product_name || b.product_advised) parts.push(b.product_name || b.product_advised);
+    $("brief").textContent = "📋 Call Brief — " + parts.join(" · ") + " (bấm xem chi tiết)";
+  }
+}
+
+async function loadCallBrief(options = {}) {
+  const requestCall = options.conversationId ?? convId;
+  const version = ++briefLoadVersion;
   const phone = (currentPhone || $("phone").value || "").trim();
   $("brief-phone-badge").textContent = phone || "—";
   const box = $("brief-content");
@@ -366,13 +390,16 @@ async function loadCallBrief() {
     box.replaceChildren(buildEl("div", { class: "brief-card" }, buildEl("p", { class: "panel-sub" }, "Hãy nhập SĐT ở màn hình Cuộc gọi trước khi xem Call Brief.")));
     return;
   }
-  box.replaceChildren(buildEl("div", { class: "brief-card" }, buildEl("p", { class: "panel-sub" }, "Đang tải Call Brief...")));
+  if (!options.background) box.replaceChildren(buildEl("div", { class: "brief-card" }, buildEl("p", { class: "panel-sub" }, "Đang tải Call Brief...")));
   try {
     const q = new URLSearchParams({ phone });
-    if (convId) q.set("conversation_id", convId);
+    if (requestCall) q.set("conversation_id", requestCall);
     const data = await api("/api/call/brief?" + q.toString());
+    if (convId !== requestCall || version !== briefLoadVersion) return;
+    updateCallBriefBanner(data);
     renderCallBrief(data);
   } catch (e) {
+    if (convId !== requestCall || version !== briefLoadVersion) return;
     box.replaceChildren(buildEl("div", { class: "brief-card" }, buildEl("p", { class: "panel-sub" }, "Không tải được Call Brief: " + e.message)));
   }
 }
@@ -393,35 +420,50 @@ function showHandoffCard(ticketId, webUrl) {
   card.hidden = false;
 }
 
+function prepareAudio(item) {
+  if (item.audio_b64 && !item.preparedAudio) {
+    const audio = new Audio("data:" + item.audio_mime + ";base64," + item.audio_b64);
+    audio.preload = "auto";
+    audio.load();
+    item.preparedAudio = audio;
+  }
+}
+
 function playOne(item) {
-  return new Promise((resolve) => {
-    if (item.audio_b64) {
-      const a = new Audio("data:" + item.audio_mime + ";base64," + item.audio_b64);
-      playing = { stop: () => { a.pause(); resolve(); } };
-      a.onended = a.onerror = resolve;
-      a.play().catch(resolve);
-    } else if (window.speechSynthesis && item.text) {
-      const u = new SpeechSynthesisUtterance(item.text);
-      u.lang = "vi-VN";
-      playing = { stop: () => { speechSynthesis.cancel(); resolve(); } };
+  return new Promise(resolve => {
+    let started = false;
+    const onStart = () => { if (!started) { started = true; item.onStart?.(); } };
+    const fallback = () => {
+      const text = item.speech_text || item.text;
+      if (started || !window.speechSynthesis || !text) { resolve(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "vi-VN"; u.onstart = onStart;
+      playing = {stop: () => { speechSynthesis.cancel(); resolve(); }};
       u.onend = u.onerror = resolve;
       speechSynthesis.speak(u);
-    } else {
-      resolve();
-    }
+    };
+    if (item.audio_b64) {
+      prepareAudio(item);
+      const audio = item.preparedAudio;
+      playing = {stop: () => { audio.pause(); resolve(); }};
+      audio.onplaying = onStart;
+      audio.onended = resolve; audio.onerror = fallback;
+      audio.play().catch(fallback);
+    } else fallback();
   });
 }
 
 async function drain(token) {
   while (playQueue.length && token === playToken) {
     const item = playQueue.shift();
-    if (item.onStart) item.onStart();
     await playOne(item);
-    playing = null;
+    // A stale drain must not clear the next turn's playback state.
+    if (token === playToken) playing = null;
   }
 }
 
 function enqueue(item) {
+  prepareAudio(item); // Decode the next chunk while the current chunk plays.
   playQueue.push(item);
   if (!playing && playQueue.length === 1) drain(playToken);
 }
@@ -456,49 +498,22 @@ function closeMic() {
 
 function onFrame(input) {
   if (!convId || muted) return;
-  const frame = new Float32Array(input);
-  const ms = (frame.length / ctx.sampleRate) * 1000;
-  let sum = 0;
-  for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
-  const rms = Math.sqrt(sum / frame.length);
-  const on = Math.max(0.015, noise * 3.5), off = on * 0.6;
-  $("level").style.width = Math.min(100, (rms / (on * 2)) * 100) + "%";
-
-  if (callState === "busy") return;
-  if (callState === "listening" || callState === "idle") {
-    if (rms < on) noise = noise * 0.98 + rms * 0.02;
-    preRoll.push(frame);
-    while (preRoll.length * ms > VAD.preRollMs) preRoll.shift();
-    aboveMs = rms > (isPlaying() ? on * 1.5 : on) ? aboveMs + ms : 0;
-    if (aboveMs >= (isPlaying() ? VAD.bargeMs : VAD.startMs)) {
-      if (isPlaying()) stopSpeaking();
-      callState = "speaking";
-      speech = preRoll.slice();
-      preRoll = [];
-      belowMs = 0;
-      speechMs = aboveMs;
-      setStatus("Đang nghe khách nói…", "rec");
-    }
-    return;
+  const event = capture.accept(input, ctx.sampleRate, isPlaying(), !turns.busy && !turns.pending.length);
+  $("level").style.width = Math.min(100, event.rms / (event.on * 2) * 100) + "%";
+  if (event.started) {
+    // Stop stale speech, but let the server finish/record any already-started action.
+    if (turns.busy || isPlaying()) stopSpeaking();
+    callState = "speaking";
+    setStatus(turns.busy ? "Đang giữ lời nói thêm của khách…" : "Đang nghe khách nói…", "rec");
   }
-
-  speech.push(frame);
-  speechMs += ms;
-  belowMs = rms < off ? belowMs + ms : 0;
-  if (!spec && belowMs >= VAD.specMs && speechMs - belowMs >= VAD.minSpeechMs) spec = speculate(speech.slice(), ctx.sampleRate);
-  else if (spec && belowMs === 0) abortSpec();
-  if (belowMs >= VAD.endSilenceMs) {
-    const audio = speech, draft = spec;
-    speech = [];
-    spec = null;
-    aboveMs = 0;
-    if (speechMs - belowMs < VAD.minSpeechMs) {
-      callState = "listening";
-      setStatus("Đang nghe máy…", "live");
-      return;
-    }
+  if (event.cancelSpeculation && spec) abortSpec();
+  if (event.speculate) spec = speculate(event.speculate, ctx.sampleRate);
+  if (event.discarded) { callState = turns.busy ? "busy" : "listening"; turns.drain(); }
+  if (event.utterance) {
+    const draft = spec; spec = null;
     callState = "busy";
-    sendTurn(audio, ctx.sampleRate, performance.now(), draft);
+    turns.enqueue({frames: event.utterance, rate: ctx.sampleRate, tEnd: performance.now(), draft});
+    if (turns.pending.length) setStatus("Đã giữ lời nói thêm — đang chờ xử lý tiếp", "busy");
   }
 }
 
@@ -541,7 +556,8 @@ function toWav16k(frames, rate) {
 // ---------------- Turn Streaming ----------------
 async function sendTurn(frames, rate, tEnd, draft) {
   setStatus("Đang nhận dạng giọng nói (Gipformer)…", "busy");
-  const token = playToken;
+  const token = playToken, requestCall = convId;
+  const controller = new AbortController(); streamAbort = controller;
   let firstAudioAt = null, firstKind = "", contentAt = null, fillerTimer = null, aiMeta = null, asrMs = 0, agentMs = 0, tts0 = 0;
   const markFirst = (kind) => { if (firstAudioAt === null) { firstAudioAt = performance.now(); firstKind = kind; } };
   fillerTimer = setTimeout(() => {
@@ -559,12 +575,13 @@ async function sendTurn(frames, rate, tEnd, draft) {
     fd.append("file", toWav16k(frames, rate), "turn.wav");
     const draftId = draft ? await draft : null;
     if (draftId) fd.append("draft_id", draftId);
-    const r = await fetch(`/api/call/${encodeURIComponent(convId)}/turn_stream`, { method: "POST", body: fd });
+    const r = await fetch(`/api/call/${encodeURIComponent(requestCall)}/turn_stream`, { method: "POST", body: fd, signal: controller.signal });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("Lỗi " + r.status));
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = "";
     for (;;) {
       const { value, done } = await reader.read();
+      if (convId !== requestCall) { reader.cancel(); break; }
       if (done) break;
       buf += dec.decode(value, { stream: true });
       let nl;
@@ -575,17 +592,23 @@ async function sendTurn(frames, rate, tEnd, draft) {
         const ev = JSON.parse(line);
         if (ev.stage === "asr") {
           asrMs = ev.asr_ms;
-          if (ev.transcript) addMsg("me", ev.transcript, `ASR ${ev.asr_ms} ms`);
-          setStatus("Trợ lý đang xử lý (tra sản phẩm, giá, chính sách)…", "busy");
+          if (ev.transcript) {
+            const meta = addMsg("me", ev.transcript, `ASR ${ev.asr_ms} ms`);
+            if (ev.transcript_raw && ev.transcript_raw !== ev.transcript) meta.title = "Nghe được: " + ev.transcript_raw;
+          }
+          if (!capture.speaking) setStatus("Trợ lý đang xử lý (tra sản phẩm, giá, chính sách)…", "busy");
         } else if (ev.stage === "agent") {
           agentMs = ev.agent_ms;
           aiMeta = addMsg("ai", ev.answer, "");
+          // The caller may only have introduced themselves in this turn.
+          // Refresh the banner and full view once the turn has been saved.
+          void loadCallBrief({ conversationId: requestCall, background: true });
           if (ev.handoff_active) {
             handoffActive = true;
             showHandoffCard(ev.handoff_ticket_id, ev.web_chat_url);
             setStatus("Đã chuyển sang nhân viên trên Web — mời đăng nhập bằng SĐT", "live");
           } else {
-            setStatus("Trợ lý đang nói…", "live");
+            if (!capture.speaking) setStatus("Trợ lý đang nói…", "live");
           }
         } else if (ev.stage === "audio") {
           if (ev.index === 0) tts0 = ev.tts_ms;
@@ -605,14 +628,16 @@ async function sendTurn(frames, rate, tEnd, draft) {
       }
     }
   } catch (err) {
-    setStatus("Lỗi: " + err.message, "");
+    if (err.name !== "AbortError" && convId === requestCall) setStatus("Lỗi: " + err.message, "");
   } finally {
     clearTimeout(fillerTimer);
-    if (convId) callState = "listening";
+    if (convId !== requestCall) return;
+    if (streamAbort === controller) streamAbort = null;
+    if (!capture.speaking) callState = "listening";
     const wait = () => {
-      if (!convId) return;
+      if (convId !== requestCall) return;
       if (isPlaying()) return setTimeout(wait, 200);
-      if (callState === "listening") {
+      if (callState === "listening" && !turns.pending.length) {
         setStatus(handoffActive ? "Đã chuyển sang nhân viên trên Web — mời mở trang web bằng SĐT" : "Đang nghe máy — cứ nói tự nhiên", "live");
       }
     };
@@ -680,11 +705,13 @@ function bindEvents() {
   // Voice Call actions
   $("dial").addEventListener("submit", async (e) => {
     e.preventDefault();
+    capture.reset(); turns.reset();
     handoffActive = false;
     currentPhone = $("phone").value.trim();
     $("handoff-card").hidden = true;
     $("call-btn").disabled = true;
     $("thread").replaceChildren();
+    $("brief-content").replaceChildren();
     $("brief").hidden = true;
     setStatus("Đang kết nối…", "busy");
     try {
@@ -723,7 +750,8 @@ function bindEvents() {
     $("mute").setAttribute("aria-pressed", String(muted));
     if (muted) {
       callState = callState === "busy" ? "busy" : "listening";
-      speech = [];
+      capture.reset();
+      turns.drain();
       setStatus("Mic đang tắt", "");
     } else {
       setStatus("Đang nghe máy — cứ nói tự nhiên", "live");
@@ -732,6 +760,8 @@ function bindEvents() {
 
   $("hang").addEventListener("click", async () => {
     stopSpeaking();
+    if (streamAbort) streamAbort.abort();
+    streamAbort = null; capture.reset(); turns.reset();
     closeMic();
     const id = convId;
     const keptHandoff = handoffActive;
@@ -741,12 +771,14 @@ function bindEvents() {
       try { await api(`/api/call/${encodeURIComponent(id)}/end`, { method: "POST" }); } catch (_) {}
     }
     $("controls").hidden = true;
+    $("brief-content").replaceChildren();
+    $("brief").hidden = true;
     $("dial").hidden = false;
     $("call-btn").disabled = false;
     setStatus(
       keptHandoff
         ? "Đã cúp máy Hotline — phiên hỗ trợ với nhân viên vẫn đang mở trên trang web"
-        : "Đã cúp máy — gọi lại để nghe Call Brief của cuộc vừa rồi",
+        : "Đã cúp máy — có thể gọi lại và xác nhận tên để tiếp tục đúng hồ sơ",
       ""
     );
   });

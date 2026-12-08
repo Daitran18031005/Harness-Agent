@@ -78,11 +78,11 @@ class CallCenterHarnessPipeline:
         with self._lock:
             # Cùng khách mà đổi ngày/số cuộc gọi = BẮT ĐẦU cuộc gọi mới: chốt cuộc cũ trước (episode, blocker, slot khó), không để nó mở treo tới khi quá hạn.
             prev = self._open_calls.get(contact_id)
-            if prev and (prev[1] != call_date or prev[2] != call_name):
+            if prev and prev[1:] != (call_date, call_name, channel.value):
                 self.end_call(contact_id, trigger="end")
             from src.harness.speculation import SPEC_GATE, restore, snapshot
             spec = SPEC_GATE.get()
-            snap = snapshot([self, self.orchestrator, self.orchestrator.order_gate]) if spec is not None else None   # lượt chạy trước: hủy thì trả RAM về bản chụp
+            snap = snapshot([self, self.identity_resolver, self.orchestrator, self.orchestrator.order_gate]) if spec is not None else None
             self.memory.begin_turn(f"{call_name}#turn{turn_num}", call_date=call_date, channel=channel.value)
             try:
                 return self._process(raw_input, contact_id, channel, is_audio, call_date, scenario_id, call_name, turn_num)
@@ -106,17 +106,23 @@ class CallCenterHarnessPipeline:
 
         # Bước 2–3: Identity Resolution + Call Brief (đo từ lúc nhận diện khách tới khi Brief sẵn sàng)
         t_brief = time.perf_counter()
-        identity: ResolvedIdentity = self.identity_resolver.resolve(turn, memory=self.identity_memory)
+        call_scope = (contact_id, channel.value, call_date, call_name)
+        identity: ResolvedIdentity = self.identity_resolver.resolve(turn, memory=self.identity_memory, call_scope=call_scope)
         brief: CallBrief = self.call_brief_builder.build(identity, current_call_date=call_date)
         brief_ms = int(round((time.perf_counter() - t_brief) * 1000))
 
         # Bước 4: Harness Orchestrator (LLM + tool qua MCP -> order gate -> guardrail -> bộ nhớ)
-        final_answer, tool_calls, meta = self.orchestrator.process_turn(
-            turn=turn,
-            brief=brief,
-            current_date=call_date,
-            call_name=call_name
-        )
+        from src.identity.customer_scope import asks_other_customer_history, PRIVATE_HISTORY_REPLY
+        if asks_other_customer_history(turn.normalized_text):
+            final_answer, tool_calls = PRIVATE_HISTORY_REPLY, []
+            meta = {"questions": [], "claims": [], "facts_used": [], "privacy_blocked": True}
+        else:
+            final_answer, tool_calls, meta = self.orchestrator.process_turn(
+                turn=turn,
+                brief=brief,
+                current_date=call_date,
+                call_name=call_name
+            )
         if identity.customer_id and not identity.is_ambiguous:
             self._open_calls[contact_id] = (identity.customer_id, call_date, call_name, channel.value)
         lat = measure_latency(t_start, time.perf_counter(), meta.get("llm_timing"))
@@ -166,11 +172,13 @@ class CallCenterHarnessPipeline:
         """Khóa lượt của pipeline: API giữ khóa quanh [đọc nhật ký tool → chạy lượt → đọc lại] để tách chính xác nhật ký tool của từng phiên."""
         return self._lock
 
-    def preview_brief(self, contact_id: str, channel: InputChannel = InputChannel.HOTLINE, call_date: str = "2026-10-15"):
+    def preview_brief(self, contact_id: str, channel: InputChannel = InputChannel.HOTLINE,
+                      call_date: str = "2026-10-15", *, call_name: Optional[str] = None):
         """Nhận diện khách + dựng Call Brief mà KHÔNG bắt đầu lượt (như tab Call Brief của UI). Trả (ResolvedIdentity, CallBrief)."""
         with self._lock:
             turn = self.normalizer.normalize(raw_text="", channel=channel, contact_id=contact_id, reference_date=call_date)
-            identity = self.identity_resolver.resolve(turn)
+            call_scope = (contact_id, channel.value, call_date, call_name) if call_name is not None else None
+            identity = self.identity_resolver.resolve(turn, call_scope=call_scope)
             return identity, self.call_brief_builder.build(identity, current_call_date=call_date)
 
     def timeline(self, customer_id: str) -> Dict[str, Any]:
@@ -198,6 +206,7 @@ class CallCenterHarnessPipeline:
             if info is None:
                 return {"finalized": False, "reason": "không có cuộc gọi đang mở"}
             customer_id, call_date, call_name, channel = info
+            self.identity_resolver.forget_call((contact_id, channel, call_date, call_name))
             self.memory.begin_turn(f"{call_name}#{trigger}", call_date=call_date, channel=channel)
             try:
                 result = self.orchestrator.finalize_call(customer_id, call_date, call_name, channel, trigger=trigger)

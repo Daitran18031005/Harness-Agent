@@ -38,6 +38,8 @@ class CallBrief:
     facts_by_channel: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # khách đã nói/được báo gì ở TỪNG kênh (provenance)
     precomputed: Optional[Dict[str, Any]] = None             # bước 13: giá/tồn kho/KM/bảo hành CODE đã tra THẬT lúc nhận diện khách (xem CallBriefBuilder.precompute)
     crm_known: bool = False                                  # SĐT khớp một hồ sơ CRM có tên/đơn → đã biết là ai dù chưa có episode (khác "tên vừa nghe trong cuộc")
+    crm_sessions: List[Dict[str, Any]] = field(default_factory=list)
+    history_context: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -61,7 +63,7 @@ class CallBriefBuilder:
             return CallBrief(
                 # Mã riêng theo SĐT (không dùng chung 'AMBIGUOUS'): bộ nhớ của người này không lẫn với người khác
                 # trong lúc chưa xác minh danh tính, và không lộ SĐT thô trong mã.
-                customer_id="AMB-" + hash_contact(identity.phone or "UNKNOWN")[5:],
+                customer_id="AMB-" + (identity.unresolved_key or hash_contact(identity.phone or "UNKNOWN")[5:]),
                 customer_name="Quý khách",
                 honorific="anh/chị",
                 phone=identity.phone,
@@ -97,6 +99,13 @@ class CallBriefBuilder:
 
         # Tên/xưng hô: bộ nhớ -> CRM -> mặc định trung tính. KHÔNG mặc định 'Hoa'/'chị' (A3, A11).
         crm = identity.customer_profile or {}
+        memory_ids = {e.session_id for e in episodes}
+        crm_sessions = [dict(s) for s in crm.get("sessions", [])
+                        if s.get("session_id") not in memory_ids and s.get("date")
+                        and s["date"] <= current_call_date]
+        crm_sessions.sort(key=lambda s: (s["date"], s.get("session_id", "")))
+        from .history_context import project_history_context
+        history_context = project_history_context(crm_sessions)
         name = profile.get("customer_name") or crm.get("name") or "Quý khách"
         honorific = profile.get("honorific") or crm.get("honorific") or "anh/chị"
         if honorific == "em":                  # khách tự xưng "em": nhân viên (xưng "em") gọi khách là "bạn", không gọi "em" trùng ngôi
@@ -108,7 +117,15 @@ class CallBriefBuilder:
         price = profile.get("price_quoted_vnd") or (last_ep.price_quoted_vnd if last_ep else None)
         promo = profile.get("promo_code") or (last_ep.promo_code if last_ep else None)
         promo_exp = profile.get("promo_expiry") or (last_ep.promo_expiry if last_ep else None)
-        blocker = profile.get("blocker") or (last_ep.blocker if last_ep else None)
+        # fact blocker = None là rào cản đã bị thay (khách chốt đơn): không lấy lại rào cản của episode cũ
+        blocker = profile["blocker"] if "blocker" in profile else (last_ep.blocker if last_ep else None)
+        # An explicit cleared blocker or a completed sale supersedes old notes.
+        # Otherwise show the old pending decision, marked as historical evidence.
+        if (not blocker and "blocker" not in profile
+                and not (last_ep and last_ep.outcome in ("chot_don", "tu_choi"))):
+            blocker = history_context.get("pending_decision")
+            if blocker:
+                history_context["blocker_is_historical"] = True
 
         # Kiểm tra khuyến mãi còn hạn hay không
         promo_active = True
@@ -148,10 +165,13 @@ class CallBriefBuilder:
             area_display = f"cho phòng {area:g}m²" if isinstance(area, (int, float)) else ""
             when = self._short_date(last_ep.call_date)
             
-            if blocker == "can hoi chong":
+            if last_ep.outcome == "chot_don":                 # cuộc trước đã đặt đơn: không mời chốt lại / hỏi lại rào cản cũ
+                oid = profile.get("order_id")
+                follow = f"{Hon} cần em hỗ trợ gì thêm cho đơn {oid} hay sản phẩm khác không ạ?" if oid else f"{Hon} cần em hỗ trợ gì thêm không ạ?"
+            elif blocker == "can hoi chong":
                 follow = f"{Hon} đã trao đổi lại với gia đình chưa ạ, hay còn băn khoăn điểm nào để em hỗ trợ thêm?"
             else:
-                follow = f"{Hon} đã trao đổi với người nhà chưa ạ, bên em hỗ trợ lên đơn cho mình luôn nhé?"
+                follow = f"{Hon} đã trao đổi với người nhà chưa ạ, bên em hỗ trợ lên đơn cho {honorific} luôn nhé?"
 
             # PB-01: nhắc TỐI ĐA 2 thông tin cũ — sản phẩm + (giá hoặc diện tích); giá thì ưu tiên giá đã tra lại hôm nay (câu gộp bên dưới)
             parts = [f"Dạ em chào {addr}, {when} bên em có tư vấn {prod_name}"]
@@ -162,15 +182,17 @@ class CallBriefBuilder:
                 parts.append(f"giá ưu đãi {price_display}" if price_display else area_display)
             opening = " ".join(x for x in parts if x) + "." + (f" {today}" if today else "") + f" {follow}"
         else:
-            opening = f"Dạ em chào {honorific}, em có thể hỗ trợ tư vấn sản phẩm nào cho mình hôm nay ạ?"
+            opening = f"Dạ em chào {honorific}, em có thể hỗ trợ tư vấn sản phẩm nào cho {honorific} hôm nay ạ?"
+            if crm_sessions and crm_sessions[-1].get("summary"):
+                opening = f"Dạ em chào {addr}, em có ghi nhận lần liên hệ ngày {crm_sessions[-1]['date']}: {crm_sessions[-1]['summary']}. {Hon} cần em hỗ trợ tiếp phần nào ạ?"
 
         return CallBrief(
             customer_id=cid,
             customer_name=name,
             honorific=honorific,
             phone=identity.phone,
-            previous_calls_count=len(episodes),
-            last_call_date=last_ep.call_date if last_ep else None,
+            previous_calls_count=len(episodes) + len(crm_sessions),
+            last_call_date=max([e.call_date for e in episodes] + [s["date"] for s in crm_sessions], default=None),
             product_advised=prod,
             price_quoted_vnd=price,
             promo_code=promo,
@@ -185,6 +207,8 @@ class CallBriefBuilder:
             channels_seen=channels_seen,
             facts_by_channel=self._facts_by_channel(cid, current_call_date),
             crm_known=bool(crm.get("found") and (crm.get("name") or crm.get("orders"))),
+            crm_sessions=crm_sessions,
+            history_context=history_context,
             precomputed=pre
         )
 

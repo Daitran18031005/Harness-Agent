@@ -110,6 +110,10 @@ def link_phone(request: Request, external_ref: str, phone: str, name: Optional[s
     store = request.app.state.customer_store
     conv = _open_conversation(store, external_ref)
     store.link_channel(external_ref, phone, name, verified)
+    p = getattr(request.app.state, "pipeline", None)
+    if p:
+        with p.lock:
+            p.identity_resolver.link_contact_to_phone(external_ref, phone, p.identity_memory)
     if conv:
         store.update_session(conv["conversation_id"], "", ended=False)
         store.add_message(conv["conversation_id"], "system",
@@ -260,7 +264,7 @@ def channel_link(channel: str) -> Dict[str, Any]:
     url = os.environ.get(LIVE_URL_ENV[channel], "").strip()
     if _token(channel) and url.startswith("https://"):
         return {"live": True, "url": url}
-    return {"live": False, "url": f"/ui/channels/{channel}/"}
+    return {"live": False, "url": f"/ui/channels/{channel}/", "reset_id": os.environ.get("DEMO_RESET_ID", "")}
 
 
 @router.get("/{channel}/link")

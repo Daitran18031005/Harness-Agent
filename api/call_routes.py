@@ -84,12 +84,10 @@ def _store(request: Request):
 
 
 def _caller(store: Any, phone: str, name: Optional[str] = None) -> Dict[str, Any]:
-    """Khách theo SĐT gọi đến: tài khoản web nếu có, không thì hồ sơ tối thiểu (không sửa tài khoản từ cuộc gọi)."""
-    acc = dict(store.get_public_account_by_phone(phone) or {})
-    acc.pop("account_id", None)
-    acc["phone"] = phone
-    acc["name"] = acc.get("name") or name or "Khách gọi hotline"
-    return acc
+    """Thông tin tối thiểu; tên và hồ sơ được xác định trong từng cuộc gọi."""
+    # A shared phone does not establish which web account is calling.
+    # Personal fields come from the identity resolved within this call.
+    return {"phone": phone, "name": name or "Khách gọi hotline"}
 
 
 _TTS_CACHE: Dict[str, bytes] = {}
@@ -110,9 +108,12 @@ def _tts(text: str) -> Optional[bytes]:
 
 
 def _audio(text: Optional[str]) -> Dict[str, Any]:
+    from src.channels.speech_text import speech_text
     t0 = time.perf_counter()
-    wav = _tts(text) if text else None
+    spoken = speech_text(text)
+    wav = _tts(spoken) if spoken else None
     return {
+        "speech_text": spoken,
         "audio_b64": base64.b64encode(wav).decode("ascii") if wav else None,
         "audio_mime": "audio/wav" if wav else None,
         "tts_backend": "vieneu" if wav else "browser",
@@ -175,7 +176,7 @@ def call_brief(request: Request, phone: str, conversation_id: Optional[str] = No
         cand = store.get_conversation(conversation_id.strip())
         if cand is not None and cand.get("contact_id") == num:
             conv = cand
-    if conv is None:
+    if conv is None and not conversation_id:
         convs = store.list_conversations(contact_id=num, limit=1)
         if convs:
             conv = store.get_conversation(convs[0]["conversation_id"])
@@ -183,14 +184,16 @@ def call_brief(request: Request, phone: str, conversation_id: Optional[str] = No
     acc = _caller(store, num, (conv or {}).get("customer_name"))
     live_brief: Dict[str, Any] = {}
     recent_episodes: List[Dict[str, Any]] = []
-    cid: Optional[str] = acc.get("customer_id") or (conv or {}).get("customer_id")
+    cid: Optional[str] = None
     prev_count = 0
     cust_name = "Quý khách"
     prod_advised = None
 
     with p.lock:
         try:
-            identity, brief_obj = p.preview_brief(num, InputChannel.HOTLINE, cdate)
+            sess = request.app.state.sessions.get((conv or {}).get("session_id"))
+            call_name = sess.call_name if sess and not sess.ended else None
+            identity, brief_obj = p.preview_brief(num, InputChannel.HOTLINE, cdate, call_name=call_name)
             live_brief = brief_obj.to_dict()
             prev_count = int(getattr(brief_obj, "previous_calls_count", 0) or 0)
             cust_name = getattr(brief_obj, "customer_name", None) or "Quý khách"
@@ -216,8 +219,22 @@ def call_brief(request: Request, phone: str, conversation_id: Optional[str] = No
             except Exception:
                 recent_episodes = []
 
+    if live_brief.get("crm_sessions"):
+        for session in live_brief["crm_sessions"]:
+            recent_episodes.append({
+                "session_id": session.get("session_id"), "call_date": session.get("date"),
+                "channel": CHANNEL_LABELS.get(session.get("channel"), session.get("channel")),
+                "summary": session.get("summary") or "", "customer_goal": "Lịch sử liên hệ trong CRM",
+                "outcome": OUTCOME_LABELS.get(session.get("outcome"), session.get("outcome")), "source": "crm",
+            })
+        recent_episodes.sort(key=lambda e: (e.get("call_date") or "", e.get("session_id") or ""), reverse=True)
+        recent_episodes = recent_episodes[:5]
     saved_brief = (conv or {}).get("last_call_brief") or {}
-    merged_brief = {**saved_brief, **{k: v for k, v in live_brief.items() if v not in (None, "", [], {})}}
+    if live_brief.get("blocker") == "ambiguous_identity":
+        saved_brief = {}
+        acc = {"phone": num, "name": "Quý khách", "honorific": "anh/chị"}
+    # bản dựng lại từ bộ nhớ là sự thật hiện tại: giá trị rỗng của nó (vd. blocker đã bị thay sau khi chốt đơn) vẫn đè bản lưu cũ
+    merged_brief = {**saved_brief, **live_brief}
     enriched = _enrich_customer_call_brief(merged_brief, acc)
     has_history = bool(
         prev_count
@@ -277,6 +294,9 @@ def start_call(body: CallStart, request: Request) -> Dict[str, Any]:
         title="Cuộc gọi hotline",
     )
     store.add_message(conv["conversation_id"], "assistant", greeting, sender_name="Trợ lý AI")
+    greeting_audio = _audio(greeting)
+    # Warm acknowledgements after the greeting; do not let six cache misses
+    # compete with the first audible response for the single TTS engine lock.
     threading.Thread(target=warm_tts, daemon=True).start()
     return {
         "conversation_id": conv["conversation_id"],
@@ -291,7 +311,7 @@ def start_call(body: CallStart, request: Request) -> Dict[str, Any]:
             "price_quoted_vnd": brief.price_quoted_vnd,
             "blocker": brief.blocker,
         },
-        **_audio(greeting),
+        **greeting_audio,
     }
 
 
@@ -330,7 +350,27 @@ def _transcribe(conv: Dict[str, Any], file: UploadFile):
         # "ai pua y" không ra kết quả. Đo 28/11 (scripts/probe_asr_llm_first.py): câu thô 2/5 đúng SP, chuẩn hóa 5/5.
         transcript = clean_live_transcript(raw, conv["contact_id"], conv.get("call_date")) or to_lower_vi(raw)
 
-    return raw, transcript, asr_ms
+    return raw, transcript, round((time.perf_counter() - t0) * 1000)
+
+
+def _normalization_info(raw: str, transcript: str) -> Dict[str, Any]:
+    fields = [name for marker, name in (("[số điện thoại chưa rõ", "phone"), ("[ngày chưa rõ", "date")) if marker in transcript]
+    return {"normalization_changed": raw != transcript, "needs_confirmation": fields}
+
+
+def _reask_unclear_audio(request: Request, conv: Dict[str, Any], transcript: str):
+    fields = _normalization_info("", transcript)["needs_confirmation"]
+    if not fields or conv.get("handoff_status") == "active":
+        return None
+    labels = {"phone": "số điện thoại, từng chữ số", "date": "ngày, tháng và năm"}
+    answer = "Em chưa nghe rõ " + " và ".join(labels[k] for k in fields) + ". Anh/chị đọc lại giúp em để em xác nhận đúng nhé."
+    store = _store(request)
+    for role, text in (("user", transcript), ("assistant", answer)):
+        saved = store.add_message(conv["conversation_id"], role, text, customer_id=conv.get("customer_id"))
+    return {"conversation_id": conv["conversation_id"], "customer_id": conv.get("customer_id"),
+            "title": saved.get("title") or conv.get("title"), "created_at": saved.get("created_at"),
+            "answer": answer, "handoff_active": False, "handoff_status": "none",
+            "tool_calls_count": 0, "audio_reask": fields}
 
 
 @router.post("/{conversation_id}/turn")
@@ -351,7 +391,7 @@ def call_turn(conversation_id: str, request: Request, file: UploadFile = File(..
 
     t1 = time.perf_counter()
     acc = _caller(store, conv["contact_id"], conv.get("customer_name"))
-    res = run_customer_turn(request, acc, CustomerChatRequest(
+    res = _reask_unclear_audio(request, conv, transcript) or run_customer_turn(request, acc, CustomerChatRequest(
         conversation_id=conversation_id, channel="hotline", message=llm_text, is_audio=True))
     agent_ms = round((time.perf_counter() - t1) * 1000)
     handoff = bool(res.get("handoff_active"))
@@ -359,6 +399,7 @@ def call_turn(conversation_id: str, request: Request, file: UploadFile = File(..
     out = {
         "transcript": transcript,
         "transcript_raw": raw,
+        **_normalization_info(raw, transcript),
         "answer": answer,
         "handoff_active": handoff,
         "handoff_ticket_id": res.get("handoff_ticket_id"),
@@ -379,16 +420,31 @@ EARLY_SPEECH = os.environ.get("CALL_EARLY_SPEECH", "1") != "0"
 
 
 def split_for_speech(text: str, first_max: int = FIRST_MAX) -> List[str]:
-    """Cắt câu trả lời thành cụm để đọc ngay cụm đầu (TTS ~16 ms/ký tự trên CPU: cụm ngắn → khách nghe sớm).
-    Theo dấu câu; cụm đầu dài hơn first_max thì cắt ở dấu , : ; trong khoảng 12..first_max, không có thì ở khoảng trắng.
-    Đo 28/11 (runs/call_ttfa_1128): cắt ở dấu câu sau first_max làm cụm đầu tới 119 ký tự, TTS 2,2 s."""
-    parts = [x.strip() for x in re.split(r"(?<=[.!?…])\s+", (text or "").strip()) if x.strip()]
-    if parts and len(parts[0]) > first_max:
-        head = parts[0]
-        m = re.search(r"[,:;]", head[12:first_max])
-        cut = 12 + m.start() + 1 if m else head.rfind(" ", 12, first_max)
-        if 0 < cut < len(head):
-            parts[:1] = [head[:cut].strip(), head[cut:].strip()]
+    """Short first phrase, bounded later phrases; never split digits from their unit."""
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?…])\s+", (text or "").strip()) if x.strip()]
+    parts = []
+    later_max = max(40, int(os.environ.get("CALL_NEXT_CHUNK_MAX", "110")))
+    for head in sentences:
+        while head:
+            limit = max(12, first_max) if not parts else later_max
+            if len(head) <= limit:
+                parts.append(head)
+                break
+            def safe_cut(i):
+                if re.search(r"\b(?:trước|sau|bởi|nếu|vì|để|và|hoặc|nhưng|của|với|cho|là|sẽ|cần|có|không|chưa|ngày|tháng|năm)$", head[:i], re.I):
+                    return False
+                return not (re.search(r"\d[\d.,/]*$", head[:i]) and
+                            re.match(r"\s*(?:đồng|đ\b|vnd\b|m²|m2\b|kg\b|cm\b|%|giờ\b|tháng\b)", head[i:], re.I))
+            cuts = [i for i in range(12, min(limit + 1, len(head))) if head[i].isspace() and safe_cut(i)]
+            punctuation = [i for i in cuts if head[i - 1] in ",:;"]
+            cut = (punctuation[-1] if punctuation else cuts[-1]) if cuts else -1
+            if cut < 0:
+                cut = next((i for i in range(limit, len(head)) if head[i].isspace() and safe_cut(i)), -1)
+            if cut < 0:
+                parts.append(head)
+                break
+            parts.append(head[:cut].strip())
+            head = head[cut:].strip()
     return parts
 
 
@@ -484,6 +540,17 @@ def _start_turn(request: Request, store: Any, conv: Dict[str, Any], conversation
         from src.llm.client import TEXT_SINK, TOOL_NOTICE
         if gate is not None:
             SPEC_GATE.set(gate)
+        if _normalization_info("", transcript)["needs_confirmation"]:
+            try:
+                if gate is not None:
+                    gate.wait()  # A discarded speculative transcript cannot write chat messages.
+                reask = _reask_unclear_audio(request, conv, transcript)
+                if reask:
+                    q.put(("done", reask))
+                    return
+            except BaseException as e:
+                q.put(("error", e))
+                return
         if EARLY_SPEECH:
             TEXT_SINK.set(_EarlyChunk(q))
         if ACK_ON:
@@ -571,7 +638,7 @@ def call_turn_stream(conversation_id: str, request: Request, file: UploadFile = 
             return (json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8")
 
         try:
-            yield line({"stage": "asr", "transcript": transcript, "transcript_raw": raw, "asr_ms": asr_ms})
+            yield line({"stage": "asr", "transcript": transcript, "transcript_raw": raw, "asr_ms": asr_ms, **_normalization_info(raw, transcript)})
             t1 = time.perf_counter()
             since = lambda: round((time.perf_counter() - t1) * 1000)
             spoken, idx = None, 0

@@ -69,3 +69,4 @@ class TimelineResponse(BaseModel):
 class ASRResponse(BaseModel):
     text: str
     backend: str
+    raw_text: Optional[str] = None

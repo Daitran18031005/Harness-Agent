@@ -168,6 +168,13 @@ class AddressReadingTest(unittest.TestCase):
         self.assertIsNone(verify({"address": "1 Lê Lợi", "address_quote": "1 Lê Lợi"}, "giao về địa chỉ cũ nhé").address)
         self.assertIsNone(verify({"address": "<ADDR_1>", "address_quote": "<ADDR_1>"}, "giao <ADDR_1>").address)
 
+    def test_saved_address_reference_is_not_an_address(self):                     # "địa chỉ cũ của chị" không được ghi thành địa chỉ
+        t = "giao về địa chỉ cũ của chị nhé"
+        r = verify({"address": "địa chỉ cũ của chị", "address_quote": "địa chỉ cũ của chị", "address_saved": True}, t)
+        self.assertIsNone(r.address)
+        self.assertTrue(r.address_saved)
+        self.assertFalse(verify({"address_saved": "yes"}, t).address_saved)          # chỉ nhận đúng true
+
 
 class OldAddressGateTest(unittest.TestCase):
     def test_old_address_reference_without_saved_address_says_so(self):           # B2

@@ -175,6 +175,17 @@ class CustomerPortalTest(unittest.TestCase):
         relogin = self.client.post("/api/customer/auth/login", json={"phone": "0985003703", "password": "secret123"})
         self.assertEqual(relogin.status_code, 200)
 
+    def test_login_syncs_account_address_only_when_memory_has_none(self):
+        store = self.app.state.customer_store
+        for phone, cid in (("0977000111", "C900"), ("0977000222", "C901")):
+            store.create_account(phone=phone, password="secret123", name="Lan", honorific="chị", email=None,
+                                 shipping_address="45 Nguyễn Huệ, Q.1", customer_id=cid, channel="web_chat")
+        self.pipeline.memory.set_profile_fact("C901", "shipping_address", "12 Lê Lợi, Q.1")       # khách đã nói địa chỉ mới trong chat
+        for phone in ("0977000111", "0977000222"):
+            self.assertEqual(self.client.post("/api/customer/auth/login", json={"phone": phone, "password": "secret123"}).status_code, 200)
+        self.assertEqual(self.pipeline.memory.get_profile_facts("C900")["shipping_address"], "45 Nguyễn Huệ, Q.1")
+        self.assertEqual(self.pipeline.memory.get_profile_facts("C901")["shipping_address"], "12 Lê Lợi, Q.1")
+
     def test_register_new_customer_chat_settings_appearance_and_pii_safety(self):
         new_phone = "0912345678"
         bank_raw = "19034567890123"
@@ -270,7 +281,8 @@ class CustomerPortalTest(unittest.TestCase):
                 files={"file": ("voice.wav", io.BytesIO(b"RIFF1234"), "audio/wav")},
             )
             self.assertEqual(ok_off.status_code, 200, ok_off.text)
-            self.assertEqual(ok_off.json()["text"], "Cho tôi xem máy lọc không khí")
+            self.assertEqual(ok_off.json()["text"], "cho tôi xem máy lọc không khí")   # chuẩn hoá ASR: chữ thường
+            self.assertEqual(ok_off.json()["raw_text"], "Cho tôi xem máy lọc không khí")
             self.assertTrue(ok_off.json()["backend"].startswith("offline:"))
 
         # Nhánh 2: thiếu offline ASR và không có OPENAI_API_KEY -> 503
@@ -303,7 +315,7 @@ class CustomerPortalTest(unittest.TestCase):
             )
             self.assertEqual(ok_whisper.status_code, 200, ok_whisper.text)
             self.assertEqual(ok_whisper.json()["backend"], "openai-whisper")
-            self.assertEqual(ok_whisper.json()["text"], "Tư vấn máy lọc không khí phòng ngủ")
+            self.assertEqual(ok_whisper.json()["text"], "tư vấn máy lọc không khí phòng ngủ")
 
     def test_customer_inspector_persists_tool_logs_call_brief_timestamps_and_isolation(self):
         # Chưa đăng nhập -> 401

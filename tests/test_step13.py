@@ -72,6 +72,18 @@ class PrecomputeTest(unittest.TestCase):
         self.assertIn("5.200.000đ", legacy)
         self.assertNotIn("25m²", legacy)                                                       # không có tool: vẫn ≤ 2 thông tin cũ
 
+    def test_opening_after_order_does_not_ask_to_close_again(self):
+        mem = self.c["memory"]
+        oid = self.c["mcp"].execute_tool("order.create", {"sku": "SKU-AP-Y", "qty": 1, "payment": "COD", "address": "45 Nguyễn Huệ, Q.1",
+                                                          "customer_phone": KNOWN_PHONE, "on": "2026-10-16"}, caller="LLMOrchestrator")["order_id"]
+        mem.set_profile_fact("C001", "order_id", oid)                                         # Call Brief bỏ mã đơn không có trong CRM
+        mem.add_episode("C001", EpisodeRecord(session_id="S2", call_index=2, call_date="2026-10-16", channel="web_chat", customer_goal="x",
+                                              product_advised="SKU-AP-Y", price_quoted_vnd=5200000, outcome="chot_don"))
+        op = self.brief().suggested_opening
+        self.assertIn(f"đơn {oid}", op)
+        self.assertNotIn("người nhà", op)
+        self.assertNotIn("lên đơn", op)
+
     def test_out_of_stock_is_said_as_is(self):
         pre = {"stock": {"in_stock": False, "qty": 0, "restock_expected": "2026-10-25"}, "price": None, "warranty_months": None}
         self.assertEqual(CallBriefBuilder._today_sentence(pre), "Em vừa kiểm tra hôm nay: tạm hết hàng, dự kiến có lại ngày 2026-10-25.")
