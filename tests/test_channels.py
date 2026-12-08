@@ -170,9 +170,36 @@ class ChannelsTest(unittest.TestCase):
         conv = {"channel": "hotline", "messages": [], "handoff_started_at": ""}
         # SĐT dùng chung, chưa gắn khách vào hội thoại: không ghi (không đoán người)
         self.assertIsNone(_remember_staff_segment(p, dict(conv), "0958421083", "Khách hẹn giao thứ 7"))
+        # mã tạm AMB-… (hội thoại mở khi SĐT còn mơ hồ) không phải khách thật: không được ghi vào đó
+        self.assertIsNone(_remember_staff_segment(p, {**conv, "customer_id": "AMB-abc123"}, "0958421083", "Khách hẹn giao thứ 7"))
+        self.assertFalse(p.memory.get_profile_facts("AMB-abc123").get("staff_handoff_note"))
         cid = _remember_staff_segment(p, {**conv, "customer_id": "C034"}, "0958421083", "Khách hẹn giao thứ 7")
         self.assertEqual(cid, "C034")
         self.assertIn("hẹn giao thứ 7", p.memory.get_profile_facts("C034").get("staff_handoff_note"))
+
+    def test_shared_phone_staff_end_route_saves_note_only_for_identified_customer(self):
+        """Đường thật: hội thoại hotline mở khi SĐT dùng chung còn mơ hồ (mã AMB-…) → nhân viên nhận → kết thúc."""
+        from api.staff_routes import DEMO_STAFF_CREDS, seed_demo_accounts
+        from api import channel_routes
+        seed_demo_accounts(self.store)
+        self.client.post("/api/staff/auth/login", json={"username": DEMO_STAFF_CREDS["username"], "password": DEMO_STAFF_CREDS["password"]})
+        p = self.app.state.pipeline
+        results = {}
+        for tag, final_cid in (("mo", None), ("ro", "C034")):
+            conv = self.store.create_conversation(contact_id="0958421083", channel="hotline", call_date="2026-10-15",
+                                                  customer_id=f"AMB-{tag}", title="Cuộc gọi hotline")
+            cid = conv["conversation_id"]
+            if final_cid:   # agent đã nhận ra khách giữa cuộc: lượt sau gắn customer_id thật vào hội thoại
+                self.store.add_message(cid, "assistant", "Dạ chào chị Loan", customer_id=final_cid)
+            with mock.patch.object(channel_routes, "send_outbound", return_value=True):
+                self.assertEqual(self.client.post(f"/api/staff/conversations/{cid}/takeover").status_code, 200)
+                self.client.post(f"/api/staff/conversations/{cid}/reply", json={"message": f"Hẹn giao thứ 7 ({tag})"})
+                end = self.client.post(f"/api/staff/conversations/{cid}/end", json={"resolution_note": f"Hẹn giao thứ 7 ({tag})"})
+            self.assertEqual(end.status_code, 200, end.text)
+        self.assertIn("(ro)", p.memory.get_profile_facts("C034").get("staff_handoff_note") or "")
+        for fake in ("AMB-mo", "AMB-ro"):
+            self.assertFalse(p.memory.get_profile_facts(fake).get("staff_handoff_note"))
+        self.assertNotIn("(mo)", p.memory.get_profile_facts("C034").get("staff_handoff_note") or "")
 
     def test_open_link_goes_to_real_messenger_only_when_live(self):
         with mock.patch.dict(os.environ, {"FB_PAGE_ACCESS_TOKEN": "", "FB_MESSENGER_URL": "https://m.me/team4shop"}):

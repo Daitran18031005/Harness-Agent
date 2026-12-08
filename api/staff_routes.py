@@ -943,7 +943,7 @@ def _remember_staff_segment(p, conv: Dict[str, Any], contact_id: str, resolution
     if not cid or identity.is_ambiguous:
         # SĐT dùng chung: preview không có phạm vi cuộc gọi nên luôn mơ hồ. Dùng khách đã gắn với hội thoại lúc chuyển máy (đã xác minh trong cuộc).
         cid = conv.get("customer_id")
-        if not cid:
+        if not cid or cid.startswith("AMB-"):   # AMB-… là mã tạm của SĐT còn mơ hồ, không phải khách thật
             return None
     with p.lock:
         p.memory.begin_turn("staff_handoff#end", customer_id=cid, call_date=call_date, channel=channel.value)
